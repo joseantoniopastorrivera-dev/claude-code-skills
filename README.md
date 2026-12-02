@@ -1,40 +1,58 @@
-# claude-code-skills
+<p align="center">
+  <img src="docs/assets/header.svg" alt="Claude Code Skills: a plugin marketplace of skills for Claude Code" width="100%">
+</p>
 
-Skills que he creado con [Claude Code](https://docs.claude.com/en/docs/claude-code) como proyecto personal. El repositorio es un **marketplace de plugins**: cada plugin agrupa las skills de un tema, y cada proyecto activa solo los que necesita.
+<p align="center"><b>Skills for Claude Code, packaged as a plugin marketplace.</b></p>
 
-Todas mis skills se desarrollan en privado. Aquí solo se publica la **edición gratuita** de cada una cuando está lista; la completa (`<skill>-pro`) se vende en [Agensi](https://agensi.io).
+[Claude Code](https://docs.claude.com/en/docs/claude-code) loads skills from plugins. Each plugin groups the skills for one topic, and each project enables only the plugins it needs. Every skill is developed privately; this repository publishes the **free edition** of each one when it is ready, and the full edition (`<skill>-pro`) is sold on [Agensi](https://agensi.io).
 
-| Plugin | Skills | Para qué sirve |
-|---|---|---|
-| [`music-library-organizer`](plugins/music-library-organizer/) | `music-library-organizer` | Revisar una biblioteca musical de cualquier género: duplicados, descargas rotas y espacio desperdiciado. Solo lee. |
+---
 
-## Ediciones de pago
+## Plugins
 
-- [**Music Library Organizer**](plugins/music-library-organizer/): revisa una biblioteca musical de cualquier género (duplicados y descargas rotas). La edición gratuita, `music-library-organizer`, se instala desde aquí y solo lee. La completa, `music-library-organizer-pro`, también ordena y crea las playlists, y llegará pronto a [Agensi](https://agensi.io). Tiene su propia licencia, no MIT.
+| Plugin | Skills | Purpose |
+| --- | --- | --- |
+| [`music-library-organizer`](plugins/music-library-organizer/) | `music-library-organizer` | Checks a music library of any genre for duplicates, broken downloads and wasted space. Read-only. |
 
-## 🚧 En construcción
+### Paid editions
 
-Todavía no se pueden instalar. Cada enlace lleva a un README que explica lo que serán. Saldrán con edición Lite gratis y Pro de pago.
+**Music Library Organizer.** The free edition, `music-library-organizer`, installs from this repository and only reads. The full edition, `music-library-organizer-pro`, also sorts the library and builds playlists; it is coming soon to [Agensi](https://agensi.io) under its own licence, not MIT.
 
-- 🔐 [**gestor-contrasenas**](plugins/gestor-contrasenas/): genera, guarda y usa contraseñas con un gestor de verdad (Bitwarden), en Windows y Linux, sin que Claude llegue a ver el secreto.
-- 🧹 [**optimizar-ordenador**](plugins/optimizar-ordenador/): recupera espacio y mantiene el ordenador ordenado. Primero un informe de solo lectura, luego un plan que apruebas y nunca un borrado sin poder deshacerlo.
-- 🧭 [**phased-development**](plugins/phased-development/): arranca cada fase de una hoja de ruta (rama, copia, tests y plan aprobado) y la cierra con un plan de pruebas imprimible. Antes `desarrollo-por-fases`.
-- 🗂️ [**organize-files**](plugins/organize-files/): renombra documentos y carpetas de repos git a minúsculas con guiones y clasifica las descargas de clase en su asignatura. Antes `ordenar-archivos`.
-- 💼 [**job-applications**](plugins/job-applications/): analiza ofertas, adapta el CV y la carta a cada una sin inventar nada y deja la candidatura lista para que la envíes tú.
-- ✏️ [**create-ascii-art**](plugins/create-ascii-art/): dibuja explicaciones como texto (árboles, capas, flujos) que caben en la pantalla del móvil.
+<details>
+<summary><b>In development</b></summary>
 
-Las versiones 1 de `desarrollo-por-fases` y `ordenar-archivos` se publicaron aquí con licencia MIT y siguen en el historial de git con esa licencia.
+These plugins cannot be installed yet. Each link leads to a README that describes the plan. Each will ship with a free Lite edition and a paid Pro edition.
 
-## Instalación
+| Plugin | Purpose |
+| --- | --- |
+| [`gestor-contrasenas`](plugins/gestor-contrasenas/) | Generates, stores and uses passwords through a real password manager (Bitwarden) on Windows and Linux; Claude never sees the secret. |
+| [`optimizar-ordenador`](plugins/optimizar-ordenador/) | Recovers disk space and keeps the computer tidy: a read-only report first, then a plan you approve, and never a deletion you cannot undo. |
+| [`phased-development`](plugins/phased-development/) | Starts each roadmap phase (branch, backup, tests and approved plan) and closes it with a printable test plan. Formerly `desarrollo-por-fases`. |
+| [`organize-files`](plugins/organize-files/) | Renames documents and folders in git repositories to lowercase with hyphens and files class downloads under their subject. Formerly `ordenar-archivos`. |
+| [`job-applications`](plugins/job-applications/) | Analyses job offers, tailors the CV and cover letter to each one without inventing anything, and leaves the application ready for you to send. |
+| [`create-ascii-art`](plugins/create-ascii-art/) | Draws explanations as text (trees, layers, flows) that fit on a phone screen. |
 
-En Claude Code:
+Version 1 of `desarrollo-por-fases` and `ordenar-archivos` was published here under the MIT License and remains in the git history under that licence.
 
-```
+</details>
+
+---
+
+## Installation
+
+In Claude Code:
+
+```text
 /plugin marketplace add joseantoniopastorrivera-dev/claude-code-skills
 /plugin install music-library-organizer@claude-code-skills
 ```
 
-Para que un proyecto use un plugin sin instalarlo a mano, añade a su `.claude/settings.json`:
+After a skill changes here, update the installed copy with `/plugin marketplace update claude-code-skills`.
+
+<details>
+<summary><b>Enable a plugin for a whole project</b></summary>
+
+Add this to the project's `.claude/settings.json` so the project uses the plugin without a manual install:
 
 ```json
 {
@@ -49,22 +67,47 @@ Para que un proyecto use un plugin sin instalarlo a mano, añade a su `.claude/s
 }
 ```
 
-Cuando cambie una skill aquí, actualiza la copia instalada con `/plugin marketplace update claude-code-skills`.
+</details>
 
-## Skills genéricas y datos de cada proyecto
+---
 
-Las skills no contienen datos de ningún proyecto. Lo propio de cada uno (rutas, comandos, quién prueba, reglas extra) va en su `CLAUDE.md` (por ejemplo, una sección **"Phase skills"**). Así hay una sola copia de cada skill y el repositorio puede ser público.
+## How the skills are built
 
-## Estructura
+| Principle | What it means |
+| --- | --- |
+| Generic skills | Skills hold no project data. Paths, commands, testers and extra rules go in each project's `CLAUDE.md`, for example under a "Phase skills" section. |
+| One copy per skill | Every project uses the same skill, so the repository can stay public. |
+| Two editions | The free edition ships here under MIT; the Pro edition adds features and ships on Agensi. |
 
-```
-.claude-plugin/marketplace.json     catálogo de plugins
+<details>
+<summary><b>Repository layout</b></summary>
+
+```text
+.claude-plugin/marketplace.json     plugin catalogue
 plugins/<plugin>/
-├── .claude-plugin/plugin.json
-├── skills/<skill>/SKILL.md
-└── …                               scripts o código que usan las skills
++-- .claude-plugin/plugin.json
++-- skills/<skill>/SKILL.md
++-- ...                             scripts or code the skills use
 ```
 
-## Licencia
+</details>
 
-[MIT](LICENSE), salvo los plugins que traen su propio `LICENSE` (como `music-library-organizer`).
+---
+
+## Contributing
+
+Report a skill that gave wrong or outdated guidance with the [Skill gap](https://github.com/joseantoniopastorrivera-dev/claude-code-skills/issues/new?template=skill-gap.yml) form. See [CONTRIBUTING.md](CONTRIBUTING.md) before proposing a change.
+
+---
+
+## Maintainer
+
+| | Name | GitHub | Role |
+| --- | --- | --- | --- |
+| <img src="https://github.com/joseantoniopastorrivera-dev.png?size=120" width="60" height="60" alt="José Antonio Pastor Rivera"> | **José Antonio Pastor Rivera** | [@joseantoniopastorrivera-dev](https://github.com/joseantoniopastorrivera-dev) | Creator |
+
+---
+
+## License
+
+[MIT](LICENSE), except plugins that ship their own `LICENSE`, such as `music-library-organizer`.
