@@ -1,0 +1,45 @@
+name: Skill gap
+description: Report when a skill's guidance was wrong, outdated or did not apply in your project.
+title: "[skill-gap]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form when a skill gave incorrect, outdated or mismatched guidance.
+        Keep answers short: enough context to triage, not a full write-up.
+  - type: dropdown
+    id: skill
+    attributes:
+      label: Affected skill
+      options:
+        - music-library-organizer
+        - other / not sure
+    validations:
+      required: true
+  - type: textarea
+    id: excerpt
+    attributes:
+      label: Relevant instruction or excerpt
+      description: The line or short passage from SKILL.md that misled the agent or did not apply.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Project context
+      description: Operating system, agent and version, and anything about your setup that matters here.
+      placeholder: "e.g. Windows 11, Claude Code 2.1, a library on an external drive"
+    validations:
+      required: true
+  - type: textarea
+    id: what-failed
+    attributes:
+      label: What did not work or did not apply
+    validations:
+      required: true
+  - type: textarea
+    id: workaround
+    attributes:
+      label: What you did instead
+      description: Optional, but very helpful.
