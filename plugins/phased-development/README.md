@@ -16,7 +16,7 @@
 4. [What it will never do](#-what-it-will-never-do)
 5. [Platforms](#-platforms)
 6. [Editions](#-editions)
-7. [Roadmap](#-roadmap)
+7. [Roadmap](#️-roadmap)
 8. [FAQ](#-faq)
 
 ### 🎯 Why it exists
@@ -25,7 +25,7 @@ A project with a roadmap in phases tends to go wrong in the same places: code wr
 
 ### 🛟 How it works
 
-```
+```text
  prepare-phase                     phase-test-plan
 ┌───────────────┐   ┌──────────┐   ┌────────────────┐
 │ branch        │   │          │   │ printable plan │
@@ -40,7 +40,7 @@ No code is written until you approve the plan.
 ### 🧰 The skills
 
 | | Skill | What it does |
-|---|---|---|
+| --- | --- | --- |
 | 🚦 | `prepare-phase` | Creates the phase branch, makes the backup, checks the tests and presents a step-by-step plan, then stops. |
 | 🧪 | `phase-test-plan` | Writes a printable test plan (Markdown and PDF) for a real person to test the phase. |
 
@@ -59,7 +59,7 @@ Windows, Linux and macOS: it only needs git and the project's own test command.
 
 ### 📦 Editions
 
-```
+```text
 ┌────────────────────────────────────────┐
 │ phased-development-pro (paid)          │
 │  ┌──────────────────────────────────┐  │
@@ -107,7 +107,7 @@ Un proyecto con una hoja de ruta por fases suele torcerse en los mismos sitios: 
 
 ### 🛟 Cómo trabaja
 
-```
+```text
  prepare-phase                     phase-test-plan
 ┌───────────────┐   ┌──────────┐   ┌────────────────┐
 │ rama          │   │          │   │ plan imprimible│
@@ -122,7 +122,7 @@ No se escribe código hasta que apruebas el plan.
 ### 🧰 Las skills
 
 | | Skill | Qué hace |
-|---|---|---|
+| --- | --- | --- |
 | 🚦 | `prepare-phase` | Crea la rama de la fase, hace la copia de seguridad, comprueba los tests y presenta un plan por pasos, y para. |
 | 🧪 | `phase-test-plan` | Escribe un plan de pruebas imprimible (Markdown y PDF) para que una persona real pruebe la fase. |
 
@@ -141,7 +141,7 @@ Windows, Linux y macOS: solo necesita git y el comando de tests del proyecto.
 
 ### 📦 Ediciones
 
-```
+```text
 ┌────────────────────────────────────────┐
 │ phased-development-pro (de pago)       │
 │  ┌──────────────────────────────────┐  │

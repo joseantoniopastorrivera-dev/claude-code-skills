@@ -35,7 +35,7 @@ Este plugin traduce todo eso a un plan claro.
 
 ## 🛟 Cómo trabaja (siempre igual)
 
-```
+```text
   ① 👀 Solo lectura          ② 📊 Informe con cifras
   ┌──────────────────┐       ┌──────────────────────┐
   │ analiza sin tocar│ ───▶  │ qué ocupa, qué es,   │
@@ -55,7 +55,7 @@ Este plugin traduce todo eso a un plan claro.
 ## 🧰 Las seis skills
 
 | | Skill | Qué hace |
-|---|---|---|
+| --- | --- | --- |
 | 📊 | `analizar-espacio` | Los archivos y carpetas que más ocupan, explicando qué es cada cosa. Distingue el tamaño **aparente** del **real** en disco. |
 | 👯 | `buscar-duplicados` | Encuentra copias exactas comparando el contenido (hash) y propone cuál conservar. |
 | 🏷️ | `sugerir-nombres` | Detecta nombres confusos (`documento (1).pdf`, `final_v2_DEFINITIVO`) y propone uno nuevo a partir del contenido. |
@@ -63,7 +63,7 @@ Este plugin traduce todo eso a un plan claro.
 | 🗓️ | `limpieza-periodica` | Prepara una limpieza programada de temporales y cachés que se ejecuta **sin Claude** (no gasta tokens). |
 | 📦 | `revisar-programas` | Lista los programas con su tamaño y su último uso, los desinstala con su desinstalador oficial y busca restos. |
 
-```
+```text
                     ┌──────────────────────┐
                     │  📊 analizar-espacio  │  ◀── se empieza por aquí
                     └──────────┬───────────┘
@@ -80,7 +80,7 @@ Este plugin traduce todo eso a un plan claro.
 
 ## 📊 Ejemplo de informe
 
-```
+```text
   Disco C:  ██████████████████████████████████████░  99,9 % lleno
 
   Top carpetas                        Tamaño   ¿Se puede tocar?
@@ -93,7 +93,7 @@ Este plugin traduce todo eso a un plan claro.
   Propuesta: mover dev\ a otro disco con una unión → +31 GB
 ```
 
-*(Cifras de ejemplo.)*
+*Cifras de ejemplo.*
 
 ---
 
@@ -116,7 +116,7 @@ Este plugin traduce todo eso a un plan claro.
 
 ## 📦 Ediciones
 
-```
+```text
   ┌──────────────────────── Pro ─────────────────────────┐
   │  ┌──────── Lite ─────────┐                           │
   │  │ 📊 analizar-espacio   │  👯 duplicados  🏷️ nombres │
