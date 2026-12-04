@@ -35,7 +35,7 @@ Esta skill nace de un caso real: una contraseña maestra que el propio programa 
 
 ## 🛡️ La regla de oro
 
-```
+```text
    ┌──────────────┐   genera y guarda    ┌──────────────────┐
    │  Claude Code │ ───────────────────▶ │ Gestor (cifrado) │
    │   (la skill) │   sin ver el valor   │   🔒 caja fuerte │
@@ -58,7 +58,7 @@ Esta skill nace de un caso real: una contraseña maestra que el propio programa 
 
 ## 🧭 Cómo funcionará
 
-```
+```text
   tú ──▶ "créame la contraseña de la base de datos de pruebas"
            │
            ▼
@@ -76,7 +76,7 @@ Esta skill nace de un caso real: una contraseña maestra que el propio programa 
 ## 🧰 Modos
 
 | Modo | Qué hace | Toca el secreto |
-|---|---|---|
+| --- | --- | --- |
 | 🆕 `nueva` | Genera una contraseña o frase y crea la entrada | Solo dentro del gestor |
 | 📋 `usar` | La busca por nombre o URL y la deja en el portapapeles | Solo en el portapapeles |
 | 🔄 `rotar` | Cambia un secreto expuesto y te guía para cambiarlo en el servicio | Solo dentro del gestor |
@@ -87,7 +87,7 @@ Esta skill nace de un caso real: una contraseña maestra que el propio programa 
 
 ## 💻 Plataformas
 
-```
+```text
             ┌───────────────────────────┐
             │   gestor-contrasenas      │
             └─────────────┬─────────────┘
@@ -106,7 +106,7 @@ Esta skill nace de un caso real: una contraseña maestra que el propio programa 
 ## 🏠 Nube o autoalojado
 
 | | ☁️ Nube | 🏠 Autoalojado (Vaultwarden en Docker) |
-|---|---|---|
+| --- | --- | --- |
 | Disponible | 24/7 | Cuando tu servidor esté encendido |
 | Copias de seguridad | Las hace el proveedor | Las haces tú |
 | HTTPS | Ya viene | Lo montas tú (obligatorio) |
@@ -118,7 +118,7 @@ La edición Pro incluirá una guía para montar el servidor autoalojado con copi
 
 ## 📦 Ediciones
 
-```
+```text
   ┌──────────────────────── Pro ────────────────────────┐
   │  ┌──────── Lite ────────┐                           │
   │  │  🆕 nueva  📋 usar   │  🔄 rotar   🔍 auditar    │

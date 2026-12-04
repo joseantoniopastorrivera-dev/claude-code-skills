@@ -16,7 +16,7 @@
 4. [What it will never do](#-what-it-will-never-do)
 5. [Platforms](#-platforms)
 6. [Editions](#-editions)
-7. [Roadmap](#-roadmap)
+7. [Roadmap](#️-roadmap)
 8. [FAQ](#-faq)
 
 ### 🎯 Why it exists
@@ -25,7 +25,7 @@ Some explanations are long in words and obvious in a drawing: a folder tree, the
 
 ### 🛟 How it works
 
-```
+```text
 long explanation
        │
        ▼
@@ -43,7 +43,7 @@ Other skills will use it too: for example, to show a rename preview as a "before
 ### 🧰 Diagram types
 
 | Type | Good for |
-|---|---|
+| --- | --- |
 | Tree (before → after) | Renames, moves, migrations |
 | Layers | Architecture of an app |
 | Flow | Steps of a process, with decisions |
@@ -53,7 +53,7 @@ Other skills will use it too: for example, to show a rename preview as a "before
 
 Small example (a flow):
 
-```
+```text
 [Read] → [Report] → [Plan] → OK? ─ yes → [Apply]
                                │
                                no → [Fix plan]
@@ -71,7 +71,7 @@ Any: it is plain text. Unicode box characters by default, plain ASCII (`+--`, `|
 
 ### 📦 Editions
 
-```
+```text
 ┌────────────────────────────────────────┐
 │ create-ascii-art-pro (paid)            │
 │  ┌──────────────────────────────────┐  │
@@ -118,7 +118,7 @@ Hay explicaciones que son largas con palabras y evidentes con un dibujo: un árb
 
 ### 🛟 Cómo trabaja
 
-```
+```text
 explicación larga
        │
        ▼
@@ -136,7 +136,7 @@ Otras skills también la usarán: por ejemplo, para enseñar la vista previa de 
 ### 🧰 Tipos de diagrama
 
 | Tipo | Sirve para |
-|---|---|
+| --- | --- |
 | Árbol (antes → después) | Renombrados, movimientos, migraciones |
 | Capas | Arquitectura de una aplicación |
 | Flujo | Pasos de un proceso, con decisiones |
@@ -146,7 +146,7 @@ Otras skills también la usarán: por ejemplo, para enseñar la vista previa de 
 
 Ejemplo pequeño (un flujo):
 
-```
+```text
 [Leer] → [Informe] → [Plan] → ¿Bien? ─ sí → [Aplicar]
                                  │
                                  no → [Corregir plan]
@@ -164,7 +164,7 @@ Todas: es texto plano. Caracteres de caja Unicode por defecto y ASCII puro (`+--
 
 ### 📦 Ediciones
 
-```
+```text
 ┌────────────────────────────────────────┐
 │ create-ascii-art-pro (de pago)         │
 │  ┌──────────────────────────────────┐  │
