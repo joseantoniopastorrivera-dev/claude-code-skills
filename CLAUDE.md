@@ -1,7 +1,9 @@
 # claude-code-skills (marketplace de plugins con mis skills de Claude Code)
 
 ## Cómo trabajar conmigo
+
 Reglas comunes a todos mis repos (copia de mi `C:\dev\CLAUDE.md`, para que también las lean las sesiones en la nube). Soy estudiante de DAM en el IES Isidra de Guzmán.
+
 - En prácticas evaluables, resuélvelas completas (sin modo de pistas). Al terminar, crea junto a la entrega (en `docs/` si existe) un `guia-defensa-<practica>.md` para defenderla en clase, al estilo de la guía de DataStock. Las guías de defensa no se suben nunca a GitHub: cada repo tiene `guia-defensa-*.md` en su `.gitignore` (añádelo si falta).
 - Estructura de la guía de defensa: cómo usarla; cómo arrancar, ejecutar y ensayar sin estropear la entrega; qué pide el enunciado y dónde se cumple cada requisito; visión general (capas, flujo, decisiones de diseño a justificar); y por cada requisito: qué pide, dónde está, explicación línea a línea, cómo demostrarlo, errores típicos, preguntas de la profesora con su respuesta y 🔧 modificaciones en directo (el cambio que podrían pedir, con el código exacto y dónde va). Al final: casos prácticos «¿qué pasaría si…?», «corrige este error» (síntoma → causa → arreglo) y chuleta con plan de ensayo.
 - Si la tarea es grande, antes de tocar nada dime cómo lo harías (plan por pasos) y espera a que lo apruebe o lo corrija.
@@ -19,6 +21,7 @@ Reglas comunes a todos mis repos (copia de mi `C:\dev\CLAUDE.md`, para que tambi
 - PDFs, .docx, .odt y .pptx son apuntes o enunciados: léelos solo si hacen falta para la tarea.
 
 ## Normas de este repo
+
 - **Todas las skills empiezan siendo privadas**: solo para Claude y para mí. Su código no se publica (ni en este repo ni en el portal de skills de Claude) hasta que estén listas para sacarse con versión Lite y Pro, y yo lo decida de forma explícita. Las ideas y el código privado viven en el repo **privado** `claude-code-skills-private` (`C:\dev\claude-code-skills-private`, carpeta `ideas/`), nunca en este repo público.
 - **Trabajamos siempre con la versión Pro (completa).** La Lite no se desarrolla aparte: cuando toque publicar, se saca recortando la Pro.
 - **Nombres al publicar (también en los README):** la Lite gratuita se llama `<nombre-de-skill>` y la completa, `<nombre-de-skill>-pro`. En el repo privado la completa se llama solo `<nombre-de-skill>`. Al pasar una skill a este repo hay que revisar las dos versiones (qué entra en la Lite y qué queda solo en la Pro).
@@ -40,7 +43,9 @@ Reglas comunes a todos mis repos (copia de mi `C:\dev\CLAUDE.md`, para que tambi
 - Mientras estén en construcción, esos plugins no se añaden a `marketplace.json`, pero sí a la sección «🚧 En construcción» del README principal.
 
 ## Cerrar una skill
+
 Las skills nuevas se crean con `forge-skill` y ninguna se da por terminada sin pasar por `finalize-skill`, las dos del plugin `skill-lifecycle` del repo privado (`C:\dev\claude-code-skills-private\skill-lifecycle\skills\`). El procedimiento (revisión en Linux y macOS, CI, informe, históricos y versión) está en el `SKILL.md` de `finalize-skill`, que es la única fuente: no lo copies aquí.
+
 - Con el informe aprobado, se completa el README respetando su formato.
 - Cada idea o skill lleva propuestas de mejora de Claude que decido yo: en las ideas, un apartado «Preguntas de Claude»; en las skills cerradas, el apartado de propuestas de mejora del informe.
 
