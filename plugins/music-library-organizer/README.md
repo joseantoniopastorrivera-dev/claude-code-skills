@@ -10,7 +10,7 @@ A skill for Claude Code (and other agents) that checks a **music library of any 
 
 ### Two editions
 
-```
+```text
                 │ music-library-   │ music-library-
                 │ organizer        │ organizer-pro
 ────────────────┼──────────────────┼─────────────────
@@ -28,7 +28,7 @@ The free edition (this plugin) only reads. The Pro edition, `music-library-organ
 
 ### How it works
 
-```
+```text
 [Inventory] → [Duplicates] → Report
  read only     read only       │
                                ▼
@@ -41,7 +41,7 @@ The free edition stops at the report. Everything it writes goes to `<library>/_m
 
 ### What the Pro edition does with your folders
 
-```
+```text
 Music/                       Library/
 ├─ Techno 2019/              ├─ Artist A/
 │  ├─ track1.flac   ──────▶  │  └─ Track 1 - Artist A.flac
@@ -56,7 +56,7 @@ One copy of each track stays on disk, and every old folder becomes a playlist. N
 ### Results on a real library
 
 | | Before | After (Pro) |
-|---|---|---|
+| --- | --- | --- |
 | Audio files | 4,754 (157.6 GB) | **3,559 unique tracks (126.6 GB)** |
 | Space recovered | | **31.2 GB** (996 redundant copies) |
 | Broken downloads detected | undetected | **199** (196 empty + 3 truncated) |
@@ -66,7 +66,7 @@ The free edition shows the same figures in its report; only the Pro edition appl
 
 ### Install
 
-```
+```text
 /plugin marketplace add joseantoniopastorrivera-dev/claude-code-skills
 /plugin install music-library-organizer@claude-code-skills
 ```
@@ -93,7 +93,7 @@ Skill para Claude Code (y otros agentes) que revisa una **biblioteca musical de 
 
 ### Dos ediciones
 
-```
+```text
                 │ music-library-   │ music-library-
                 │ organizer        │ organizer-pro
 ────────────────┼──────────────────┼─────────────────
@@ -111,7 +111,7 @@ La edición gratuita (este plugin) solo lee. La edición Pro, `music-library-org
 
 ### Cómo trabaja
 
-```
+```text
 [Inventario] → [Duplicados] → Informe
  solo lectura   solo lectura     │
                                  ▼
@@ -124,7 +124,7 @@ La edición gratuita se queda en el informe. Todo lo que escribe va a `<bibliote
 
 ### Qué hace la edición Pro con tus carpetas
 
-```
+```text
 Musica/                      Biblioteca/
 ├─ Techno 2019/              ├─ Artista A/
 │  ├─ tema1.flac    ──────▶  │  └─ Tema 1 - Artista A.flac
@@ -139,7 +139,7 @@ En disco queda una sola copia de cada tema y cada carpeta antigua se convierte e
 ### Resultado en una biblioteca real
 
 | | Antes | Después (Pro) |
-|---|---|---|
+| --- | --- | --- |
 | Archivos de audio | 4.754 (157,6 GB) | **3.559 canciones únicas (126,6 GB)** |
 | Espacio recuperado | | **31,2 GB** (996 copias sobrantes) |
 | Descargas rotas detectadas | sin detectar | **199** (196 vacías + 3 a medias) |
@@ -149,13 +149,14 @@ La edición gratuita enseña las mismas cifras en su informe; solo la Pro las ap
 
 ### Instalación
 
-```
+```text
 /plugin marketplace add joseantoniopastorrivera-dev/claude-code-skills
 /plugin install music-library-organizer@claude-code-skills
 ```
 
 Necesita Python 3.8+ y `pip install mutagen`. Después pide a Claude algo como «revisa mi biblioteca de música en D:\Musica».
 
+<!-- markdownlint-disable-next-line MD024 -->
 ### Linux
 
 Funciona igual en Linux: usa `python3` y `pip install mutagen` (o el paquete `python3-mutagen` de tu distribución). Queda pendiente una prueba en una máquina virtual Linux.
