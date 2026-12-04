@@ -16,7 +16,7 @@
 4. [What it will never do](#-what-it-will-never-do)
 5. [Platforms](#-platforms)
 6. [Editions](#-editions)
-7. [Roadmap](#-roadmap)
+7. [Roadmap](#️-roadmap)
 8. [FAQ](#-faq)
 
 ### 🎯 Why it exists
@@ -25,7 +25,7 @@ Applying for an internship or a first job means rewriting the same CV and cover 
 
 ### 🛟 How it works
 
-```
+```text
 offer (link or text)
         │
         ▼
@@ -44,7 +44,7 @@ offer (link or text)
 ### 🧰 The skills
 
 | | Skill | What it does |
-|---|---|---|
+| --- | --- | --- |
 | 🔎 | `analyze-job-offer` | Turns an offer into a short sheet: requirements, keywords, fit with your profile and warnings. |
 | ✍️ | `tailor-cv-and-cover-letter` | Writes a one-page CV and a cover letter for that offer, only with what is in your master profile, as plain ATS-friendly PDFs. |
 | 📨 | `prepare-application` | Prepares the form answers, fills in the form or an email draft without sending it, and keeps a tracking table. |
@@ -62,7 +62,7 @@ Any system with Python 3 and `reportlab` for the PDFs. Filling in web forms need
 
 ### 📦 Editions
 
-```
+```text
 ┌────────────────────────────────────────┐
 │ job-applications-pro (paid)            │
 │  ┌──────────────────────────────────┐  │
@@ -111,7 +111,7 @@ Buscar prácticas o un primer empleo obliga a reescribir el mismo CV y la misma 
 
 ### 🛟 Cómo trabaja
 
-```
+```text
 oferta (enlace o texto)
         │
         ▼
@@ -130,7 +130,7 @@ oferta (enlace o texto)
 ### 🧰 Las skills
 
 | | Skill | Qué hace |
-|---|---|---|
+| --- | --- | --- |
 | 🔎 | `analyze-job-offer` | Convierte una oferta en una ficha corta: requisitos, palabras clave, encaje con tu perfil y avisos. |
 | ✍️ | `tailor-cv-and-cover-letter` | Escribe un CV de una página y una carta para esa oferta, solo con lo que está en tu perfil maestro, en PDF sobrio que leen bien los filtros (ATS). |
 | 📨 | `prepare-application` | Prepara las respuestas del formulario, lo rellena (o deja un borrador de correo) sin enviarlo y lleva una tabla de seguimiento. |
@@ -148,7 +148,7 @@ Cualquier sistema con Python 3 y `reportlab` para los PDF. Para rellenar formula
 
 ### 📦 Ediciones
 
-```
+```text
 ┌────────────────────────────────────────┐
 │ job-applications-pro (de pago)         │
 │  ┌──────────────────────────────────┐  │

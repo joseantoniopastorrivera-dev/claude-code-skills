@@ -16,7 +16,7 @@
 4. [What it will never do](#-what-it-will-never-do)
 5. [Platforms](#-platforms)
 6. [Editions](#-editions)
-7. [Roadmap](#-roadmap)
+7. [Roadmap](#️-roadmap)
 8. [FAQ](#-faq)
 
 ### 🎯 Why it exists
@@ -25,7 +25,7 @@ A student downloads dozens of class documents a week. They pile up in Downloads 
 
 ### 🛟 How it works
 
-```
+```text
 Downloads/                     C:\dev\<subject repo>/
 ├─ Tema 3 Hilos PSP.pdf ────▶  └─ ut3-threads/
 ├─ ut2 ingles/                    └─ tema-3-hilos-psp.pdf
@@ -38,7 +38,7 @@ Always the same order: dry run, plan, your approval, then the move. Nothing is o
 ### 🧰 The skills
 
 | | Skill | What it does |
-|---|---|---|
+| --- | --- | --- |
 | 🏷️ | `normalize-names` | Renames documents and folders in one or many git repos to lowercase with hyphens, with `git mv` so history is kept, and fixes the paths that mention them. |
 | 📥 | `classify-downloads` | Moves downloaded documents to the folder of their unit in the subject's repo, finds duplicates by content and asks about anything unclear. |
 
@@ -55,7 +55,7 @@ Windows today (the Recycle Bin step uses PowerShell). Renaming works anywhere wi
 
 ### 📦 Editions
 
-```
+```text
 ┌────────────────────────────────────────┐
 │ organize-files-pro (paid)              │
 │  ┌──────────────────────────────────┐  │
@@ -103,7 +103,7 @@ Un estudiante descarga decenas de documentos de clase a la semana. Se amontonan 
 
 ### 🛟 Cómo trabaja
 
-```
+```text
 Descargas/                     C:\dev\<repo asignatura>/
 ├─ Tema 3 Hilos PSP.pdf ────▶  └─ ut3-hilos/
 ├─ ut2 ingles/                    └─ tema-3-hilos-psp.pdf
@@ -116,7 +116,7 @@ Siempre en el mismo orden: simulación, plan, tu aprobación y después el movim
 ### 🧰 Las skills
 
 | | Skill | Qué hace |
-|---|---|---|
+| --- | --- | --- |
 | 🏷️ | `normalize-names` | Renombra documentos y carpetas de uno o varios repos git a minúsculas con guiones, con `git mv` para conservar el historial, y arregla las rutas que los citan. |
 | 📥 | `classify-downloads` | Lleva los documentos descargados a la carpeta de su UT en el repo de la asignatura, encuentra duplicados por contenido y pregunta lo que no está claro. |
 
@@ -133,7 +133,7 @@ Hoy, Windows (el paso de la Papelera usa PowerShell). El renombrado funciona en 
 
 ### 📦 Ediciones
 
-```
+```text
 ┌────────────────────────────────────────┐
 │ organize-files-pro (de pago)           │
 │  ┌──────────────────────────────────┐  │
