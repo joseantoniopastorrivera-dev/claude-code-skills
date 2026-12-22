@@ -67,6 +67,7 @@ Add this to the project's `.claude/settings.json` so the project uses the plugin
 | [`organize-files`](plugins/organize-files/) | 2.1.1 | `classify-downloads`, `normalize-names` | Renames documents and folders in one or several git repos to lowercase with hyphens, with a dry run first, keeping history and updating the paths that mention them. Files downloaded class documents into the folder of their unit, inside the repo of each subject. |
 | [`job-applications`](plugins/job-applications/) | 1.0.1 | `analyze-job-offer`, `prepare-application`, `tailor-cv-and-cover-letter` | Analyzes job or internship offers, tailors the CV and cover letter to each role from a master profile, and leaves the application ready for the user to send. |
 | [`repo-curator`](plugins/repo-curator/) | 0.3.0 | `repo-curator` | Keeps the name and About of every GitHub repo consistent: English kebab-case names, an English description and topics drawn from the repo's content, with course tags for school subjects. |
+| [`exam-ready`](plugins/exam-ready/) | 0.3.0 | `exam-ready` | Gets a student ready for one exam or subject: asks the real exam format and penalty, reads their course material without changing it, gets an attack plan approved, writes a study guide with a checked question bank, then tutors with scored quizzes, guided practice and a timed mock exam. |
 
 ### Paid editions
 

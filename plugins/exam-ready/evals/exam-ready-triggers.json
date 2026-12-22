@@ -1,0 +1,20 @@
+[
+  {"query": "prepárame el examen de Bases de Datos del viernes, el material está en ./bbdd", "should_trigger": true},
+  {"query": "tengo el examen de Programación el lunes y no me sé nada de colecciones, ayúdame a aprobar", "should_trigger": true},
+  {"query": "hazme un plan de estudio para Sistemas Informáticos, quedan 6 días", "should_trigger": true},
+  {"query": "pregúntame tipo test del tema 3 de Entornos de Desarrollo como si fuera el examen, con la penalización real", "should_trigger": true},
+  {"query": "help me revise for my networking exam next week, my notes are in ./redes", "should_trigger": true},
+  {"query": "hazme un simulacro del examen de Acceso a Datos con preguntas como las de los exámenes de otros años", "should_trigger": true},
+  {"query": "el test resta 1/3 por fallo y tiene 4 opciones, ¿cuándo me conviene dejar en blanco? es para el examen del jueves", "should_trigger": true},
+  {"query": "quiero sacar la mejor nota posible en el examen de Lenguajes de Marcas, tengo apuntes y exámenes resueltos en esta carpeta", "should_trigger": true},
+  {"query": "repasa conmigo la parte práctica de JDBC del examen, yo escribo el código y tú me guías", "should_trigger": true},
+  {"query": "prepárame la guía de defensa de la práctica 8 para defenderla el jueves", "should_trigger": false},
+  {"query": "corrige este ejercicio de SQL que no me compila", "should_trigger": false},
+  {"query": "convierte mis apuntes de la UT05 en un PDF bonito con portada", "should_trigger": false},
+  {"query": "resuelve la práctica 6 de Programación entera, que es evaluable", "should_trigger": false},
+  {"query": "explícame qué es un LEFT JOIN con un ejemplo", "should_trigger": false},
+  {"query": "organiza la carpeta de Descargas, que tengo apuntes mezclados con todo", "should_trigger": false},
+  {"query": "hazme un horario semanal de clases y entrenamientos en el calendario", "should_trigger": false},
+  {"query": "escribe el README del repo de Bases de Datos para que luzca en GitHub", "should_trigger": false},
+  {"query": "pásame a limpio estos apuntes de clase en markdown", "should_trigger": false}
+]
