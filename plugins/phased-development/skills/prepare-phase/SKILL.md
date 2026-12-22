@@ -1,0 +1,55 @@
+---
+name: prepare-phase
+description: Starts a phase of a project's roadmap (phase 0 setup plus a step-by-step plan). Use it when the user says "prepare phase N", "start phase N" or "next phase".
+---
+
+# Prepare a phase
+
+There are two stages with a mandatory stop between them: no code for the phase is written until the user approves the plan.
+
+Talk to the user in their own language.
+
+## 0. Project data
+
+Read the **"Phase skills"** section of the project's `CLAUDE.md` (in older projects it is called **"Skills de fases"**). The values for this skill come from there; if one is missing, use the default:
+
+| Data | Default |
+| --- | --- |
+| Roadmap | `docs/roadmap.md` (older projects: `docs/hoja-de-ruta.md`) |
+| Decision log | `docs/decisions.md` (older projects: `docs/decisiones.md`) |
+| Branch for each phase | `phaseN` (older projects: `faseN`) |
+| Backup before starting | none |
+| Install dependencies | none |
+| Run the tests | none (warn about it: without tests there is no baseline) |
+| Project layers or modules | none |
+| Extra checks for the plan | none |
+
+If the project has no such section, propose adding it with the values you can infer from the repository, and wait for the user to confirm them.
+
+## 1. Phase 0: setup (no need to ask)
+
+1. Read the roadmap (what goes into phase N) and the decision log (what is already decided).
+2. Check that the previous phase is merged into `main`. If it is not, stop and tell the user.
+3. `git switch main` and then `git switch -c <branch for phase N>`.
+4. If the project defines a backup, make it **without opening or reading the data**: just copy the file. If the source does not exist, carry on and say so.
+5. Install the dependencies. New ones are pinned in the project's dependency file.
+6. Baseline: the tests must pass before anything is touched. Write down how many there are.
+7. In the roadmap, mark the phase as 🟡 and commit.
+
+## 2. Step-by-step plan (and stop)
+
+Present to the user, without writing code:
+
+- The steps in order, each with the files it touches and its test.
+- If the project defines layers, which layer changes in each step. Follow the layer rules in `CLAUDE.md`.
+- Any data schema change, as a **new** migration. A migration that has already been applied is never edited.
+- Every **extra check** the project asks for (for example, legal limits of the product). If a feature does not pass it, take it out of the phase and explain why.
+- The decisions the user has to make, with your recommendation.
+
+Stop and wait for their approval or corrections.
+
+## 3. During the phase
+
+- One commit per small change, in the commit format from `CLAUDE.md`, and only if the tests return 0. Check the exit code: a `| tail` hides it.
+- Every decision with alternatives goes into the decision log (Dn, with its reason).
+- When finished: mark the items with ✅ in the roadmap and offer the `phase-test-plan` skill.

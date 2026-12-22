@@ -1,0 +1,10 @@
+{
+  "name": "phased-development",
+  "version": "2.0.1",
+  "license": "SEE LICENSE IN LICENSE",
+  "description": "Starts each phase of a project roadmap (branch, backup, test baseline and approved plan) and closes it with a printable test plan.",
+  "author": {
+    "name": "José Antonio Pastor Rivera"
+  },
+  "keywords": ["roadmap", "phases", "test plan", "git"]
+}
