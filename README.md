@@ -9,8 +9,8 @@
 ```text
 +-----------------+   publish   +---------------------+
 | private repo    | ----------> | this marketplace    |
-| full edition    |             | free edition (MIT   |
-| (-pro)          |             | or plugin LICENSE)  |
+| full edition    |             | free edition (own   |
+| (-pro)          |             | licence, no resale) |
 +-----------------+             +---------------------+
         |                                  |
         | coming soon                      | /plugin install
@@ -66,7 +66,7 @@ Add this to the project's `.claude/settings.json` so the project uses the plugin
 
 ### Paid editions
 
-**Music Library Organizer.** The free edition, `music-library-organizer`, installs from this repository and only reads. The full edition, `music-library-organizer-pro`, also sorts the library and builds playlists; it is coming soon to [Agensi](https://agensi.io) under its own licence, not MIT.
+**Music Library Organizer.** The free edition, `music-library-organizer`, installs from this repository and only reads. The full edition, `music-library-organizer-pro`, also sorts the library and builds playlists; it is coming soon to [Agensi](https://agensi.io) under its own licence.
 
 <details>
 <summary><b>In development</b></summary>
@@ -94,7 +94,7 @@ Version 1 of `desarrollo-por-fases` and `ordenar-archivos` was published here un
 | --- | --- |
 | Generic skills | Skills hold no project data. Paths, commands, testers and extra rules go in each project's `CLAUDE.md`, for example under a "Phase skills" section. |
 | One copy per skill | Every project uses the same skill, so the repository can stay public. |
-| Two editions | The free edition ships here under MIT; the Pro edition adds features and ships on Agensi. |
+| Free to use | Skills are free to install and use; redistribution needs written permission. |
 
 <details>
 <summary><b>Repository layout</b></summary>
@@ -104,7 +104,7 @@ Version 1 of `desarrollo-por-fases` and `ordenar-archivos` was published here un
 plugins/<plugin>/                   published plugin
 +-- .claude-plugin/plugin.json      name, version, licence
 +-- README.md
-+-- LICENSE                         only when it is not MIT
++-- LICENSE                         free use, no redistribution
 +-- skills/<skill>/
     +-- SKILL.md
     +-- scripts/                    code the skill runs
@@ -136,4 +136,4 @@ Report a skill that gave wrong or outdated guidance with the [Skill gap](https:/
 
 ## License
 
-[MIT](LICENSE), except plugins that ship their own `LICENSE`, such as `music-library-organizer`.
+[Free to use, no redistribution](LICENSE). Versions released under the MIT License before 23 December 2026 keep that licence.
