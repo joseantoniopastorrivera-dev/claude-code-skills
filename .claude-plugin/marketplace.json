@@ -23,6 +23,12 @@
       "description": "Renames documents and folders in one or several git repos to lowercase with hyphens, with a dry run first, keeping history and updating the paths that mention them. Files downloaded class documents into the folder of their unit, inside the repo of each subject.",
       "source": "./plugins/organize-files",
       "category": "productivity"
+    },
+    {
+      "name": "job-applications",
+      "description": "Analyzes job or internship offers, tailors the CV and cover letter to each role from a master profile, and leaves the application ready for the user to send.",
+      "source": "./plugins/job-applications",
+      "category": "productivity"
     }
   ]
 }
