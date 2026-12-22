@@ -1,0 +1,53 @@
+---
+name: phase-test-plan
+description: Generates the printable test plan (Markdown and PDF) for a phase of the roadmap, to test it with a real user. Use it when the user asks for "the test plan for phase N", "the test PDF", or when a phase is finished.
+---
+
+# Test plan for a phase
+
+Result: `docs/phase-N-test-plan.md` and `docs/phase-N-test-plan.pdf` (older projects: `docs/plan-pruebas-faseN.*`), with one commit each.
+
+Talk to the user in their own language. The plan is written in the project's language.
+
+## 0. Project data
+
+Read the **"Phase skills"** section of the project's `CLAUDE.md` (older projects: **"Skills de fases"**): roadmap, phase branch, test command, **test plan template**, **person who tests**, PDF author and the project's own rules (for example, what no test case may ask for or expect). If the project names no template, use `template.md` in this folder.
+
+## 1. Gather what is tested
+
+- The roadmap: the items of phase N (that is the goal, section 1).
+- `git log --oneline main..<phase N branch>`: every `feat` commit gets at least one test case; every `fix`, a case showing it does not happen again.
+- The test command: the number of tests for the preparation section.
+- If the project versions its data schema, the expected version is read **from the code**, never from the real data.
+
+## 2. Write the Markdown
+
+Copy the template and fill in every `{…}`. Delete the instruction lines in braces.
+
+Rules for the cases:
+
+- **Literal action**: the exact text the tester types, says or taps, in quotes or `code`. Never "test the sign-up".
+- **Observable result**: what is seen on screen or in the log, with the concrete numbers.
+- For every new feature, cover: the normal case, an empty or absurd input, the user's mistake (double tap, cancel) and persistence after a restart.
+- Absurd or test data only in round 1 (test data). In round 2, only checks that do not dirty the real data.
+- Apply the project's own rules from `CLAUDE.md`.
+- Numbering P01, P02… continuous to the end; the total goes in the result section.
+
+## 3. Generate the PDF and review it
+
+With gstack's `make-pdf` skill, if installed:
+
+```bash
+P="$HOME/.claude/skills/gstack/make-pdf/dist/pdf"
+"$P" generate --page-size a4 --margins 0.75in --no-confidential --no-chapter-breaks \
+  --author "<author from CLAUDE.md>" docs/phase-N-test-plan.md docs/phase-N-test-plan.pdf
+```
+
+If it is not installed, ask the user which tool to use before installing anything.
+
+To review it, **do not open the PDF in the built-in browser** (it triggers a download dialog). Generate the same view with `--to html` in the scratchpad, serve it with `python -m http.server` (`python3` on Linux) on 127.0.0.1 and take screenshots: header, one table of cases and the end. Fix the `.md` and regenerate until it looks right.
+
+## 4. Close
+
+- Commit the `.md` and then the `.pdf`, in the commit format from `CLAUDE.md`.
+- Hand the PDF to the user and remind them of the preparation in section 3 of the plan.

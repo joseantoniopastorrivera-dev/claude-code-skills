@@ -11,6 +11,12 @@
       "description": "Read-only health check of a music library: duplicates, broken downloads and wasted space (free Lite edition; the Pro edition is on Agensi).",
       "source": "./plugins/music-library-organizer",
       "category": "productivity"
+    },
+    {
+      "name": "phased-development",
+      "description": "Starts each phase of a project roadmap (branch, backup, test baseline and approved plan) and closes it with a printable test plan.",
+      "source": "./plugins/phased-development",
+      "category": "development"
     }
   ]
 }
