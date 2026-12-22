@@ -30,4 +30,4 @@ For anything else, open a blank issue.
 
 ## License
 
-Free editions are released under the MIT License. Paid editions (`<skill>-pro`) have their own licence and are not part of this repository. By contributing, you agree that your contributions are licensed under the MIT License.
+The skills are free to install and use, and may not be redistributed: see [LICENSE](LICENSE). Paid editions (`<skill>-pro`) have their own licence and stay out of this repository. By contributing, you allow the author to publish and license your contribution as part of these skills.

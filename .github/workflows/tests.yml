@@ -1,0 +1,62 @@
+# Validates the marketplace and runs every plugin's tests on the three systems.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # Claude Code's own validator. Linux only: the result does not depend on the
+  # system. It needs no Claude account.
+  validate:
+    name: claude plugin validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: npm install -g @anthropic-ai/claude-code
+      - name: Validate the marketplace and every plugin
+        run: |
+          claude plugin validate .
+          for manifest in plugins/*/.claude-plugin/plugin.json; do
+            claude plugin validate "${manifest%/.claude-plugin/plugin.json}"
+          done
+
+  tests:
+    name: ${{ matrix.os }}
+    strategy:
+      fail-fast: false            # one system failing does not cancel the others
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash               # the same commands on the three systems
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: python -m pip install -r requirements-dev.txt
+      # One pytest per plugin: test modules of different plugins share names.
+      - name: Run every plugin's tests
+        run: |
+          failed=0
+          for tests in plugins/*/tests; do
+            [ -d "$tests" ] || continue
+            echo "::group::$tests"
+            python -m pytest -q -rs "$tests" || { failed=1; echo "::error::$tests failed"; }
+            echo "::endgroup::"
+          done
+          exit $failed

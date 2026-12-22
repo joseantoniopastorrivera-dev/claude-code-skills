@@ -83,7 +83,7 @@ The skill works in English, Spanish and Dutch (`--lang en|es|nl`). Would you lik
 
 ### License
 
-Free to use, redistribution not allowed: see [LICENSE](LICENSE). This plugin does **not** use the MIT license of the rest of the repository. Versions 1.x, published earlier in this repository, remain MIT.
+Free to use, redistribution not allowed: see [LICENSE](LICENSE). Versions 1.x, published earlier in this repository, remain MIT.
 
 ---
 
@@ -167,7 +167,7 @@ La skill funciona en inglés, español y neerlandés (`--lang en|es|nl`). ¿Quie
 
 ### Licencia
 
-Uso gratuito, sin permiso de redistribución: ver [LICENSE](LICENSE). Este plugin **no** usa la licencia MIT del resto del repositorio. Las versiones 1.x, publicadas antes en este repositorio, siguen siendo MIT.
+Uso gratuito, sin permiso de redistribución: ver [LICENSE](LICENSE). Las versiones 1.x, publicadas antes en este repositorio, siguen siendo MIT.
 
 ---
 

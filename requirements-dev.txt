@@ -1,0 +1,8 @@
+# What the tests of every skill need (GitHub Actions installs this file).
+# Each skill keeps its own runtime requirements next to its code.
+pytest>=8
+python-docx>=1.1     # styled-docs
+Pillow>=10           # styled-docs (emojis as PNG)
+reportlab>=4         # job-applications
+pypdf>=4             # job-applications (reads the PDF back)
+mutagen>=1.47        # music-library-organizer
