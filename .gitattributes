@@ -1,0 +1,2 @@
+# Shell scripts keep LF on every system: bash fails on CRLF (core.autocrlf=true on Windows).
+*.sh text eol=lf
