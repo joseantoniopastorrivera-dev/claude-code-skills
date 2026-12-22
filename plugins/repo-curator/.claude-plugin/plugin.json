@@ -1,0 +1,10 @@
+{
+  "name": "repo-curator",
+  "version": "0.3.0",
+  "license": "SEE LICENSE IN LICENSE",
+  "description": "Keeps the name and About of every GitHub repo consistent: English kebab-case names, an English description and topics drawn from the repo's content, with course tags for school subjects.",
+  "author": {
+    "name": "José Antonio Pastor Rivera"
+  },
+  "keywords": ["github", "repository", "topics", "description", "profile"]
+}

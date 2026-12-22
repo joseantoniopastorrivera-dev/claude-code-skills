@@ -29,6 +29,12 @@
       "description": "Analyzes job or internship offers, tailors the CV and cover letter to each role from a master profile, and leaves the application ready for the user to send.",
       "source": "./plugins/job-applications",
       "category": "productivity"
+    },
+    {
+      "name": "repo-curator",
+      "description": "Keeps the name and About of every GitHub repo consistent: English kebab-case names, an English description and topics drawn from the repo's content, with course tags for school subjects.",
+      "source": "./plugins/repo-curator",
+      "category": "productivity"
     }
   ]
 }

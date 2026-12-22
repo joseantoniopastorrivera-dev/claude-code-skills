@@ -1,0 +1,14 @@
+[
+  {"query": "tengo 20 repos en GitHub y ninguno tiene topics, ¿me los pones?", "should_trigger": true},
+  {"query": "how should I name the new GitHub repo for my Unity game, and what should its About say?", "should_trigger": true},
+  {"query": "el about de music-library-organizer está solo en español, corrígelo", "should_trigger": true},
+  {"query": "audita mi perfil de GitHub: nombres de repo, descripciones y etiquetas", "should_trigger": true},
+  {"query": "BBDD-MySQL no es buen nombre para un repo, ¿cómo lo llamo y qué pasa con los enlaces que apuntan a él?", "should_trigger": true},
+  {"query": "pon decente la sección About de mis repos de las asignaturas de 2º", "should_trigger": true},
+  {"query": "escribe el extracto de mi perfil de LinkedIn para buscar prácticas de DAM", "should_trigger": false},
+  {"query": "add an MIT LICENSE file to my inventory-api repo", "should_trigger": false},
+  {"query": "archiva en GitHub los repos de 1º que ya no uso", "should_trigger": false},
+  {"query": "hazme un README con diagrama ASCII para el repo de explain-repo", "should_trigger": false},
+  {"query": "busca en GitHub repos de ejemplo que usen Hibernate con MongoDB", "should_trigger": false},
+  {"query": "write the description field of my new skill's SKILL.md so it triggers better", "should_trigger": false}
+]

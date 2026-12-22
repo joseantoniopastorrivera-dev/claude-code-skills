@@ -1,0 +1,20 @@
+[
+  {"query": "revisa los About de todos mis repos de GitHub, que el perfil se ve un desastre", "should_trigger": true},
+  {"query": "voy a crear un repo nuevo para la práctica de Odoo de SGE, ¿qué nombre, descripción y topics le pongo?", "should_trigger": true},
+  {"query": "my repos have Spanish names like ProgramacionJava and BBDD-MySQL, rename them properly in English", "should_trigger": true},
+  {"query": "el repo data-access tiene la descripción vacía en GitHub, ponle una y sus topics", "should_trigger": true},
+  {"query": "inventory-api no tiene ningún topic en GitHub, ¿se los añades sacándolos de lo que hay en el repo?", "should_trigger": true},
+  {"query": "acabo de hacer gh repo create para mi bot de telegram, déjalo bien presentado en mi perfil con descripción y etiquetas", "should_trigger": true},
+  {"query": "standardise the descriptions and topics across my GitHub repos before I send my profile to recruiters", "should_trigger": true},
+  {"query": "las descripciones de mis repos están mitad en inglés mitad en español, déjalas todas igual", "should_trigger": true},
+  {"query": "mañana tengo una entrevista y quiero que mi perfil de GitHub quede profesional, repasa los repos uno a uno", "should_trigger": true},
+  {"query": "mejora el README de java-programming, que está muy pobre y sin estructura", "should_trigger": false},
+  {"query": "hazle una página a mi compañero explicando cómo funciona mi repo inventory-api", "should_trigger": false},
+  {"query": "renombra los ficheros de la carpeta Descargas a minúsculas con guiones", "should_trigger": false},
+  {"query": "cambia la visibilidad de mi repo cybersec-course a privado", "should_trigger": false},
+  {"query": "write a good commit message for these staged changes in my data-access repo", "should_trigger": false},
+  {"query": "añade una cabecera con badges de CI al README de mi repo de Odoo", "should_trigger": false},
+  {"query": "renombra la rama master a main en mi repo java-programming", "should_trigger": false},
+  {"query": "revisa el PR #12 de mi repo data-access y déjale comentarios", "should_trigger": false},
+  {"query": "crea un .gitignore para el proyecto Unity de mi repo de juegos", "should_trigger": false}
+]
