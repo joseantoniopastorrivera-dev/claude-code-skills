@@ -6,35 +6,20 @@
 
 [Claude Code](https://docs.claude.com/en/docs/claude-code) loads skills from plugins. Each plugin groups the skills for one topic, and each project enables only the plugins it needs. Every skill is developed privately; this repository publishes the **free edition** of each one when it is ready, and the full edition (`<skill>-pro`) is sold on [Agensi](https://agensi.io).
 
----
-
-## Plugins
-
-| Plugin | Skills | Purpose |
-| --- | --- | --- |
-| [`music-library-organizer`](plugins/music-library-organizer/) | `music-library-organizer` | Checks a music library of any genre for duplicates, broken downloads and wasted space. Read-only. |
-
-### Paid editions
-
-**Music Library Organizer.** The free edition, `music-library-organizer`, installs from this repository and only reads. The full edition, `music-library-organizer-pro`, also sorts the library and builds playlists; it is coming soon to [Agensi](https://agensi.io) under its own licence, not MIT.
-
-<details>
-<summary><b>In development</b></summary>
-
-These plugins cannot be installed yet. Each link leads to a README that describes the plan. Each will ship with a free Lite edition and a paid Pro edition.
-
-| Plugin | Purpose |
-| --- | --- |
-| [`gestor-contrasenas`](plugins/gestor-contrasenas/) | Generates, stores and uses passwords through a real password manager (Bitwarden) on Windows and Linux; Claude never sees the secret. |
-| [`optimizar-ordenador`](plugins/optimizar-ordenador/) | Recovers disk space and keeps the computer tidy: a read-only report first, then a plan you approve, and never a deletion you cannot undo. |
-| [`phased-development`](plugins/phased-development/) | Starts each roadmap phase (branch, backup, tests and approved plan) and closes it with a printable test plan. Formerly `desarrollo-por-fases`. |
-| [`organize-files`](plugins/organize-files/) | Renames documents and folders in git repositories to lowercase with hyphens and files class downloads under their subject. Formerly `ordenar-archivos`. |
-| [`job-applications`](plugins/job-applications/) | Analyses job offers, tailors the CV and cover letter to each one without inventing anything, and leaves the application ready for you to send. |
-| [`create-ascii-art`](plugins/create-ascii-art/) | Draws explanations as text (trees, layers, flows) that fit on a phone screen. |
-
-Version 1 of `desarrollo-por-fases` and `ordenar-archivos` was published here under the MIT License and remains in the git history under that licence.
-
-</details>
+```text
++-----------------+   publish   +---------------------+
+| private repo    | ----------> | this marketplace    |
+| full edition    |             | free edition (MIT   |
+| (-pro)          |             | or plugin LICENSE)  |
++-----------------+             +---------------------+
+        |                                  |
+        | coming soon                      | /plugin install
+        v                                  v
++-----------------+             +---------------------+
+| Agensi          |             | Claude Code         |
+| <skill>-pro     |             | loads the skills    |
++-----------------+             +---------------------+
+```
 
 ---
 
@@ -46,6 +31,8 @@ In Claude Code:
 /plugin marketplace add joseantoniopastorrivera-dev/claude-code-skills
 /plugin install music-library-organizer@claude-code-skills
 ```
+
+`music-library-organizer` runs Python scripts: install Python 3.8 or later and `pip install mutagen` (on Linux, `python3` and `pip3`).
 
 After a skill changes here, update the installed copy with `/plugin marketplace update claude-code-skills`.
 
@@ -71,6 +58,36 @@ Add this to the project's `.claude/settings.json` so the project uses the plugin
 
 ---
 
+## Plugins
+
+| Plugin | Version | Skills | Purpose |
+| --- | --- | --- | --- |
+| [`music-library-organizer`](plugins/music-library-organizer/) | 2.0.1 | `music-library-organizer` | Checks a music library of any genre for duplicates, broken downloads and wasted space, in English, Spanish or Dutch. Read-only. |
+
+### Paid editions
+
+**Music Library Organizer.** The free edition, `music-library-organizer`, installs from this repository and only reads. The full edition, `music-library-organizer-pro`, also sorts the library and builds playlists; it is coming soon to [Agensi](https://agensi.io) under its own licence, not MIT.
+
+<details>
+<summary><b>In development</b></summary>
+
+These plugins cannot be installed yet and are not listed in `marketplace.json`: each folder holds only a README that describes the plan. Each will ship with a free Lite edition and a paid Pro edition.
+
+| Plugin | Purpose |
+| --- | --- |
+| [`gestor-contrasenas`](plugins/gestor-contrasenas/) | Generates, stores and uses passwords through a real password manager (Bitwarden) on Windows and Linux; Claude never sees the secret. |
+| [`optimizar-ordenador`](plugins/optimizar-ordenador/) | Recovers disk space and keeps the computer tidy: a read-only report first, then a plan you approve, and never a deletion you cannot undo. |
+| [`phased-development`](plugins/phased-development/) | Starts each roadmap phase (branch, backup, tests and approved plan) and closes it with a printable test plan. Formerly `desarrollo-por-fases`. |
+| [`organize-files`](plugins/organize-files/) | Renames documents and folders in git repositories to lowercase with hyphens and files class downloads under their subject. Formerly `ordenar-archivos`. |
+| [`job-applications`](plugins/job-applications/) | Analyses job offers, tailors the CV and cover letter to each one without inventing anything, and leaves the application ready for you to send. |
+| [`create-ascii-art`](plugins/create-ascii-art/) | Draws explanations as text (trees, layers, flows) that fit on a phone screen. |
+
+Version 1 of `desarrollo-por-fases` and `ordenar-archivos` was published here under the MIT License and remains in the git history under that licence.
+
+</details>
+
+---
+
 ## How the skills are built
 
 | Principle | What it means |
@@ -84,11 +101,20 @@ Add this to the project's `.claude/settings.json` so the project uses the plugin
 
 ```text
 .claude-plugin/marketplace.json     plugin catalogue
-plugins/<plugin>/
-+-- .claude-plugin/plugin.json
-+-- skills/<skill>/SKILL.md
-+-- ...                             scripts or code the skills use
+plugins/<plugin>/                   published plugin
++-- .claude-plugin/plugin.json      name, version, licence
++-- README.md
++-- LICENSE                         only when it is not MIT
++-- skills/<skill>/
+    +-- SKILL.md
+    +-- scripts/                    code the skill runs
+plugins/<plugin>/README.md          plugin in development
+docs/assets/header.svg              README header
+.github/workflows/markdown-lint.yml lints every Markdown file
+.github/ISSUE_TEMPLATE/             Skill gap form
 ```
+
+Run the same lint locally with `npx markdownlint-cli2 "**/*.md"`.
 
 </details>
 
