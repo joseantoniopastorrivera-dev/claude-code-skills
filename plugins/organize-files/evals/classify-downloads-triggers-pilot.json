@@ -1,0 +1,6 @@
+[
+  {"query": "tengo un garaje.rar en descargas que es la ut3 de sge, descomprímelo y guarda lo que trae donde toque", "should_trigger": true},
+  {"query": "la profe ha subido la unidad 5 de inglés en un .rar y ya está en descargas, ¿lo descomprimes y lo metes en professional-english?", "should_trigger": true},
+  {"query": "comprime la carpeta ut3-hilos de services-and-processes-programming en un zip para entregarla", "should_trigger": false},
+  {"query": "descomprime node_modules.zip dentro de derHirte-project y arranca el servidor de desarrollo", "should_trigger": false}
+]

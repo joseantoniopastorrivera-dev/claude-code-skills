@@ -1,0 +1,20 @@
+[
+  {"query": "tengo un garaje.rar en descargas que es la ut3 de sge, descomprímelo y guarda lo que trae donde toque", "should_trigger": true},
+  {"query": "me he bajado los apuntes de PSP en un zip, sácalos y ponlos en su unidad", "should_trigger": true},
+  {"query": "ordena las descargas, que hay pdfs de clase y un par de .zip que ha subido la profe", "should_trigger": true},
+  {"query": "en Descargas está ejercicios-ut2.zip de acceso a datos, extráelo y clasifica los documentos", "should_trigger": true},
+  {"query": "unzip the DI unit 4 slides I just downloaded and file them in the right repo", "should_trigger": true},
+  {"query": "guarda los apuntes que me he descargado hoy en sus carpetas", "should_trigger": true},
+  {"query": "classify my downloads: there's Tema 3 Hilos PSP.pdf and a rar I got from moodle", "should_trigger": true},
+  {"query": "la profe ha subido la unidad 5 de inglés en un .rar y ya está en descargas, ¿lo descomprimes y lo metes en professional-english?", "should_trigger": true},
+  {"query": "mueve los pdf de descargas a mis repos de clase con el nombre bien puesto", "should_trigger": true},
+  {"query": "comprime la carpeta ut3-hilos de services-and-processes-programming en un zip para entregarla", "should_trigger": false},
+  {"query": "renombra los pdf de data-access a minúsculas con guiones, que están todos con mayúsculas y espacios", "should_trigger": false},
+  {"query": "extrae el texto de este PDF de apuntes de SGE y hazme un resumen", "should_trigger": false},
+  {"query": "el zip de la práctica de Unity pesa 2 GB, ¿cómo lo subo a GitHub?", "should_trigger": false},
+  {"query": "descomprime node_modules.zip dentro de derHirte-project y arranca el servidor de desarrollo", "should_trigger": false},
+  {"query": "prepárame el examen de PSP con los apuntes de la carpeta ut3-hilos", "should_trigger": false},
+  {"query": "convierte el docx del enunciado de SGE a markdown para leerlo", "should_trigger": false},
+  {"query": "añade *.zip y *.rar al .gitignore de multimedia-and-mobile-programming", "should_trigger": false},
+  {"query": "mi carpeta de descargas ocupa 40 GB, ¿qué programa me recomiendas para ver qué ocupa más?", "should_trigger": false}
+]

@@ -1,0 +1,310 @@
+"""Tests for normalize.py and classify.py.
+
+Every test builds its own git repos and Downloads folder under tmp_path: nothing
+touches the real Downloads, C:/dev or the Recycle Bin.
+"""
+import json
+import os
+import subprocess
+import sys
+
+import pytest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'scripts'))
+import classify  # noqa: E402
+import normalize  # noqa: E402
+
+TABLE = {'psp': ['psp', 'hilos'], 'di': ['interfaces', 'di'], 'ad': ['jdbc', 'ad']}
+
+
+def git_repo(path, files):
+    """Creates a git repo with the given {relative path: content} and one commit."""
+    path.mkdir(parents=True, exist_ok=True)
+    for rel, content in files.items():
+        f = path / rel
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(content, encoding='utf-8')
+    run = lambda *a: subprocess.run(['git', '-C', str(path), *a], check=True, capture_output=True)  # noqa: E731
+    run('init', '-q')
+    run('-c', 'user.name=t', '-c', 'user.email=t@example.com', 'add', '-A')
+    run('-c', 'user.name=t', '-c', 'user.email=t@example.com', 'commit', '-qm', 'init')
+    return path
+
+
+def status(repo):
+    return subprocess.run(['git', '-C', str(repo), 'status', '--porcelain'],
+                          capture_output=True, text=True).stdout
+
+
+# ---------- normalize.py ----------
+
+@pytest.mark.parametrize('name, ext, expected', [
+    ('UT1.2 Gestión #C', '.PDF', 'ut1-2-gestion-csharp.pdf'),
+    ('Tema 3 FINAL (1)', '.pdf', 'tema-3-final-1.pdf'),
+    ('  Año  2026__Ñandú ', '', 'ano-2026-nandu'),
+    ('UT1.2 Gestión C#', '.pdf', 'ut1-2-gestion-csharp.pdf'),
+    ('c# basico', '', 'csharp-basico'),
+    ('#Corrección', '', 'sharpcorreccion'),  # not C#: the C starts a word
+    ('ABC#', '', 'abcsharp'),
+])
+def test_normalize_rule(name, ext, expected):
+    assert normalize.normalize(name, ext) == expected
+
+
+def test_plan_skips_untouchable_folders_and_packages(tmp_path):
+    repo = git_repo(tmp_path / 'r', {
+        'UT1 Apuntes/Tema 1.pdf': 'x',
+        'docs/Mi Informe.pdf': 'x',
+        'src/main/java/com/Example/App.java': 'package com.Example;\nclass App {}',
+        'Lib/MiPaquete/__init__.py': '',
+        'Lib/MiPaquete/Notas.txt': 'x',
+    })
+    files, folders, collisions = normalize.plan(str(repo))
+    assert files == {'UT1 Apuntes/Tema 1.pdf': 'tema-1.pdf'}
+    assert folders == {'UT1 Apuntes': 'ut1-apuntes', 'Lib': 'lib'}  # MiPaquete is a Python package
+    assert collisions == []
+
+
+def test_plan_reports_collisions(tmp_path):
+    repo = git_repo(tmp_path / 'r', {'Tema 1.pdf': 'a', 'tema-1.pdf': 'b'})
+    _, _, collisions = normalize.plan(str(repo))
+    assert sorted(collisions[0]) == ['Tema 1.pdf', 'tema-1.pdf']
+
+
+def test_execute_renames_with_history_and_case_only_change(tmp_path):
+    repo = git_repo(tmp_path / 'r', {'UT1/Tema.PDF': 'x', 'UT1/Otro Doc.docx': 'y'})
+    log = tmp_path / 'log.json'
+    normalize.execute(str(repo), str(log))
+    assert sorted(p.name for p in (repo / 'ut1').iterdir()) == ['otro-doc.docx', 'tema.pdf']
+    lines = status(repo).splitlines()
+    assert lines and all(line.startswith('R') for line in lines)  # renames, never D plus ??
+    assert json.loads(log.read_text(encoding='utf-8'))['errors'] == []
+
+
+def test_execute_skips_repo_with_uncommitted_changes(tmp_path):
+    repo = git_repo(tmp_path / 'r', {'Tema 1.pdf': 'x'})
+    (repo / 'nuevo.txt').write_text('x', encoding='utf-8')
+    log = tmp_path / 'log.json'
+    normalize.execute(str(repo), str(log))
+    assert (repo / 'Tema 1.pdf').exists()
+    assert 'uncommitted' in json.loads(log.read_text(encoding='utf-8'))['errors'][0]
+
+
+def test_references_only_change_paths_inside_backticks(tmp_path):
+    repo = git_repo(tmp_path / 'r', {'README.md': 'See `UT1 Apuntes/x` and UT1 Apuntes here.\n'})
+    log = tmp_path / 'log.json'
+    log.write_text(json.dumps({'renamed': {str(repo): [['UT1 Apuntes', 'ut1-apuntes']]}}), encoding='utf-8')
+    normalize.references(str(log))
+    assert (repo / 'README.md').read_text(encoding='utf-8') == 'See `ut1-apuntes/x` and UT1 Apuntes here.\n'
+
+
+# ---------- classify.py ----------
+
+@pytest.fixture
+def world(tmp_path):
+    """A dev root with two subject repos and an empty Downloads folder."""
+    dev = tmp_path / 'dev'
+    git_repo(dev / 'psp', {'ut3-hilos/apuntes/.keep': '', 'ut1-procesos/.keep': ''})
+    git_repo(dev / 'di', {'ut1-ipo/.keep': '', 'ut1-extra/.keep': ''})
+    downloads = tmp_path / 'Downloads'
+    downloads.mkdir()
+    return dev, downloads
+
+
+def plan_of(dev, downloads):
+    entries, ignored = classify.make_plan(str(downloads), str(dev), TABLE)
+    return {os.path.relpath(e['source'], downloads).replace('\\', '/'): e for e in entries}, ignored
+
+
+def test_classify_states(world):
+    dev, downloads = world
+    for name in ('Tema 3 Hilos PSP.pdf', 'Tema 7 PSP.pdf', 'Hilos sin unidad PSP.pdf',
+                 'Receta de cocina.pdf', 'UT1 interfaces.pdf', 'worksheet_524271 psp ut3.pdf'):
+        (downloads / name).write_bytes(name.encode())
+    plan, _ = plan_of(dev, downloads)
+    safe = plan['Tema 3 Hilos PSP.pdf']
+    assert safe['status'] == 'safe'
+    assert safe['target'] == os.path.join(str(dev), 'psp', 'ut3-hilos', 'apuntes', 'tema-3-hilos-psp.pdf')
+    assert plan['Tema 7 PSP.pdf']['status'] == 'new-unit'
+    assert plan['Hilos sin unidad PSP.pdf']['reason'] == 'clear subject, unknown unit'
+    assert plan['Receta de cocina.pdf']['status'] == 'unsure'
+    assert plan['UT1 interfaces.pdf']['candidates'] == ['ut1-extra', 'ut1-ipo']  # two folders for unit 1
+    assert plan['worksheet_524271 psp ut3.pdf']['opaque_name'] is True
+    assert safe['opaque_name'] is False
+
+
+def test_folder_name_wins_and_loose_images_are_ignored(world):
+    dev, downloads = world
+    unit = downloads / 'ut3 psp'
+    (unit / 'Ejemplos').mkdir(parents=True)
+    (unit / 'Ejemplos' / 'Captura.png').write_bytes(b'img')
+    (unit / 'Interfaces DI.pdf').write_bytes(b'doc')  # the file name says DI, the folder says PSP
+    (downloads / 'meme.png').write_bytes(b'meme')
+    (downloads / 'netbeans').mkdir()
+    plan, ignored = plan_of(dev, downloads)
+    assert plan['ut3 psp/Interfaces DI.pdf']['repo'] == 'psp'
+    assert plan['ut3 psp/Ejemplos/Captura.png']['target'].endswith(os.path.join('ejemplos', 'captura.png'))
+    assert 'meme.png' not in plan
+    assert ignored == ['netbeans']
+
+
+def test_duplicates_and_collisions(world):
+    dev, downloads = world
+    (dev / 'psp' / 'ut1-procesos' / 'guardado.pdf').write_bytes(b'same')
+    (dev / 'psp' / 'ut3-hilos' / 'apuntes' / 'tema-3-psp.pdf').write_bytes(b'old version')
+    (downloads / 'Copia cualquiera.pdf').write_bytes(b'same')
+    (downloads / 'Libro psp ut1.pdf').write_bytes(b'book')
+    (downloads / 'Libro psp ut1 (1).pdf').write_bytes(b'book')
+    (downloads / 'Tema 3 PSP.pdf').write_bytes(b'new version')
+    plan, _ = plan_of(dev, downloads)
+    assert plan['Copia cualquiera.pdf']['status'] == 'duplicate'  # already in a repo, any name
+    assert plan['Libro psp ut1.pdf']['status'] == 'safe'  # the shortest name stays
+    assert plan['Libro psp ut1 (1).pdf']['status'] == 'duplicate'
+    assert plan['Tema 3 PSP.pdf']['status'] == 'collision'
+
+
+def test_archives_get_their_own_status_and_are_never_moved(world, tmp_path, capsys):
+    dev, downloads = world
+    (downloads / 'Garaje PSP ut3.rar').write_bytes(b'rar')
+    (downloads / 'Garaje PSP ut3 (1).rar').write_bytes(b'rar')  # the browser's second copy
+    (downloads / 'fotos.zip').write_bytes(b'zip')
+    (downloads / 'ut1 psp').mkdir()
+    (downloads / 'ut1 psp' / 'Ejercicios.ZIP').write_bytes(b'inner zip')
+    entries, _ = classify.make_plan(str(downloads), str(dev), TABLE)
+    plan = {os.path.relpath(e['source'], downloads).replace('\\', '/'): e for e in entries}
+    rar = plan['Garaje PSP ut3.rar']
+    assert (rar['status'], rar['target'], rar['repo'], rar['unit']) == ('archive', None, 'psp', 3)
+    assert plan['Garaje PSP ut3 (1).rar']['status'] == 'duplicate'
+    assert plan['Garaje PSP ut3 (1).rar']['duplicate_of'] == rar['source']
+    assert (plan['fotos.zip']['status'], plan['fotos.zip']['repo']) == ('archive', None)
+    assert (plan['ut1 psp/Ejercicios.ZIP']['status'], plan['ut1 psp/Ejercicios.ZIP']['unit']) == ('archive', 1)
+    classify.show(entries, [], str(downloads))
+    assert '[archive] fotos.zip' in capsys.readouterr().out
+    plan_file = tmp_path / 'plan.json'
+    plan_file.write_text(json.dumps(entries), encoding='utf-8')
+    classify.execute(str(plan_file), str(dev), str(downloads))
+    assert (downloads / 'Garaje PSP ut3.rar').exists() and (downloads / 'fotos.zip').exists()
+    assert (downloads / 'ut1 psp' / 'Ejercicios.ZIP').exists()
+
+
+def test_an_extracted_archive_folder_classifies_its_documents_only(world):
+    dev, downloads = world
+    unit = downloads / 'ut3 psp garaje'  # the folder the skill extracts an archive into
+    (unit / 'models').mkdir(parents=True)
+    (unit / 'Enunciado Garaje.pdf').write_bytes(b'statement')
+    (unit / 'models' / 'garaje.py').write_bytes(b'code')
+    plan, _ = plan_of(dev, downloads)
+    assert plan['ut3 psp garaje/Enunciado Garaje.pdf']['status'] == 'safe'
+    assert 'ut3 psp garaje/models/garaje.py' not in plan  # code is left for the user to place
+
+
+def test_execute_moves_safe_never_overwrites_and_cleans_empty_folders(world, tmp_path):
+    dev, downloads = world
+    (downloads / 'ut1 psp').mkdir()
+    (downloads / 'ut1 psp' / 'Procesos.pdf').write_bytes(b'p')
+    (downloads / 'Tema 3 PSP.pdf').write_bytes(b't')
+    entries, _ = classify.make_plan(str(downloads), str(dev), TABLE)
+    plan_file = tmp_path / 'plan.json'
+    plan_file.write_text(json.dumps(entries), encoding='utf-8')
+    target = dev / 'psp' / 'ut3-hilos' / 'apuntes' / 'tema-3-psp.pdf'
+    target.write_bytes(b'appeared after the dry run')
+    classify.execute(str(plan_file), str(dev), str(downloads))
+    assert (dev / 'psp' / 'ut1-procesos' / 'procesos.pdf').read_bytes() == b'p'
+    assert not (downloads / 'ut1 psp').exists()  # left empty, removed
+    assert target.read_bytes() == b'appeared after the dry run'  # not overwritten
+    assert (downloads / 'Tema 3 PSP.pdf').exists()
+
+
+def test_execute_refuses_targets_outside_the_repos(world, tmp_path):
+    dev, downloads = world
+    (downloads / 'x.pdf').write_bytes(b'x')
+    outside = tmp_path / 'outside' / 'x.pdf'
+    plan_file = tmp_path / 'plan.json'
+    plan_file.write_text(json.dumps([{'source': str(downloads / 'x.pdf'), 'target': str(outside),
+                                      'status': 'safe'}]), encoding='utf-8')
+    classify.execute(str(plan_file), str(dev), str(downloads))
+    assert not outside.exists() and (downloads / 'x.pdf').exists()
+
+
+def test_execute_skips_a_file_open_in_another_program_and_goes_on(world, tmp_path, monkeypatch, capsys):
+    dev, downloads = world
+    (downloads / 'Tema 3 PSP.pdf').write_bytes(b'open in Word')
+    (downloads / 'Procesos psp ut1.pdf').write_bytes(b'p')
+    entries, _ = classify.make_plan(str(downloads), str(dev), TABLE)
+    plan_file = tmp_path / 'plan.json'
+    plan_file.write_text(json.dumps(entries), encoding='utf-8')
+    real_move = classify.shutil.move
+
+    def move(src, dst):  # what Windows does with a locked file: it copies it, then cannot remove it
+        if src.endswith('Tema 3 PSP.pdf'):
+            classify.shutil.copy2(src, dst)
+            raise PermissionError(32, 'in use by another process')
+        return real_move(src, dst)
+    monkeypatch.setattr(classify.shutil, 'move', move)
+    classify.execute(str(plan_file), str(dev), str(downloads))
+    assert (downloads / 'Tema 3 PSP.pdf').exists()
+    assert not (dev / 'psp' / 'ut3-hilos' / 'apuntes' / 'tema-3-psp.pdf').exists()  # no half copy
+    assert (dev / 'psp' / 'ut1-procesos' / 'procesos-psp-ut1.pdf').exists()  # the rest still moves
+    assert 'Tema 3 PSP.pdf: in use by another program' in capsys.readouterr().out
+
+
+@pytest.mark.parametrize('system, gio, expected', [
+    ('Windows', None, 'powershell'),
+    ('Linux', '/usr/bin/gio', 'gio'),
+    ('Linux', None, None),
+])
+def test_recycle_command_per_system(monkeypatch, system, gio, expected):
+    monkeypatch.setattr(classify.platform, 'system', lambda: system)
+    monkeypatch.setattr(classify.shutil, 'which', lambda name: gio)
+    command = classify.recycle_command('/tmp/a b.pdf')
+    if expected is None:
+        assert command is None
+    else:
+        assert command[0][0] == expected
+        assert '/tmp/a b.pdf' not in ' '.join(command[0][:-1])  # the path never goes into PowerShell code
+
+
+def test_trash_only_sends_still_identical_duplicates(world, tmp_path, monkeypatch):
+    dev, downloads = world
+    kept = dev / 'psp' / 'ut1-procesos' / 'kept.pdf'
+    kept.write_bytes(b'same')
+    (downloads / 'dup.pdf').write_bytes(b'same')
+    (downloads / 'changed.pdf').write_bytes(b'now different')
+    plan_file = tmp_path / 'plan.json'
+    plan_file.write_text(json.dumps([
+        {'source': str(downloads / 'dup.pdf'), 'status': 'duplicate', 'duplicate_of': str(kept), 'target': None},
+        {'source': str(downloads / 'changed.pdf'), 'status': 'duplicate', 'duplicate_of': str(kept), 'target': None},
+    ]), encoding='utf-8')
+    sent = []
+    monkeypatch.setattr(classify, 'recycle_command', lambda path: (['fake'], None))
+    monkeypatch.setattr(classify, 'to_recycle_bin', lambda path: sent.append(path))  # None: sent
+    classify.trash(str(plan_file), str(downloads))
+    assert sent == [str(downloads / 'dup.pdf')]
+
+
+@pytest.mark.parametrize('stderr, expected', [
+    ('El proceso no tiene acceso: está en uso\r\nsegunda línea'.encode(), 'El proceso no tiene acceso: está en uso'),
+    # a Spanish Windows console in cp850: 'ó' is the byte 0xa2, not valid UTF-8, and must not crash
+    ('Excepción al llamar'.encode('cp850'), 'Excepci�n al llamar'),
+])
+def test_to_recycle_bin_returns_the_first_line_of_the_error(tmp_path, monkeypatch, stderr, expected):
+    locked = tmp_path / 'locked.docx'
+    locked.write_bytes(b'x')
+    script = f'import sys; sys.stderr.buffer.write({stderr!r}); sys.exit(1)'
+    monkeypatch.setattr(classify, 'recycle_command', lambda path: ([sys.executable, '-c', script], None))
+    assert classify.to_recycle_bin(str(locked)) == expected
+    assert locked.exists()
+
+
+def test_trash_prints_why_a_file_could_not_go_to_the_bin(world, tmp_path, monkeypatch, capsys):
+    dev, downloads = world
+    kept = dev / 'psp' / 'ut1-procesos' / 'kept.pdf'
+    kept.write_bytes(b'same')
+    (downloads / 'dup.pdf').write_bytes(b'same')
+    plan_file = tmp_path / 'plan.json'
+    plan_file.write_text(json.dumps([{'source': str(downloads / 'dup.pdf'), 'status': 'duplicate',
+                                      'duplicate_of': str(kept), 'target': None}]), encoding='utf-8')
+    monkeypatch.setattr(classify, 'recycle_command', lambda path: (['fake'], None))
+    monkeypatch.setattr(classify, 'to_recycle_bin', lambda path: 'in use by another process')
+    classify.trash(str(plan_file), str(downloads))
+    assert 'ERROR dup.pdf: could not send it to the Recycle Bin (in use by another process)' in capsys.readouterr().out
