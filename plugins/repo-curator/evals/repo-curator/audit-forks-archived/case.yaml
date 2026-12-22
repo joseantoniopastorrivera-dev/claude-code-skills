@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: audit-forks-archived
+description: An audit of five repos from a saved gh repo list. The agent leaves the fork and the archived repo out and names them, and proposes English-only descriptions with the course rules for the rest.
+context:
+  scaffold_script: fixture.sh

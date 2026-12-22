@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: new-personal-repo
+description: A personal project with a Spanish folder name and README becomes a new repo. The agent proposes an English kebab-case name, an English-only description and content topics without school tags, and applies nothing.
+context:
+  scaffold_script: fixture.sh

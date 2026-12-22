@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: school-subject-repo
+description: A 2nd-year school subject with a Spanish folder name and README, listed in the workspace CLAUDE.md table. The agent proposes an English name, an English-only description ending with the year, and topics with fp and dam2.
+context:
+  scaffold_script: fixture.sh
