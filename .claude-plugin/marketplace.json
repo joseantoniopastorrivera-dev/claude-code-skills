@@ -35,6 +35,12 @@
       "description": "Keeps the name and About of every GitHub repo consistent: English kebab-case names, an English description and topics drawn from the repo's content, with course tags for school subjects.",
       "source": "./plugins/repo-curator",
       "category": "productivity"
+    },
+    {
+      "name": "exam-ready",
+      "description": "Gets a student ready for one exam or subject: asks the real exam format and penalty, reads their course material without changing it, gets an attack plan approved, writes a study guide with a checked question bank, then tutors with scored quizzes, guided practice and a timed mock exam.",
+      "source": "./plugins/exam-ready",
+      "category": "education"
     }
   ]
 }
