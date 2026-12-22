@@ -1,4 +1,6 @@
-# Validates the marketplace and runs every plugin's tests on the three systems.
+# Validates the marketplace and runs every plugin's tests on Linux and Windows.
+# macOS only by hand (Actions > Tests > Run workflow): its runners can queue for
+# longer than GitHub waits, which would block every pull request.
 name: Tests
 
 on:
@@ -6,6 +8,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      macos:
+        description: "Also run on macOS"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -35,12 +42,12 @@ jobs:
     strategy:
       fail-fast: false            # one system failing does not cancel the others
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: ${{ fromJSON(inputs.macos && '["ubuntu-latest", "windows-latest", "macos-latest"]' || '["ubuntu-latest", "windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     defaults:
       run:
-        shell: bash               # the same commands on the three systems
+        shell: bash               # the same commands on every system
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v6
