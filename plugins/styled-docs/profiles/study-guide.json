@@ -1,0 +1,12 @@
+{
+  "label": {"es": "Resumen de teoría o guía de repaso para un examen", "en": "Theory summary or exam study guide"},
+  "cover": false,
+  "toc": {"depth": 3, "page_numbers": true},
+  "numbered_headings": false,
+  "chapter_breaks": true,
+  "notes": {"enabled": true, "back_links": true},
+  "callouts": true,
+  "compact_sections": true,
+  "require_bibliography": false,
+  "footer": {"enabled": true, "with_author": false}
+}

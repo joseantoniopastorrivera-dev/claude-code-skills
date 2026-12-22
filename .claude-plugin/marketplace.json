@@ -41,6 +41,12 @@
       "description": "Gets a student ready for one exam or subject: asks the real exam format and penalty, reads their course material without changing it, gets an attack plan approved, writes a study guide with a checked question bank, then tutors with scored quizzes, guided practice and a timed mock exam.",
       "source": "./plugins/exam-ready",
       "category": "education"
+    },
+    {
+      "name": "styled-docs",
+      "description": "Turns Markdown into PDF, DOCX and ODT documents that follow a fixed set of rules per document type (study guide, assignment, topic presentation), always with a clickable table of contents.",
+      "source": "./plugins/styled-docs",
+      "category": "productivity"
     }
   ]
 }
