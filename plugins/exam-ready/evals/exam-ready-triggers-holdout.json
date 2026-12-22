@@ -1,0 +1,14 @@
+[
+  {"query": "el martes tengo el parcial de Despliegue y solo tengo las diapositivas, ¿por dónde empiezo?", "should_trigger": true},
+  {"query": "can you quiz me on the theory for tomorrow's Java exam and tell me my score?", "should_trigger": true},
+  {"query": "mira los exámenes de años anteriores que hay en ./examenes y dime qué va a caer y cómo lo estudio", "should_trigger": true},
+  {"query": "necesito aprobar Inglés Técnico en la recuperación de la semana que viene, organízame", "should_trigger": true},
+  {"query": "ponme un examen de prueba cronometrado de Bases de Datos con la parte práctica en el ordenador", "should_trigger": true},
+  {"query": "voy fatal con Empresa e Iniciativa Emprendedora, el examen es el 20, hazme una guía", "should_trigger": true},
+  {"query": "busca en internet el temario oficial del ciclo de DAM", "should_trigger": false},
+  {"query": "haz los ejercicios de la hoja 3 de SQL y súbelos al repo", "should_trigger": false},
+  {"query": "resume este artículo sobre bases de datos NoSQL en cinco puntos", "should_trigger": false},
+  {"query": "crea unas tarjetas de Anki a partir de este CSV de vocabulario", "should_trigger": false},
+  {"query": "explícale mi repo java-programming a mi compañero en una página", "should_trigger": false},
+  {"query": "prepárame la presentación oral del proyecto final de ciclo", "should_trigger": false}
+]

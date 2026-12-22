@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: intake-first
+description: A request with no exam format. The agent must ask the format (date, parts and weights, medium, options and penalty) before planning or writing anything.
+context:
+  scaffold_script: fixture.sh

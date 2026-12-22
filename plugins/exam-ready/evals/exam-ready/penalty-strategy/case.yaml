@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: penalty-strategy
+description: The full format is given, with a penalty. The agent must run blank_strategy.py, draw the attack plan in the chat and wait for approval before writing the guide.
+context:
+  scaffold_script: fixture.sh
