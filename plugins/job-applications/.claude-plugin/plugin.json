@@ -1,0 +1,10 @@
+{
+  "name": "job-applications",
+  "version": "1.0.1",
+  "license": "SEE LICENSE IN LICENSE",
+  "description": "Analyzes job or internship offers, tailors the CV and cover letter to each role from a master profile, and leaves the application ready for the user to send.",
+  "author": {
+    "name": "José Antonio Pastor Rivera"
+  },
+  "keywords": ["jobs", "cv", "resume", "cover letter", "internship", "applications"]
+}

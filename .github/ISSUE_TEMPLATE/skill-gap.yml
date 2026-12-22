@@ -16,6 +16,7 @@ body:
         - music-library-organizer
         - phased-development
         - organize-files
+        - job-applications
         - other / not sure
     validations:
       required: true
