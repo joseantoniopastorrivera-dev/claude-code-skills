@@ -1,0 +1,138 @@
+"""The .docx written by docx_writer: every link has its bookmark, notes go and come back."""
+
+import re
+import zipfile
+
+import pytest
+
+pytest.importorskip("docx")
+
+import build  # noqa: E402
+from config import load_config  # noqa: E402
+from docx_writer import page_token, write_docx  # noqa: E402
+from md_parse import parse  # noqa: E402
+
+SAMPLE = """# Guía de prueba
+
+# Parte uno
+
+Texto con nota[^a] y enlace a [la parte dos](#parte-dos).
+
+## Detalle
+
+> **Pregunta de test** ¿Sí?
+
+```
+┌──┐
+└──┘
+```
+
+# Parte dos
+
+Otra llamada[^a] y otra nota[^b].
+
+# Chuleta {.compact}
+
+| A | B |
+|---|---|
+| 1 | 2 |
+
+[^a]: Nota A.
+[^b]: Nota B.
+"""
+
+
+def build_xml(tmp_path, doc_type="study-guide", text=SAMPLE, sets=()):
+    parsed = parse(text)
+    cfg = load_config(doc_type, None, sets, parsed.front_matter)
+    out = tmp_path / "out.docx"
+    manifest = write_docx(parsed, cfg, tmp_path, out)
+    xml = zipfile.ZipFile(out).read("word/document.xml").decode("utf-8")
+    return manifest, xml, cfg
+
+
+def test_every_internal_link_has_a_bookmark(tmp_path):
+    manifest, xml, _ = build_xml(tmp_path)
+    anchors = re.findall(r'w:anchor="([^"]+)"', xml)
+    bookmarks = set(re.findall(r'<w:bookmarkStart [^>]*w:name="([^"]+)"', xml))
+    assert anchors and set(anchors) <= bookmarks
+    assert manifest["internal_links"] == len(anchors)
+    assert manifest["warnings"] == []
+
+
+def test_toc_has_one_entry_per_heading_plus_notes(tmp_path):
+    manifest, xml, _ = build_xml(tmp_path)
+    # Parte uno, Detalle, Parte dos, Chuleta, Notas (the first H1 became the title)
+    assert manifest["toc_entries"] == 5
+    assert xml.count("PAGEREF") == 5
+    assert page_token("sd_h1") in xml
+
+
+def test_notes_go_and_come_back(tmp_path):
+    manifest, xml, _ = build_xml(tmp_path)
+    assert manifest["notes"] == 2
+    for n in (1, 2):
+        assert f'w:anchor="sd_n{n}"' in xml          # call -> note
+        assert f'w:anchor="sd_r{n}"' in xml          # note -> back to the first call
+        assert f'w:name="sd_r{n}"' in xml and f'w:name="sd_n{n}"' in xml
+    assert xml.count('w:anchor="sd_n1"') == 2         # note A is called twice
+    assert "↑ volver" in xml
+
+
+def test_first_h1_becomes_title_and_language_is_set(tmp_path):
+    _, xml, cfg = build_xml(tmp_path)
+    assert cfg["meta"]["title"] == "Guía de prueba"
+    styles = zipfile.ZipFile(tmp_path / "out.docx").read("word/styles.xml").decode("utf-8")
+    assert 'w:lang w:val="es-ES"' in styles
+
+
+def test_numbered_headings_skip_bibliography(tmp_path):
+    text = "# Intro\n## Uno\n## Dos\n# Final\n# Bibliografía\n- x\n"
+    manifest, xml, _ = build_xml(tmp_path, "assignment", text, sets=["meta.title=T"])
+    for label in ("1  Intro", "1.1  Uno", "1.2  Dos", "2  Final"):
+        assert label.split("  ")[0] + "  " in xml
+    assert "3  Bibliografía" not in xml
+    assert manifest["warnings"] == []
+
+
+def test_bibliography_title_with_emoji(tmp_path):
+    for title in ("Referencias 📚", "📚 Referencias", "Bibliografía:"):
+        text = f"# Intro\n# {title}\n- x\n"
+        manifest, xml, _ = build_xml(tmp_path, "assignment", text, sets=["meta.title=T"])
+        assert manifest["warnings"] == [], title
+        assert "2  " not in xml, title
+
+
+def test_forbid_emojis_warns_once_per_emoji(tmp_path):
+    text = "# Idea 💡\nTexto 💡 y 🚀.\n\n```\n📦 dibujo\n```\n# Referencias\n- x\n"
+    manifest, _, _ = build_xml(tmp_path, "assignment", text, sets=["meta.title=T", "forbid_emojis=true"])
+    found = [w for w in manifest["warnings"] if "forbid_emojis" in w]
+    assert found == ["emojis are not allowed in this document (forbid_emojis): 💡 🚀"]
+    manifest, _, _ = build_xml(tmp_path, "assignment", text, sets=["meta.title=T"])
+    assert not any("forbid_emojis" in w for w in manifest["warnings"])
+
+
+def test_warnings_for_missing_bibliography_and_bad_link(tmp_path):
+    text = "# Intro\nVer [x](#no-existe) y nota[^z].\n"
+    manifest, _, _ = build_xml(tmp_path, "assignment", text, sets=["meta.title=T"])
+    joined = " ".join(manifest["warnings"])
+    assert "bibliography" in joined
+    assert "#no-existe" in joined
+    assert "[^z]" in joined
+
+
+def test_patch_docx_pages_writes_numbers_or_asks_word(tmp_path):
+    build_xml(tmp_path)
+    docx = tmp_path / "out.docx"
+    build.patch_docx_pages(docx, {"sd_h1": "2"})
+    xml = zipfile.ZipFile(docx).read("word/document.xml").decode("utf-8")
+    assert "[[pg:" not in xml
+    build_xml(tmp_path)
+    build.patch_docx_pages(docx, {})
+    settings = zipfile.ZipFile(docx).read("word/settings.xml").decode("utf-8")
+    assert "updateFields" in settings
+
+
+def test_page_map_reads_converter_output():
+    assert build.page_map('bookmarks: 3\npages: {"sd_h1": "2"}\nwritten x') == {"sd_h1": "2"}
+    assert build.page_map("written x") == {}
