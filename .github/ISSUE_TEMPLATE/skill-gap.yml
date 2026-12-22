@@ -17,6 +17,7 @@ body:
         - phased-development
         - organize-files
         - job-applications
+        - repo-curator
         - other / not sure
     validations:
       required: true
