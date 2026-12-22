@@ -15,6 +15,7 @@ body:
       options:
         - music-library-organizer
         - phased-development
+        - organize-files
         - other / not sure
     validations:
       required: true

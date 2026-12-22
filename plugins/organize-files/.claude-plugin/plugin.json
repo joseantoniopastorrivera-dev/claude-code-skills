@@ -1,0 +1,10 @@
+{
+  "name": "organize-files",
+  "version": "2.1.1",
+  "license": "SEE LICENSE IN LICENSE",
+  "description": "Renames documents and folders in one or several git repos to lowercase with hyphens, with a dry run first, keeping history and updating the paths that mention them. Files downloaded class documents into the folder of their unit, inside the repo of each subject.",
+  "author": {
+    "name": "José Antonio Pastor Rivera"
+  },
+  "keywords": ["rename", "git", "organize", "documents"]
+}

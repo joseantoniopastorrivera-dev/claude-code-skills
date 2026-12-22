@@ -1,0 +1,11 @@
+{
+ "data-access": ["acceso a datos", "ad", "jdbc", "ficheros", "hibernate", "jpa", "orm", "datastock"],
+ "services-and-processes-programming": ["psp", "procesos", "hilos", "threads", "sockets", "servicios"],
+ "multimedia-and-mobile-programming": ["pmdm", "multimedia", "moviles", "unity", "android", "csharp"],
+ "business-management-systems": ["sge", "gestion empresarial", "odoo", "erp", "crm"],
+ "sustainability-in-productive-systems": ["sostenibilidad", "ods", "asg", "productivo"],
+ "personal-employability-pathway-ii": ["ipe", "empleabilidad", "emprendimiento", "emprendedor", "plan de empresa"],
+ "cybersec2627": ["ciberseguridad", "cybersec", "cmo"],
+ "professional-english": ["ingles", "english", "ingles profesional", "ingles tecnico"],
+ "interface-development": ["desarrollo de interfaces", "interfaces", "di", "usabilidad", "accesibilidad", "prototipado", "heuristicas", "jquery", "ipo"]
+}

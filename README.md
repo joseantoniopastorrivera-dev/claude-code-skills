@@ -64,6 +64,7 @@ Add this to the project's `.claude/settings.json` so the project uses the plugin
 | --- | --- | --- | --- |
 | [`music-library-organizer`](plugins/music-library-organizer/) | 2.0.1 | `music-library-organizer` | Checks a music library of any genre for duplicates, broken downloads and wasted space, in English, Spanish or Dutch. Read-only. |
 | [`phased-development`](plugins/phased-development/) | 2.0.1 | `phase-test-plan`, `prepare-phase` | Starts each phase of a project roadmap (branch, backup, test baseline and approved plan) and closes it with a printable test plan. |
+| [`organize-files`](plugins/organize-files/) | 2.1.1 | `classify-downloads`, `normalize-names` | Renames documents and folders in one or several git repos to lowercase with hyphens, with a dry run first, keeping history and updating the paths that mention them. Files downloaded class documents into the folder of their unit, inside the repo of each subject. |
 
 ### Paid editions
 
@@ -78,7 +79,6 @@ These plugins cannot be installed yet and are not listed in `marketplace.json`: 
 | --- | --- |
 | [`gestor-contrasenas`](plugins/gestor-contrasenas/) | Generates, stores and uses passwords through a real password manager (Bitwarden) on Windows and Linux; Claude never sees the secret. |
 | [`optimizar-ordenador`](plugins/optimizar-ordenador/) | Recovers disk space and keeps the computer tidy: a read-only report first, then a plan you approve, and never a deletion you cannot undo. |
-| [`organize-files`](plugins/organize-files/) | Renames documents and folders in git repositories to lowercase with hyphens and files class downloads under their subject. Formerly `ordenar-archivos`. |
 | [`job-applications`](plugins/job-applications/) | Analyses job offers, tailors the CV and cover letter to each one without inventing anything, and leaves the application ready for you to send. |
 | [`create-ascii-art`](plugins/create-ascii-art/) | Draws explanations as text (trees, layers, flows) that fit on a phone screen. |
 

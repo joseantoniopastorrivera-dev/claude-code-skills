@@ -17,6 +17,12 @@
       "description": "Starts each phase of a project roadmap (branch, backup, test baseline and approved plan) and closes it with a printable test plan.",
       "source": "./plugins/phased-development",
       "category": "development"
+    },
+    {
+      "name": "organize-files",
+      "description": "Renames documents and folders in one or several git repos to lowercase with hyphens, with a dry run first, keeping history and updating the paths that mention them. Files downloaded class documents into the folder of their unit, inside the repo of each subject.",
+      "source": "./plugins/organize-files",
+      "category": "productivity"
     }
   ]
 }
