@@ -23,12 +23,12 @@ Reglas comunes a todos mis repos (copia de mi `C:\dev\CLAUDE.md`, para que tambi
 
 ## Normas de este repo
 
-- **Todas las skills empiezan siendo privadas**: solo para Claude y para mí. Su código no se publica (ni en este repo ni en el portal de skills de Claude) hasta que estén listas para sacarse con versión Lite y Pro, y yo lo decida de forma explícita. Las ideas y el código privado viven en el repo **privado** `claude-code-skills-private` (`C:\dev\claude-code-skills-private`, carpeta `ideas/`), nunca en este repo público.
-- **Trabajamos siempre con la versión Pro (completa).** La Lite no se desarrolla aparte: cuando toque publicar, se saca recortando la Pro.
-- **Nombres al publicar (también en los README):** la Lite gratuita se llama `<nombre-de-skill>` y la completa, `<nombre-de-skill>-pro`. En el repo privado la completa se llama solo `<nombre-de-skill>`. Al pasar una skill a este repo hay que revisar las dos versiones (qué entra en la Lite y qué queda solo en la Pro).
-- **Idioma:** las skills nuevas, solo en inglés (código y `SKILL.md`). Los README publicados van en inglés y debajo en español, y explican cómo pedir otro idioma (abriendo una issue). `music-library-organizer` se queda con sus tres idiomas.
-- **Licencia:** un plugin con licencia propia lleva su `LICENSE` en su carpeta y lo dice en su README; el resto del repo es MIT.
-- Mientras una skill no tenga versión Lite publicada, en GitHub solo puede haber un **README «en construcción»**: largo, con índice, emoticonos y esquemas en ASCII art, que explique lo que será. Nunca el código ni detalles internos sensibles.
+- **Este repo es la fuente de verdad de las skills publicadas** (decidido el 23/12/2026): se desarrollan y se corrigen aquí, en `plugins/<plugin>/`. En el repo **privado** `claude-code-skills-private` quedan las ideas (`ideas/`), los informes, los logs de forja y la edición Pro de `music-library-organizer`.
+- **Se publica la versión completa y gratuita.** La única edición Pro es `music-library-organizer-pro`, que no se sube aquí. Vender otras skills queda para más adelante.
+- **Antes de publicar una skill nueva** se quitan los datos personales (nombres, rutas de mi equipo, centro, correos) y lo decido yo de forma explícita.
+- **Idioma:** las skills nuevas, solo en inglés (código y `SKILL.md`). `music-library-organizer` se queda con sus tres idiomas.
+- **Licencia:** uso gratuito sin redistribuir, en la raíz y en el `LICENSE` de cada plugin. Lo publicado antes con MIT sigue siendo MIT.
+- Una idea sin desarrollar solo puede tener aquí un **README «en construcción»**: largo, con índice, emoticonos y esquemas en ASCII art, que explique lo que será. Nunca detalles internos sensibles.
 - **Plantilla de esos README**: [plugins/gestor-contrasenas/README.md](plugins/gestor-contrasenas/README.md) y [plugins/optimizar-ordenador/README.md](plugins/optimizar-ordenador/README.md). Estructura:
   - aviso 🚧 arriba y abajo;
   - índice con anclas;
