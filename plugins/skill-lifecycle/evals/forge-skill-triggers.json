@@ -1,0 +1,22 @@
+[
+  {"query": "tengo la idea de limpiar-descargas en ideas/, ¿la convertimos ya en skill?", "should_trigger": true},
+  {"query": "crea una skill nueva que me prepare las entregas de clase en PDF con portada del instituto", "should_trigger": true},
+  {"query": "forge a skill for scaffolding Odoo 17 modules the way my SGE teacher wants them", "should_trigger": true},
+  {"query": "mejora la skill exam-ready para que pregunte la fecha del examen al empezar", "should_trigger": true},
+  {"query": "add a rule to repo-curator's SKILL.md so it never touches archived repos", "should_trigger": true},
+  {"query": "¿merece la pena hacer una skill para escribir commits en español o Claude ya lo hace bien?", "should_trigger": true},
+  {"query": "la skill de job-applications no sigue bien lo de no enviar nada, reescríbela", "should_trigger": true},
+  {"query": "extend styled-docs so it also supports an exam cheat-sheet document type", "should_trigger": true},
+  {"query": "¿vale la pena una skill para los diagramas UML de ED o basta con pedírselo a Claude?", "should_trigger": true},
+  {"query": "explain-repo never loads when I ask about a repo, rewrite its description", "should_trigger": true},
+  {"query": "organize-files doesn't kick in when I say tidy my Downloads folder, can you fix how it's described so it triggers?", "should_trigger": true},
+  {"query": "the music-library-organizer skill is finished, generate its report and README", "should_trigger": false},
+  {"query": "cierra la skill repo-curator: revisión en Linux, informe y README", "should_trigger": false},
+  {"query": "prepara exam-ready para venderla en Agensi con su edición Lite", "should_trigger": false},
+  {"query": "usa la skill exam-ready para prepararme el examen de Acceso a Datos del jueves", "should_trigger": false},
+  {"query": "añade a mi CLAUDE.md que responda siempre en español en todos los repos", "should_trigger": false},
+  {"query": "revisa la ortografía del README del plugin organize-files", "should_trigger": false},
+  {"query": "instala el plugin skill-lifecycle en este repo", "should_trigger": false},
+  {"query": "write a PreToolUse hook that blocks reading .env files", "should_trigger": false},
+  {"query": "¿qué skills tengo instaladas para trabajar con PDFs?", "should_trigger": false}
+]
