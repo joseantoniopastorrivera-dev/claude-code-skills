@@ -30,7 +30,7 @@ It is not a code map (graphify), not docs inside the repo (`/document-generate`)
               2 block / 1 review      remind: Share menu
 ```
 
-The page is always born private. Before publishing, `scripts/scan_page.py` scans the final HTML for keys, tokens, private keys, emails, phone numbers, ids, personal paths and private IPs, and a manual review covers what no regex sees (people's names, health data, real records). `.env` files and databases are never opened.
+The page is always published as private. Before publishing, `scripts/scan_page.py` scans the final HTML for keys, tokens, private keys, emails, phone numbers, ids, personal paths and private IPs, and a manual review covers what no regex sees (people's names, health data, real records). `.env` files and databases are never opened.
 
 ## Layout
 
@@ -149,7 +149,7 @@ Rule: the `SKILL.md` only holds what every page needs; everything else goes down
 
 ### 4. Module by module
 
-**`scripts/scan_page.py`** — one table of rules and one loop:
+**`scripts/scan_page.py`** is one table of rules and one loop:
 
 ```python
 for severity, label, pattern in RULES:
@@ -169,7 +169,7 @@ Conventions: code and `SKILL.md` in English, the skill talks and writes the page
 
 ### 5. Tests
 
-`tests/test_scan_page.py`: 28 tests (7 functions, some parametrised) — one detection case per rule, ordinary text that must not be flagged (placeholders, dates, version ids), one secret reported once, a blocking preview with no characters, `--allow` and the four exit codes. Fake secrets are assembled at run time so GitHub's secret scanning does not flag the repo. Add new cases to the parametrised lists.
+`tests/test_scan_page.py`: 28 tests (7 functions, some parametrised): one detection case per rule, ordinary text that must not be flagged (placeholders, dates, version ids), one secret reported once, a blocking preview with no characters, `--allow` and the four exit codes. Fake secrets are assembled at run time so GitHub's secret scanning does not flag the repo. Add new cases to the parametrised lists.
 
 The `SKILL.md` and references are covered by `evals/`: six A/B/C scenarios, 36 trigger queries (12 held out) and three `claude plugin eval` cases with graders that read the trace.
 
