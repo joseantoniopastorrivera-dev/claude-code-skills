@@ -89,6 +89,9 @@ jobs:
           [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ] && unset CLAUDE_CODE_OAUTH_TOKEN
           [ -z "$ANTHROPIC_API_KEY" ] && unset ANTHROPIC_API_KEY
           read -r -a tools <<< "$ALLOW_TOOLS"
+          # Under /tmp the Bash sandbox leaves the case's folder read-only.
+          export TMPDIR="$RUNNER_TEMP/eval-tmp"
+          mkdir -p "$TMPDIR"
           args=("./plugins/$PLUGIN" --trust-plugin --no-publish --scaffold --runs "$RUNS"
                 --max-cost-usd "$MAX_COST" --allow-tools "${tools[@]}"
                 --json eval-result.json --output-dir eval-report)
