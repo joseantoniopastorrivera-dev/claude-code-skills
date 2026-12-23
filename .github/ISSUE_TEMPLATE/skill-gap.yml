@@ -19,6 +19,7 @@ body:
         - job-applications
         - repo-curator
         - exam-ready
+        - styled-docs
         - other / not sure
     validations:
       required: true

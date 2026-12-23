@@ -1,0 +1,12 @@
+{
+  "label": {"es": "Trabajo o práctica para entregar", "en": "Assignment or practical work to hand in"},
+  "cover": false,
+  "toc": {"depth": 2, "page_numbers": true},
+  "numbered_headings": true,
+  "chapter_breaks": false,
+  "notes": {"enabled": true, "back_links": true},
+  "callouts": true,
+  "compact_sections": false,
+  "require_bibliography": true,
+  "footer": {"enabled": true, "with_author": true}
+}

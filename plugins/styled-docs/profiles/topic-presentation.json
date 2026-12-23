@@ -1,0 +1,13 @@
+{
+  "label": {"es": "Presentación de un tema concreto", "en": "Presentation of a specific topic"},
+  "cover": false,
+  "fonts": {"body_size": 12},
+  "toc": {"depth": 2, "page_numbers": true},
+  "numbered_headings": true,
+  "chapter_breaks": true,
+  "notes": {"enabled": true, "back_links": true},
+  "callouts": true,
+  "compact_sections": false,
+  "require_bibliography": true,
+  "footer": {"enabled": true, "with_author": true}
+}

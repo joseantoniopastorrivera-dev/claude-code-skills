@@ -1,0 +1,118 @@
+"""Document-type profiles: defaults shared by every type, one JSON per type, user overrides.
+
+The configurator is this module: a profile is loaded, then a saved config file and --set
+overrides are merged on top, so every build of the same document applies the same rules.
+"""
+
+import copy
+import json
+from pathlib import Path
+
+PROFILES_DIR = Path(__file__).resolve().parents[1] / "profiles"
+
+# Rules shared by every document type. The clickable table of contents is not optional.
+DEFAULTS = {
+    "type": "",
+    "formats": ["pdf"],                  # which files to deliver; the configurator asks
+    "language": "es-ES",
+    "page": {"size": "A4", "margins_cm": {"top": 2.5, "bottom": 2.0, "left": 2.5, "right": 2.0}},
+    "fonts": {"body": "Calibri", "body_size": 11, "heading": "Calibri", "mono": "Consolas", "mono_size": 9},
+    "cover": False,
+    "toc": {"depth": 2, "page_numbers": True},
+    "numbered_headings": False,
+    "chapter_breaks": False,
+    "notes": {"enabled": True, "back_links": True},
+    "callouts": True,
+    "compact_sections": False,
+    "require_bibliography": False,
+    "footer": {"enabled": True, "with_author": False},
+    "emoji_as_images": True,
+    "forbid_emojis": False,              # true: warn about every emoji outside code (formal reports)
+    "meta": {"title": "", "subtitle": "", "subject": "", "author": "", "school": "", "course": "", "date": ""},
+}
+
+# Text the document itself prints, per language prefix.
+STRINGS = {
+    "es": {"toc": "Índice", "notes": "Notas", "back": "↑ volver", "page": "Página {page} de {pages}"},
+    "en": {"toc": "Contents", "notes": "Notes", "back": "↑ back", "page": "Page {page} of {pages}"},
+}
+
+BIBLIOGRAPHY_TITLES = ("bibliografía", "bibliografia", "bibliography", "referencias", "references",
+                       "fuentes", "sources", "webgrafía", "webgrafia")
+
+
+def deep_merge(base: dict, extra: dict) -> dict:
+    """Return base updated with extra; nested dicts merge key by key instead of being replaced."""
+    out = copy.deepcopy(base)
+    for key, value in extra.items():
+        if isinstance(value, dict) and isinstance(out.get(key), dict):
+            out[key] = deep_merge(out[key], value)
+        else:
+            out[key] = copy.deepcopy(value)
+    return out
+
+
+def list_types() -> dict:
+    """Map each type name (the profile file name) to its labels."""
+    return {p.stem: json.loads(p.read_text(encoding="utf-8")).get("label", {})
+            for p in sorted(PROFILES_DIR.glob("*.json"))}
+
+
+def parse_value(text: str):
+    """Turn a --set value into JSON when it parses (true, 12, [..]); otherwise keep the string."""
+    try:
+        return json.loads(text)
+    except ValueError:
+        return text
+
+
+def apply_set(config: dict, assignment: str) -> dict:
+    """Apply one dotted override such as toc.depth=3 or meta.title=Tema 4."""
+    if "=" not in assignment:
+        raise ValueError(f"--set needs key=value, got {assignment!r}")
+    dotted, raw = assignment.split("=", 1)
+    keys = dotted.strip().split(".")
+    patch = parse_value(raw)
+    for key in reversed(keys):
+        patch = {key: patch}
+    return deep_merge(config, patch)
+
+
+def load_config(doc_type=None, config_file=None, sets=(), front_matter=None) -> dict:
+    """Build the final config: defaults < type profile < saved config < front matter < --set."""
+    saved = {}
+    if config_file and Path(config_file).exists():
+        saved = json.loads(Path(config_file).read_text(encoding="utf-8"))
+    doc_type = doc_type or saved.get("type")
+    if not doc_type:
+        raise ValueError("choose a document type: " + ", ".join(list_types()))
+    profile_path = PROFILES_DIR / f"{doc_type}.json"
+    if not profile_path.exists():
+        raise ValueError(f"unknown type {doc_type!r}; known: " + ", ".join(list_types()))
+    profile = json.loads(profile_path.read_text(encoding="utf-8"))
+    profile.pop("label", None)
+    config = deep_merge(DEFAULTS, profile)
+    config = deep_merge(config, saved)
+    config["type"] = doc_type
+    if front_matter:
+        config = deep_merge(config, {"meta": front_matter})
+    for assignment in sets:
+        config = apply_set(config, assignment)
+    return config
+
+
+FORMATS = ("pdf", "docx", "odt")
+
+
+def parse_formats(value) -> list:
+    """'pdf,docx' or ["pdf"] -> ["pdf", "docx"], in a fixed order; unknown names are an error."""
+    items = value.split(",") if isinstance(value, str) else list(value or [])
+    chosen = {str(f).strip().lower() for f in items if str(f).strip()}
+    unknown = chosen - set(FORMATS)
+    if unknown or not chosen:
+        raise ValueError(f"formats must be one or more of {', '.join(FORMATS)}; got {value!r}")
+    return [f for f in FORMATS if f in chosen]
+
+
+def strings_for(config: dict) -> dict:
+    return STRINGS.get(config.get("language", "es")[:2].lower(), STRINGS["en"])
