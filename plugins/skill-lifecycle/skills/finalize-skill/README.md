@@ -4,12 +4,12 @@ Closes a finished Claude Code skill and leaves it ready to ship: checked on Wind
 
 ## What it does
 
-1. 🖥️ **Operating system review:** one logic with a table per system; what changes on Linux and macOS and whether the code already handles it.
-2. ✅ **Checks:** tests and CI green on Linux, Windows and macOS (GitHub Actions), `SKILL.md` frontmatter and required sections, manifest in sync with the marketplace, `LICENSE` from the templates, token cost measured before and after with `claude plugin details`, no personal data.
-3. 📄 **Final report** as a Spanish PDF and an English PDF, without emojis, with the same 12 sections for every skill. The latest report stays in `docs/informes/<plugin>/` at the repository root, outside the installed plugin, and every version is archived in its `historicos/`.
-4. 📘 **README** completed with what was finally done.
-5. 🚀 **Proposed improvements** for the next version; the author decides.
-6. 🏷️ **Release**, only when the author asks: a `<plugin>-v<version>` tag publishes the zip, the reports and checksums with notes built from the commits; `claude plugin tag --dry-run` checks the manifests first.
+1. **Operating system review:** one logic with a table per system; what changes on Linux and macOS and whether the code already handles it.
+2. **Checks:** tests and CI green on Linux, Windows and macOS (GitHub Actions), `SKILL.md` frontmatter and required sections, manifest in sync with the marketplace, `LICENSE` from the templates, token cost measured before and after with `claude plugin details`, no personal data.
+3. **Final report** as a Spanish PDF and an English PDF, without emojis, with the same 12 sections for every skill. The latest report stays in `docs/informes/<plugin>/` at the repository root, outside the installed plugin, and every version is archived in its `historicos/`.
+4. **README** completed with what was finally done.
+5. **Proposed improvements** for the next version; the author decides.
+6. **Release**, only when the author asks: a `<plugin>-v<version>` tag publishes the zip, the reports and checksums with notes built from the commits; `claude plugin tag --dry-run` checks the manifests first.
 
 Each step waits for the author's approval; the author can waive any stop, and the report says what was skipped.
 
@@ -43,12 +43,12 @@ The OpenOffice path for the manual PDF build is in the per-system table of `refe
 
 Cierra una skill de Claude Code terminada y la deja lista para publicarse: revisada en Windows, Linux y macOS, con su informe final en español e inglés, su README, licencia, manifiesto y versión al día y, si el autor lo pide, una release de GitHub. Versión 0.4.1.
 
-1. 🖥️ **Revisión por sistema:** una sola lógica con una tabla por sistema; qué cambia en Linux y macOS y si el código ya lo contempla.
-2. ✅ **Comprobaciones:** tests y CI en verde en Linux, Windows y macOS, cabecera y secciones obligatorias del `SKILL.md`, manifiesto sincronizado con el marketplace, `LICENSE` desde las plantillas, coste en tokens medido antes y después con `claude plugin details` y sin datos personales.
-3. 📄 **Informe final** en PDF en español y en inglés, sin emojis, con los mismos 12 apartados para todas las skills. El último informe se queda en `docs/informes/<plugin>/`, en la raíz del repositorio y fuera del plugin instalado, y cada versión se archiva en su `historicos/`.
-4. 📘 **README** completado con lo que finalmente se hizo.
-5. 🚀 **Propuestas de mejora** para la siguiente versión; decide el autor.
-6. 🏷️ **Release**, solo si el autor la pide: una etiqueta `<plugin>-v<versión>` publica el zip, los informes y las sumas de comprobación, con notas generadas a partir de los commits; antes, `claude plugin tag --dry-run` comprueba los manifiestos.
+1. **Revisión por sistema:** una sola lógica con una tabla por sistema; qué cambia en Linux y macOS y si el código ya lo contempla.
+2. **Comprobaciones:** tests y CI en verde en Linux, Windows y macOS, cabecera y secciones obligatorias del `SKILL.md`, manifiesto sincronizado con el marketplace, `LICENSE` desde las plantillas, coste en tokens medido antes y después con `claude plugin details` y sin datos personales.
+3. **Informe final** en PDF en español y en inglés, sin emojis, con los mismos 12 apartados para todas las skills. El último informe se queda en `docs/informes/<plugin>/`, en la raíz del repositorio y fuera del plugin instalado, y cada versión se archiva en su `historicos/`.
+4. **README** completado con lo que finalmente se hizo.
+5. **Propuestas de mejora** para la siguiente versión; decide el autor.
+6. **Release**, solo si el autor la pide: una etiqueta `<plugin>-v<versión>` publica el zip, los informes y las sumas de comprobación, con notas generadas a partir de los commits; antes, `claude plugin tag --dry-run` comprueba los manifiestos.
 
 Cada paso espera la aprobación del autor; el autor puede saltarse cualquier parada, y el informe indica qué se omitió.
 

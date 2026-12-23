@@ -1,39 +1,39 @@
-# 🔐 gestor-contrasenas
+# gestor-contrasenas
 
-> 🚧 **En construcción.** Este plugin todavía no se puede instalar. Este README explica lo que será.
+> **En construcción.** Este plugin todavía no se puede instalar. Este README explica lo que será.
 
-Skill para Claude Code que **genera, guarda y usa contraseñas de forma profesional** en Windows y Linux, apoyándose en un gestor de contraseñas de verdad. Y con una regla de oro: **Claude nunca llega a ver el secreto.**
-
----
-
-## 📑 Índice
-
-1. [🎯 Por qué existe](#-por-qué-existe)
-2. [🛡️ La regla de oro](#️-la-regla-de-oro)
-3. [🧭 Cómo funcionará](#-cómo-funcionará)
-4. [🧰 Modos](#-modos)
-5. [💻 Plataformas](#-plataformas)
-6. [🏠 Nube o autoalojado](#-nube-o-autoalojado)
-7. [📦 Ediciones](#-ediciones)
-8. [🗺️ Hoja de ruta](#️-hoja-de-ruta)
-9. [❓ Preguntas frecuentes](#-preguntas-frecuentes)
+Skill para Claude Code que **genera, guarda y usa contraseñas** en Windows y Linux con un gestor de contraseñas de verdad. **Claude nunca llega a ver el secreto.**
 
 ---
 
-## 🎯 Por qué existe
+## Índice
+
+1. [Por qué existe](#por-qué-existe)
+2. [La regla de oro](#la-regla-de-oro)
+3. [Cómo funcionará](#cómo-funcionará)
+4. [Modos](#modos)
+5. [Plataformas](#plataformas)
+6. [Nube o autoalojado](#nube-o-autoalojado)
+7. [Ediciones](#ediciones)
+8. [Hoja de ruta](#hoja-de-ruta)
+9. [Preguntas frecuentes](#preguntas-frecuentes)
+
+---
+
+## Por qué existe
 
 Montando un servidor es muy fácil acabar con contraseñas donde no deben estar:
 
-- 📝 en un `.txt` en el escritorio;
-- 📸 en una captura de pantalla que va a un informe;
-- 🧾 en el historial de la terminal o en un log;
-- 🐙 en un commit de un repositorio público.
+- en un `.txt` en el escritorio;
+- en una captura de pantalla que va a un informe;
+- en el historial de la terminal o en un log;
+- en un commit de un repositorio público.
 
-Esta skill nace de un caso real: una contraseña maestra que el propio programa mostraba en pantalla acabó en tres capturas destinadas a un documento. La solución fue la de siempre: **rotarla** (cambiarla) y guardar la nueva en un gestor. La skill convierte ese procedimiento en algo automático y repetible.
+Esta skill nace de un caso real: una contraseña maestra que el propio programa mostraba en pantalla acabó en tres capturas destinadas a un documento. Hubo que **rotarla** (cambiarla) y guardar la nueva en un gestor. La skill automatiza ese procedimiento.
 
 ---
 
-## 🛡️ La regla de oro
+## La regla de oro
 
 ```text
    ┌──────────────┐   genera y guarda    ┌──────────────────┐
@@ -49,14 +49,14 @@ Esta skill nace de un caso real: una contraseña maestra que el propio programa 
    └──────────────┘                      └──────────────────┘
 ```
 
-- ✅ La contraseña se **genera dentro del gestor** y se guarda en el mismo paso.
-- ✅ Para usarla, va al **portapapeles** (que se vacía a los pocos segundos) o a una variable de entorno de un único comando.
-- ❌ Nunca se muestra en pantalla, ni se escribe en ficheros, ni pasa por el historial.
-- 🔑 El desbloqueo del gestor lo haces **tú**. Claude no teclea contraseñas maestras.
+- La contraseña se **genera dentro del gestor** y se guarda en el mismo paso.
+- Para usarla, va al **portapapeles** (que se vacía a los pocos segundos) o a una variable de entorno de un único comando.
+- Nunca se muestra en pantalla, ni se escribe en ficheros, ni pasa por el historial.
+- El desbloqueo del gestor lo haces **tú**. Claude no teclea contraseñas maestras.
 
 ---
 
-## 🧭 Cómo funcionará
+## Cómo funcionará
 
 ```text
   tú ──▶ "créame la contraseña de la base de datos de pruebas"
@@ -73,19 +73,19 @@ Esta skill nace de un caso real: una contraseña maestra que el propio programa 
 
 ---
 
-## 🧰 Modos
+## Modos
 
 | Modo | Qué hace | Toca el secreto |
 | --- | --- | --- |
-| 🆕 `nueva` | Genera una contraseña o frase y crea la entrada | Solo dentro del gestor |
-| 📋 `usar` | La busca por nombre o URL y la deja en el portapapeles | Solo en el portapapeles |
-| 🔄 `rotar` | Cambia un secreto expuesto y te guía para cambiarlo en el servicio | Solo dentro del gestor |
-| 🔍 `auditar` | Busca secretos en texto plano en una carpeta o repo, también en capturas de pantalla | Solo lectura; avisa, no muestra |
-| 🐧 `servidor-linux` | Buenas prácticas en servidores: permisos `600`, hashes en ficheros de configuración, `.pgpass`, secretos de Docker | Revisa y propone |
+| `nueva` | Genera una contraseña o frase y crea la entrada | Solo dentro del gestor |
+| `usar` | La busca por nombre o URL y la deja en el portapapeles | Solo en el portapapeles |
+| `rotar` | Cambia un secreto expuesto y te guía para cambiarlo en el servicio | Solo dentro del gestor |
+| `auditar` | Busca secretos en texto plano en una carpeta o repo, también en capturas de pantalla | Solo lectura; avisa, no muestra |
+| `servidor-linux` | Buenas prácticas en servidores: permisos `600`, hashes en ficheros de configuración, `.pgpass`, secretos de Docker | Revisa y propone |
 
 ---
 
-## 💻 Plataformas
+## Plataformas
 
 ```text
             ┌───────────────────────────┐
@@ -103,9 +103,9 @@ Esta skill nace de un caso real: una contraseña maestra que el propio programa 
 
 ---
 
-## 🏠 Nube o autoalojado
+## Nube o autoalojado
 
-| | ☁️ Nube | 🏠 Autoalojado (Vaultwarden en Docker) |
+| | Nube | Autoalojado (Vaultwarden en Docker) |
 | --- | --- | --- |
 | Disponible | 24/7 | Cuando tu servidor esté encendido |
 | Copias de seguridad | Las hace el proveedor | Las haces tú |
@@ -116,7 +116,7 @@ La edición Pro incluirá una guía para montar el servidor autoalojado con copi
 
 ---
 
-## 📦 Ediciones
+## Ediciones
 
 ```text
   ┌──────────────────────── Pro ────────────────────────┐
@@ -128,24 +128,24 @@ La edición Pro incluirá una guía para montar el servidor autoalojado con copi
   └─────────────────────────────────────────────────────┘
 ```
 
-- 🆓 **Lite** (gratis): `nueva` y `usar` con Bitwarden.
-- 💎 **Pro** (de pago): todo lo demás, con varios gestores (Bitwarden, KeePassXC, `pass`…), auditoría con lectura de capturas y la guía de autoalojado.
+- **Lite** (gratis): `nueva` y `usar` con Bitwarden.
+- **Pro** (de pago): todo lo demás, con varios gestores (Bitwarden, KeePassXC, `pass`…), auditoría con lectura de capturas y la guía de autoalojado.
 
 ---
 
-## 🗺️ Hoja de ruta
+## Hoja de ruta
 
-- [x] 💡 Idea y diseño de la regla de oro
-- [ ] 🆕 Modo `nueva` (Windows)
-- [ ] 📋 Modo `usar` (Windows)
-- [ ] 🐧 Soporte para Linux
-- [ ] 🔄 `rotar` y 🔍 `auditar`
-- [ ] 🏠 Guía de autoalojado
-- [ ] 📦 Ediciones Lite y Pro publicadas
+- [x] Idea y diseño de la regla de oro
+- [ ] Modo `nueva` (Windows)
+- [ ] Modo `usar` (Windows)
+- [ ] Soporte para Linux
+- [ ] `rotar` y `auditar`
+- [ ] Guía de autoalojado
+- [ ] Ediciones Lite y Pro publicadas
 
 ---
 
-## ❓ Preguntas frecuentes
+## Preguntas frecuentes
 
 **¿Claude puede leer mis contraseñas?**
 No. La skill está diseñada para que el valor vaya del gestor al portapapeles sin pasar por la conversación.
@@ -158,6 +158,6 @@ Para eso está `rotar`: no basta con borrarla del sitio donde apareció, hay que
 
 ---
 
-🚧 *Plugin en construcción. Todavía no forma parte del marketplace.*
+*Plugin en construcción. Todavía no forma parte del marketplace.*
 
 **Autor:** José Antonio Pastor Rivera

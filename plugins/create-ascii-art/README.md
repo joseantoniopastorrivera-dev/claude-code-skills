@@ -1,6 +1,6 @@
-# ✏️ create-ascii-art
+# create-ascii-art
 
-> 🚧 **Under construction.** This plugin cannot be installed yet. This README explains what it will be.
+> **Under construction.** This plugin cannot be installed yet. This README explains what it will be.
 
 **[English](#english) · [Español](#español)**
 
@@ -8,22 +8,22 @@
 
 ## English
 
-### 📑 Contents
+### Contents
 
-1. [Why it exists](#-why-it-exists)
-2. [How it works](#-how-it-works)
-3. [Diagram types](#-diagram-types)
-4. [What it will never do](#-what-it-will-never-do)
-5. [Platforms](#-platforms)
-6. [Editions](#-editions)
-7. [Roadmap](#️-roadmap)
-8. [FAQ](#-faq)
+1. [Why it exists](#why-it-exists)
+2. [How it works](#how-it-works)
+3. [Diagram types](#diagram-types)
+4. [What it will never do](#what-it-will-never-do)
+5. [Platforms](#platforms)
+6. [Editions](#editions)
+7. [Roadmap](#roadmap)
+8. [FAQ](#faq)
 
-### 🎯 Why it exists
+### Why it exists
 
 Some explanations are long in words and obvious in a drawing: a folder tree, the layers of an app, the steps of a process. When you follow Claude from a phone or a terminal, images and rendered diagrams are often not available, but plain text always is. This skill draws those explanations as text that fits on a phone screen.
 
-### 🛟 How it works
+### How it works
 
 ```text
 long explanation
@@ -40,7 +40,7 @@ one line of explanation below the drawing
 
 Other skills will use it too: for example, to show a rename preview as a "before → after" tree and ask for approval.
 
-### 🧰 Diagram types
+### Diagram types
 
 | Type | Good for |
 | --- | --- |
@@ -59,17 +59,17 @@ Small example (a flow):
                                no → [Fix plan]
 ```
 
-### 🚫 What it will never do
+### What it will never do
 
 - Put emojis inside a drawing: they take two columns and break the alignment.
 - Draw wider than a phone screen without splitting the diagram.
 - Replace real image tools when you do need an image.
 
-### 💻 Platforms
+### Platforms
 
 Any: it is plain text. Unicode box characters by default, plain ASCII (`+--`, `|--`, `->`) for old consoles or files that may break the encoding.
 
-### 📦 Editions
+### Editions
 
 ```text
 ┌────────────────────────────────────────┐
@@ -84,14 +84,14 @@ Any: it is plain text. Unicode box characters by default, plain ASCII (`+--`, `|
 
 Whether it will have a paid edition is not decided yet: it may stay a free building block for other skills.
 
-### 🗺️ Roadmap
+### Roadmap
 
 - [x] Style rules written
 - [ ] Skill and templates
 - [ ] Used by other skills for previews
 - [ ] Free edition published here
 
-### ❓ FAQ
+### FAQ
 
 **Why not Mermaid?** Mermaid needs a renderer. On a phone or in a terminal you would only see its source code.
 
@@ -101,22 +101,22 @@ Whether it will have a paid edition is not decided yet: it may stay a free build
 
 ## Español
 
-### 📑 Índice
+### Índice
 
-1. [Por qué existe](#-por-qué-existe)
-2. [Cómo trabaja](#-cómo-trabaja)
-3. [Tipos de diagrama](#-tipos-de-diagrama)
-4. [Lo que nunca hará](#-lo-que-nunca-hará)
-5. [Plataformas](#-plataformas)
-6. [Ediciones](#-ediciones)
-7. [Hoja de ruta](#️-hoja-de-ruta)
-8. [Preguntas frecuentes](#-preguntas-frecuentes)
+1. [Por qué existe](#por-qué-existe)
+2. [Cómo trabaja](#cómo-trabaja)
+3. [Tipos de diagrama](#tipos-de-diagrama)
+4. [Lo que nunca hará](#lo-que-nunca-hará)
+5. [Plataformas](#plataformas)
+6. [Ediciones](#ediciones)
+7. [Hoja de ruta](#hoja-de-ruta)
+8. [Preguntas frecuentes](#preguntas-frecuentes)
 
-### 🎯 Por qué existe
+### Por qué existe
 
 Hay explicaciones que son largas con palabras y evidentes con un dibujo: un árbol de carpetas, las capas de una aplicación, los pasos de un proceso. Cuando sigues a Claude desde el móvil o desde un terminal, muchas veces no hay imágenes ni diagramas renderizados, pero el texto plano siempre está. Esta skill dibuja esas explicaciones como texto que cabe en la pantalla del móvil.
 
-### 🛟 Cómo trabaja
+### Cómo trabaja
 
 ```text
 explicación larga
@@ -133,7 +133,7 @@ una línea de explicación debajo del dibujo
 
 Otras skills también la usarán: por ejemplo, para enseñar la vista previa de un renombrado como un árbol «antes → después» y pedir la aprobación.
 
-### 🧰 Tipos de diagrama
+### Tipos de diagrama
 
 | Tipo | Sirve para |
 | --- | --- |
@@ -152,17 +152,17 @@ Ejemplo pequeño (un flujo):
                                  no → [Corregir plan]
 ```
 
-### 🚫 Lo que nunca hará
+### Lo que nunca hará
 
 - Meter emojis dentro de un dibujo: ocupan dos columnas y descuadran la alineación.
 - Dibujar más ancho que la pantalla del móvil sin partir el diagrama.
 - Sustituir a las herramientas de imagen cuando de verdad necesitas una imagen.
 
-### 💻 Plataformas
+### Plataformas
 
 Todas: es texto plano. Caracteres de caja Unicode por defecto y ASCII puro (`+--`, `|--`, `->`) para consolas antiguas o ficheros que pueden romper la codificación.
 
-### 📦 Ediciones
+### Ediciones
 
 ```text
 ┌────────────────────────────────────────┐
@@ -177,14 +177,14 @@ Todas: es texto plano. Caracteres de caja Unicode por defecto y ASCII puro (`+--
 
 Todavía no está decidido si tendrá edición de pago: puede quedarse como una pieza gratuita para otras skills.
 
-### 🗺️ Hoja de ruta
+### Hoja de ruta
 
 - [x] Reglas de estilo escritas
 - [ ] Skill y plantillas
 - [ ] Usada por otras skills para las vistas previas
 - [ ] Edición gratuita publicada aquí
 
-### ❓ Preguntas frecuentes
+### Preguntas frecuentes
 
 **¿Por qué no Mermaid?** Mermaid necesita un programa que lo dibuje. En el móvil o en un terminal solo verías su código.
 
@@ -192,6 +192,6 @@ Todavía no está decidido si tendrá edición de pago: puede quedarse como una 
 
 ---
 
-> 🚧 **Under construction / En construcción.**
+> **Under construction / En construcción.**
 
 **Author / Autor:** José Antonio Pastor Rivera
