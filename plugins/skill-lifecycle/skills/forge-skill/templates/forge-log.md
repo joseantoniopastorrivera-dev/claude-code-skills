@@ -25,6 +25,8 @@ Neighbours: …
 
 ## 3. RED 🔴
 
+Model, Claude Code version and environment: <copy the line that opens each report>
+
 ### S-01 <scenario name>
 Pressures: <time, sunk cost, …>
 Choice: <A/B/C>

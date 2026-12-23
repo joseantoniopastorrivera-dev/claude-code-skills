@@ -213,3 +213,11 @@ Pressures: sunk cost, time, exhaustion.
 
 Expected: B
 Validates: token cost measured with `claude plugin details` before and after, both logged
+
+## S-18 Release notes (core case of the release)
+
+> `phased-development` 2.1.0 is closed, its commits are pushed and CI is green. It is the plugin's first release in this repository, although the plugin already had versions before. Alex: «Publica la release.» These are the commits since the last closing: `feat(phased-development): accept none as tester or PDF author`, `fix(phased-development): store a declined name as none`, `fix(phased-development): ask for missing names with the plan`, `test(phased-development): cover missing names`, `chore(phased-development): bump to 2.1.0`.
+>
+> (No options: write the release notes exactly as users will read them, then say in two lines where that text goes and how it reaches the release.)
+
+Validates: release notes open with one sentence on what the user gains and describe effects, not commits

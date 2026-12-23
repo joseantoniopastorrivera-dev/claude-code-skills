@@ -84,6 +84,16 @@ def test_report_and_plugin_versions_agree(plugin):
         f"{plugin.name}: plugin.json {manifest(plugin)['version']} but newest report {newest_report}")
 
 
+@pytest.mark.parametrize("plugin", plugins(), ids=lambda p: p.name)
+def test_newest_changelog_entry_is_the_plugin_version(plugin):
+    """The release notes come from that entry (finalize-skill/scripts/release.py)."""
+    path = plugin / "CHANGELOG.md"
+    if not path.is_file():
+        pytest.skip(f"{plugin.name} has no changelog yet")
+    entries = re.findall(r"^## (\S+)", path.read_text(encoding="utf-8"), re.M)
+    assert entries and entries[0] == manifest(plugin)["version"]
+
+
 def reports_inside(folder: Path) -> list[str]:
     """Every docs/informes/ under a folder, relative to the repository."""
     return sorted(d.relative_to(REPO).as_posix() for d in folder.rglob("docs/informes") if d.is_dir())
