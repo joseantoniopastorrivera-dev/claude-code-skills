@@ -46,11 +46,11 @@ Before finalizing, answer in writing, for Linux and for macOS:
 
 **Folders:** reports live outside the plugin (in the author's private repository when the skill is published in a public one), in `docs/informes/<plugin>/` at the repository root (`docs/informes/<plugin>/<skill>/` when the plugin has a report per skill, as skill-lifecycle does), with `historicos/` inside. A plugin folder is installed whole, so a report inside it would be copied to every user; `skill-lifecycle/tests/test_manifests.py` fails if any plugin holds a `docs/informes/`. If a folder is missing, create it at this step.
 
-**Latest report and history:** the report folder holds only the latest report: the two PDFs and their two `.md` sources. Every version is also archived in `historicos/`, renamed with its version, with dots turned into hyphens as `normalize-names` does: `<skill-name>-v0-1-0.pdf`, `.md`, `-en.pdf` and `-en.md`. When a new version is closed, copy its files into `historicos/` as well; never overwrite or delete an older version there (DOCX and ODT files from before this rule stay there). Any DOCX or ODT left in the report folder is removed. History starts at the first report the skill had (0.1.0 when it exists).
+**Latest report and history:** the report folder holds only the latest report: the two PDFs and their two `.md` sources. Every version is also archived in `historicos/`, renamed with its version, with dots turned into hyphens as `normalize-names` does: `<skill-name>-v0-1-0.pdf`, `.md`, `-en.pdf` and `-en.md`. When a new version is closed, copy its files into `historicos/` as well; never overwrite or delete an older version there, not even to fix a typo at the user's request: it is the record of what was delivered, so the correction goes in the new report's history section (DOCX and ODT files from before this rule stay there). Any DOCX or ODT left in the report folder is removed. History starts at the first report the skill had (0.1.0 when it exists).
 
 **No emojis in the report:** not on the cover, the table of contents, the titles or the body. A report is a formal document, and OpenOffice cannot print colour emojis (they would have to go in as pictures). Emojis may stay in the README; a `SKILL.md` keeps none in its headings (forge-skill's style rule).
 
-**Structure and generation:** the twelve sections in their fixed order, what each one holds, and how to build the PDFs (with `styled-docs`, or by hand with OpenOffice) are in `references/report.md`. Read it before writing the report.
+**Structure and generation:** the twelve sections in their fixed order, what each one holds, and how to build the PDFs (with `styled-docs`, or by hand with OpenOffice) are in `references/report.md`. Read it before writing the report. A section with nothing to tell stays, with one line that says so ("No incidents in this version"), because readers compare reports by section number. If the user asks to drop it for being empty, write that line and tell them why; that line is what stops it being empty.
 
 Before generating it, show the user the proposed table of contents and wait for their approval.
 
@@ -87,7 +87,7 @@ The tag carries the plugin name because several plugins version independently in
 
 ## Versions
 
-Every closing that changes the skill gets a new version in `plugin.json` and on the cover: patch (0.1.0 → 0.1.1) for fixes and documentation only, minor (0.1.0 → 0.2.0) when the skill gains or changes behaviour. In a plugin with several skills the plugin version is the newest of its skills' report versions.
+Every closing that changes the skill gets a new version in `plugin.json` and on the cover: patch (0.1.0 → 0.1.1) for fixes and documentation only, minor (0.1.0 → 0.2.0) when the skill gains or changes behaviour. In a plugin with several skills, each skill has its own version, on its own report cover, and raises it from its own last number: a skill at 0.1.0 that gains behaviour goes to 0.2.0, whatever the plugin's number is. The plugin version is the newest of its skills' versions.
 
 ## Commits
 
