@@ -11,7 +11,7 @@ Talk to the user in their own language.
 
 ## 0. Project data
 
-Read the **"Phase skills"** section of the project's `CLAUDE.md` (in older projects it is called **"Skills de fases"**). The values for this skill come from there; if one is missing, use the default:
+Read the **"Phase skills"** section of the project's `CLAUDE.md` (in older projects it is called **"Skills de fases"**). The values for this skill and for `phase-test-plan` come from there; if one is missing, use the default:
 
 | Data | Default |
 | --- | --- |
@@ -23,6 +23,11 @@ Read the **"Phase skills"** section of the project's `CLAUDE.md` (in older proje
 | Run the tests | none (warn about it: without tests there is no baseline) |
 | Project layers or modules | none |
 | Extra checks for the plan | none |
+| Test plan template | `template.md` of the `phase-test-plan` skill |
+| Person who tests | no default: ask the user, or write `not set` |
+| PDF author | no default: ask the user, or write `not set` |
+
+The two names come only from the user. The git user is not an answer: whoever commits may be neither the tester nor the author.
 
 If the project has no such section, propose adding it with the values you can infer from the repository, and wait for the user to confirm them.
 
