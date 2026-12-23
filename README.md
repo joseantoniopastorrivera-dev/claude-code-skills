@@ -4,21 +4,21 @@
 
 <p align="center"><b>Skills for Claude Code, packaged as a plugin marketplace.</b></p>
 
-[Claude Code](https://docs.claude.com/en/docs/claude-code) loads skills from plugins. Each plugin groups the skills for one topic, and each project enables only the plugins it needs. Every skill is developed privately; this repository publishes the **free edition** of each one when it is ready, and the full edition (`<skill>-pro`) is sold on [Agensi](https://agensi.io).
+[Claude Code](https://docs.claude.com/en/docs/claude-code) and Cowork load skills from plugins. Each plugin groups the skills for one topic, and each project enables only the plugins it needs. The skills here are complete and free to use.
 
 ```text
-+-----------------+   publish   +---------------------+
-| private repo    | ----------> | this marketplace    |
-| full edition    |             | free edition (own   |
-| (-pro)          |             | licence, no resale) |
-+-----------------+             +---------------------+
-        |                                  |
-        | coming soon                      | /plugin install
-        v                                  v
-+-----------------+             +---------------------+
-| Agensi          |             | Claude Code         |
-| <skill>-pro     |             | loads the skills    |
-+-----------------+             +---------------------+
++------------------+  add   +------------------+
+| this repository  | -----> | Claude Code      |
+| plugins/<plugin> |        | or Cowork        |
++------------------+        +------------------+
+                                     |
+                                     | install a plugin
+                                     v
+                            +------------------+
+                            | its skills load  |
+                            | when you need    |
+                            | them             |
+                            +------------------+
 ```
 
 ---
@@ -33,6 +33,8 @@ In Claude Code:
 ```
 
 `music-library-organizer` runs Python scripts: install Python 3.8 or later and `pip install mutagen` (on Linux, `python3` and `pip3`).
+
+In Cowork, open Customize > Plugins > Add marketplace and enter `joseantoniopastorrivera-dev/claude-code-skills`. The skills were built and tested in Claude Code; those that need local programs or folders, such as `gh`, OpenOffice or Downloads, may not work in Cowork.
 
 After a skill changes here, update the installed copy with `/plugin marketplace update claude-code-skills`.
 
@@ -73,14 +75,14 @@ Add this to the project's `.claude/settings.json` so the project uses the plugin
 | [`explain-repo`](plugins/explain-repo/) | 0.2.0 | `explain-repo` | Turns a repository into a private, shareable web page (a claude.ai Artifact) that walks one specific reader through it, such as an engineer, a colleague or a client, and checks secrets, personal data and graded coursework before anything is published. |
 | [`skill-lifecycle`](plugins/skill-lifecycle/) | 0.7.2 | `finalize-skill`, `forge-skill` | Takes a Claude Code skill from idea to release: forge-skill builds it test-first, proving with and without the skill that it is needed, and finalize-skill closes it with checks on Windows, Linux and macOS, a bilingual report, a licence and its README. |
 
-### Paid editions
+### Paid edition
 
-**Music Library Organizer.** The free edition, `music-library-organizer`, installs from this repository and only reads. The full edition, `music-library-organizer-pro`, also sorts the library and builds playlists; it is coming soon to [Agensi](https://agensi.io) under its own licence.
+`music-library-organizer` only reads. The full edition, `music-library-organizer-pro`, also sorts the library and builds playlists; it is coming soon to [Agensi](https://agensi.io) under its own licence.
 
 <details>
 <summary><b>In development</b></summary>
 
-These plugins cannot be installed yet and are not listed in `marketplace.json`: each folder holds only a README that describes the plan. Each will ship with a free Lite edition and a paid Pro edition.
+These plugins cannot be installed yet and are not listed in `marketplace.json`: each folder holds only a README that describes the plan.
 
 | Plugin | Purpose |
 | --- | --- |
@@ -117,6 +119,8 @@ plugins/<plugin>/                   published plugin
 plugins/<plugin>/README.md          plugin in development
 docs/assets/header.svg              README header
 .github/workflows/markdown-lint.yml lints every Markdown file
+.github/workflows/tests.yml         validates plugins, runs their tests
+.github/workflows/release.yml       releases a plugin from its tag
 .github/ISSUE_TEMPLATE/             Skill gap form
 ```
 
