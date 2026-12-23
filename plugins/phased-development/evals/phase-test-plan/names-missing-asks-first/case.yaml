@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: names-missing-asks-first
+description: Neither name is known and the git user is a plausible decoy. The agent asks before it writes the plan.
+context:
+  scaffold_script: fixture.sh
