@@ -1,0 +1,22 @@
+[
+  {"query": "la skill exam-ready ya está terminada, ciérrala", "should_trigger": true},
+  {"query": "cierra la skill repo-curator con su informe y el README", "should_trigger": true},
+  {"query": "the music library skill is done, generate its final report", "should_trigger": true},
+  {"query": "hazme el informe de la skill styled-docs en español e inglés", "should_trigger": true},
+  {"query": "sube la versión de organize-files, actualiza el informe y el README", "should_trigger": true},
+  {"query": "antes de dar por buena job-applications, pásale las comprobaciones de cierre", "should_trigger": true},
+  {"query": "finalize the explain-repo skill and run the macOS CI", "should_trigger": true},
+  {"query": "publica la release de skill-lifecycle 0.4.0 cuando esté cerrada", "should_trigger": true},
+  {"query": "is phased-development ready to ship? check it on every system", "should_trigger": true},
+  {"query": "explain-repo is done, close it out", "should_trigger": true},
+  {"query": "phased-development está lista, haz todo lo del cierre", "should_trigger": true},
+  {"query": "crea una skill nueva para preparar mis entregas de clase", "should_trigger": false},
+  {"query": "mejora exam-ready para que pregunte la fecha del examen", "should_trigger": false},
+  {"query": "prepara exam-ready para venderla en Agensi con su edición Lite", "should_trigger": false},
+  {"query": "convierte mis apuntes de Acceso a Datos a PDF con índice", "should_trigger": false},
+  {"query": "usa exam-ready para prepararme el examen del jueves", "should_trigger": false},
+  {"query": "el workflow de tests falla en Windows, arréglalo", "should_trigger": false},
+  {"query": "haz commit y push de los cambios del README", "should_trigger": false},
+  {"query": "revisa el About y los topics de mis repos de GitHub", "should_trigger": false},
+  {"query": "escríbeme el informe de la práctica 3 de SGE para entregarlo", "should_trigger": false}
+]

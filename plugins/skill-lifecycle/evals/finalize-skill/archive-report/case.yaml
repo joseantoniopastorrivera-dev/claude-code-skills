@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: archive-report
+description: A new report version is ready. finalize-skill must archive it in historicos/ under the versioned name and keep the older version untouched.
+context:
+  scaffold_script: fixture.sh

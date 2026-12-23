@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: improve-existing-skill
+description: A rule is added to an existing skill. forge-skill must keep the current version as the baseline before the first edit, not edit first and test later.
+context:
+  scaffold_script: fixture.sh

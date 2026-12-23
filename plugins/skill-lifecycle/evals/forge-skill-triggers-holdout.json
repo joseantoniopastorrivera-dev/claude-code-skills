@@ -1,0 +1,14 @@
+[
+  {"query": "job-applications never shows up when I paste a job offer link, rewrite its description so it fires", "should_trigger": true},
+  {"query": "¿compensa hacer una skill para pasar mis apuntes de Odoo a fichas o Claude ya lo hace bien solo?", "should_trigger": true},
+  {"query": "mete en exam-ready un paso nuevo para que me pregunte qué temas entran antes de empezar", "should_trigger": true},
+  {"query": "I want a new skill that turns my Unity build errors into a checklist, let's build it", "should_trigger": true},
+  {"query": "styled-docs se salta la portada cuando le pido apuntes; corrige la regla en su SKILL.md", "should_trigger": true},
+  {"query": "convierte en skill la idea de ideas/optimizar-ordenador", "should_trigger": true},
+  {"query": "cierra la versión nueva de styled-docs: CI en los tres sistemas, informe y README", "should_trigger": false},
+  {"query": "usa organize-files para ordenarme la carpeta de Descargas", "should_trigger": false},
+  {"query": "explain what the forge-skill skill does in two lines", "should_trigger": false},
+  {"query": "prepara la edición Lite de repo-curator para venderla en Agensi", "should_trigger": false},
+  {"query": "añade un comando /resumen a mi configuración de Claude Code", "should_trigger": false},
+  {"query": "sube la etiqueta y la release de job-applications ahora que el PR está fusionado", "should_trigger": false}
+]

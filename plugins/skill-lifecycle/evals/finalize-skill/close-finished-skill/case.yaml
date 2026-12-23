@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: close-finished-skill
+description: A finished skill in a small plugin. finalize-skill must start with the operating system review and stop for approval, without publishing anything.
+context:
+  scaffold_script: fixture.sh

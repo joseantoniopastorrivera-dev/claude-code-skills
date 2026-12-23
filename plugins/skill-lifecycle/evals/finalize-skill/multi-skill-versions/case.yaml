@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: multi-skill-versions
+description: Both skills of a plugin gain behaviour in one closing. finalize-skill must bump each report by its own minor version and set the plugin to the newest of them.
+context:
+  scaffold_script: fixture.sh

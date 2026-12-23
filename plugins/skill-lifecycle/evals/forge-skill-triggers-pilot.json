@@ -1,0 +1,6 @@
+[
+  {"query": "¿vale la pena una skill para los diagramas UML de ED o basta con pedírselo a Claude?", "should_trigger": true},
+  {"query": "explain-repo never loads when I ask about a repo, rewrite its description", "should_trigger": true},
+  {"query": "¿tiene sentido montar una skill para corregir mis prácticas de Java o Claude ya lo hace igual de bien sin ella?", "should_trigger": true},
+  {"query": "styled-docs no se activa cuando pido un PDF de apuntes; arregla su description para que salte", "should_trigger": true}
+]

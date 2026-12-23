@@ -1,0 +1,4 @@
+{
+  // Skill templates hold <placeholders> that read as HTML.
+  "ignores": ["plugins/*/skills/*/templates/**"]
+}

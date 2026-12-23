@@ -1,0 +1,67 @@
+# Publishes a GitHub release for one plugin when its tag is pushed:
+#   git tag -a skill-lifecycle-v0.4.0 -m "skill-lifecycle 0.4.0" && git push origin skill-lifecycle-v0.4.0
+# Tags are <plugin>-v<version> because several plugins version independently here.
+# It can also be launched by hand for an existing tag (Actions > Release > Run workflow):
+# the release scripts come from the default branch, the plugin contents from the tag.
+name: Release
+
+on:
+  push:
+    tags:
+      - "*-v*.*.*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to release, e.g. skill-lifecycle-v0.3.0"
+        required: true
+
+permissions:
+  contents: write   # create the release and upload its assets
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0          # full history and tags, for the release notes
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: python -m pip install -r requirements-dev.txt
+
+      - name: Resolve the tag and check out its tree
+        env:
+          # Inputs go through the environment, never pasted into the script.
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          tag="${INPUT_TAG:-$REF_NAME}"
+          git rev-parse --verify --quiet "refs/tags/$tag" > /dev/null || { echo "::error::No tag $tag"; exit 1; }
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+          echo "PLUGIN=${tag%-v*}" >> "$GITHUB_ENV"
+          git worktree add --detach "$RUNNER_TEMP/src" "$tag"
+
+      - name: Check the version and run the plugin's tests
+        run: |
+          python plugins/skill-lifecycle/skills/finalize-skill/scripts/release.py check --tag "$TAG" --repo "$RUNNER_TEMP/src"
+          if [ -d "$RUNNER_TEMP/src/plugins/$PLUGIN/tests" ]; then
+            python -m pytest -q "$RUNNER_TEMP/src/plugins/$PLUGIN/tests"
+          fi
+
+      - name: Build notes and assets
+        run: |
+          script=plugins/skill-lifecycle/skills/finalize-skill/scripts/release.py
+          python "$script" notes --tag "$TAG" --repo "$RUNNER_TEMP/src" > notes.md
+          python "$script" package --tag "$TAG" --repo "$RUNNER_TEMP/src" --out dist
+          cat notes.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          plugin="$PLUGIN"; version="${TAG##*-v}"
+          gh release create "$TAG" dist/* --verify-tag --title "$plugin $version" --notes-file notes.md

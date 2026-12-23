@@ -1,0 +1,14 @@
+[
+  {"query": "job-applications ya está acabada, ciérrala con todo", "should_trigger": true},
+  {"query": "wrap up the organize-files skill: report, README and version", "should_trigger": true},
+  {"query": "haz el informe bilingüe de phased-development, que ya está terminada", "should_trigger": true},
+  {"query": "repo-curator is finished; run the closing checks before I publish it", "should_trigger": true},
+  {"query": "pasa la skill explain-repo a la 0.3.0 con su informe y su README al día", "should_trigger": true},
+  {"query": "tag and release exam-ready now that it is closed", "should_trigger": true},
+  {"query": "escríbeme una skill nueva para renombrar mis fotos", "should_trigger": false},
+  {"query": "the forge log of styled-docs has no RED section, run the baseline", "should_trigger": false},
+  {"query": "publica en Agensi la versión Pro de job-applications", "should_trigger": false},
+  {"query": "convierte este informe de prácticas a PDF con índice", "should_trigger": false},
+  {"query": "el CI de macOS ha fallado en el repo de skills, mira por qué", "should_trigger": false},
+  {"query": "explícame qué hace la skill finalize-skill", "should_trigger": false}
+]
