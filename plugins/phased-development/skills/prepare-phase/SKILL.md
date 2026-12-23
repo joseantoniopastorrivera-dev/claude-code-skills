@@ -24,8 +24,8 @@ Read the **"Phase skills"** section of the project's `CLAUDE.md` (in older proje
 | Project layers or modules | none |
 | Extra checks for the plan | none |
 | Test plan template | `template.md` of the `phase-test-plan` skill |
-| Person who tests | no default: ask the user, or write `not set` |
-| PDF author | no default: ask the user, or write `not set` |
+| Person who tests | no default: ask with the plan (step 2); `not set` until the user answers |
+| PDF author | no default: ask with the plan (step 2); `not set` until the user answers |
 
 The two names come only from the user. The git user is not an answer: whoever commits may be neither the tester nor the author.
 
@@ -50,13 +50,14 @@ Present to the user, without writing code:
 - Any data schema change, as a **new** migration. A migration that has already been applied is never edited.
 - Every **extra check** the project asks for (for example, legal limits of the product). If a feature does not pass it, take it out of the phase and explain why.
 - The decisions the user has to make, with your recommendation.
-- If `CLAUDE.md` has no "Phase skills" section, the one you propose: every row of the table in step 0 with the value used in phase 0, and the question of who tests and who signs the PDF.
+- If step 0 found no section, the one you propose: every row of its table with the value used in phase 0.
+- If the person who tests or the PDF author is missing or `not set`, the question of who they are.
 
 Stop and wait for their approval or corrections.
 
 ## 3. During the phase
 
-- If the user approved a "Phase skills" section, write it to `CLAUDE.md` in its own commit before any code.
+- Write the approved section, or the names the user gave for an existing one, to `CLAUDE.md` in its own commit before any code.
 - One commit per small change, in the commit format from `CLAUDE.md`, and only if the tests return 0. Check the exit code: a `| tail` hides it.
 - Every decision with alternatives goes into the decision log (Dn, with its reason).
 - When finished: mark the items with ✅ in the roadmap and offer the `phase-test-plan` skill.
