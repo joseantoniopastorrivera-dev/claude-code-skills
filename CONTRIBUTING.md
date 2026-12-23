@@ -1,6 +1,6 @@
 # Contributing to claude-code-skills
 
-Thanks for your interest. This repository is a Claude Code plugin marketplace that publishes the free editions of my skills. The skills are developed privately and released here when they are ready, so most contributions are best made as issues.
+Thanks for your interest. This repository is a Claude Code plugin marketplace where my skills are developed and published. Most contributions are best made as issues.
 
 ## Reporting a problem
 

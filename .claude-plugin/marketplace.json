@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "claude-code-skills",
-  "description": "Personal marketplace of Claude Code skills by José Antonio Pastor Rivera. Free editions; the full -pro editions are on Agensi.",
+  "description": "Personal marketplace of Claude Code skills by José Antonio Pastor Rivera. Complete skills, free to use without redistribution.",
   "owner": {
     "name": "José Antonio Pastor Rivera"
   },
