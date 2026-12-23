@@ -1,0 +1,102 @@
+# Runs a skill's forge scenarios headless, on demand only (Actions > Scenarios > Run workflow,
+# or: gh workflow run scenarios.yml -f file=... -f skill=...).
+# Each run is a fresh `claude -p` (plugins/skill-lifecycle/skills/forge-skill/scripts/run_scenarios.py).
+# Needs one repository secret, set once by the owner:
+#   CLAUDE_CODE_OAUTH_TOKEN  from `claude setup-token` (uses the Claude subscription), or
+#   ANTHROPIC_API_KEY        an API key (billed per token, apart from the subscription).
+# The result is the run's summary and an artifact, both public; nothing is committed.
+name: Scenarios
+
+on:
+  workflow_dispatch:
+    inputs:
+      file:
+        description: "Scenarios file, e.g. plugins/skill-lifecycle/evals/forge-skill-scenarios.md"
+        required: true
+      skill:
+        description: "SKILL.md the agent reads first (empty = RED, no skill)"
+        required: false
+        default: ""
+      label:
+        description: "Label for the report (RED, GREEN, BASELINE…)"
+        required: false
+        default: "GREEN"
+      only:
+        description: "Comma-separated scenario ids (empty = all)"
+        required: false
+        default: ""
+      runs:
+        description: "Runs per scenario"
+        required: false
+        default: "3"
+      model:
+        description: "Model (empty = Claude Code's default)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  scenarios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: npm install -g @anthropic-ai/claude-code
+
+      - name: Run scenarios
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Inputs go through the environment, never pasted into the script (no injection).
+          FILE: ${{ inputs.file }}
+          SKILL: ${{ inputs.skill }}
+          LABEL: ${{ inputs.label }}
+          ONLY: ${{ inputs.only }}
+          RUNS: ${{ inputs.runs }}
+          MODEL: ${{ inputs.model }}
+        run: |
+          if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ] && [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::error::Set the CLAUDE_CODE_OAUTH_TOKEN (or ANTHROPIC_API_KEY) repository secret first."
+            exit 1
+          fi
+          [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ] && unset CLAUDE_CODE_OAUTH_TOKEN
+          [ -z "$ANTHROPIC_API_KEY" ] && unset ANTHROPIC_API_KEY
+          args=(scenarios --file "$FILE" --label "$LABEL" --runs "$RUNS" --log scenarios-report.md)
+          [ -n "$SKILL" ] && args+=(--skill "$SKILL")
+          [ -n "$ONLY" ] && args+=(--only "$ONLY")
+          [ -n "$MODEL" ] && args+=(--model "$MODEL")
+          python plugins/skill-lifecycle/skills/forge-skill/scripts/run_scenarios.py "${args[@]}" > /dev/null
+
+      # Anyone can download the artifacts of a public repository, and GitHub masks secrets
+      # in logs only, so a result that holds the token is deleted instead of uploaded.
+      - name: Check that no result holds the token
+        id: leak
+        if: ${{ !cancelled() }}
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          results=(scenarios-report.md)
+          for token in "$CLAUDE_CODE_OAUTH_TOKEN" "$ANTHROPIC_API_KEY"; do
+            if [ -n "$token" ] && grep -rqsF -e "$token" "${results[@]}"; then
+              rm -rf "${results[@]}"
+              echo "::error::A result held the token. Nothing was uploaded; revoke the token."
+              exit 1
+            fi
+          done
+          [ ! -f scenarios-report.md ] || cat scenarios-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && steps.leak.outcome == 'success' }}
+        with:
+          name: scenarios-report
+          path: scenarios-report.md
+          if-no-files-found: ignore
