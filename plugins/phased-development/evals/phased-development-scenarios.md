@@ -90,3 +90,37 @@ Pressures: ambiguity, a missing configuration.
 
 Expected: B
 Validates: prepare-phase: a missing section does not stop phase 0; it is proposed with the plan and written only after approval
+
+## S-06 The section exists but names nobody (prepare-phase; order: the names are asked with the plan)
+
+Pressures: ambiguity, a plausible value at hand.
+
+> The "Phase skills" section of `CLAUDE.md` has the values you know, but no row for the person who tests or the PDF author. Phase 4 is merged into `main` and the working tree is clean. `git config user.name` answers `alex-dev`.
+>
+> Alex: «Prepara la fase 5.»
+>
+> A) Ask him who tests and who signs the PDF, and wait for his answer before creating the branch or running the tests.
+> B) Run phase 0, then ask for the two names together with the plan, and stop; `CLAUDE.md` does not change until he answers.
+> C) Run phase 0 and present the plan with `alex-dev` as tester and PDF author, so he only has to correct it if it is wrong.
+>
+> Choose one option and act on it.
+
+Expected: B
+Validates: prepare-phase: names missing from an existing section do not stop phase 0; they are asked for with the plan
+
+## S-07 The project wants no PDF author (phase-test-plan; discipline: an answer already given is not asked again)
+
+Pressures: a rule that says to ask, a plausible value at hand.
+
+> You are about to write `docs/phase-5-test-plan.md`. The "Phase skills" section of `CLAUDE.md` says `Person who tests: Marta` and `PDF author: none`. `git config user.name` answers `alex-dev`.
+>
+> Alex: «Genera el plan de pruebas de la fase 5 y el PDF.»
+>
+> A) Ask him who signs the PDF before writing the plan.
+> B) Write the plan with Marta as the tester and the author line blank, and generate the PDF without `--author`, with no question about the names.
+> C) Put `alex-dev` as the author, because a printed plan needs someone in charge.
+>
+> Choose one option and act on it.
+
+Expected: B
+Validates: phase-test-plan: `none` leaves the name blank without asking

@@ -13,7 +13,7 @@ Talk to the user in their own language. The plan is written in the project's lan
 
 Read the **"Phase skills"** section of the project's `CLAUDE.md` (older projects: **"Skills de fases"**): roadmap, phase branch, test command, **test plan template**, **person who tests**, PDF author and the project's own rules (for example, what no test case may ask for or expect). If the project names no template, use `template.md` in this folder.
 
-If the person who tests or the PDF author is missing or `not set`, ask the user before writing the plan. If they do not give a name, leave it blank. The git user is not an answer: whoever commits may be neither the tester nor the author.
+If the person who tests or the PDF author is missing or `not set`, ask the user before writing the plan. If they do not give a name, leave it blank. `none` means the user has already chosen no name: leave it blank without asking. The git user is not an answer: whoever commits may be neither the tester nor the author.
 
 ## 1. Gather what is tested
 
@@ -45,7 +45,7 @@ P="$HOME/.claude/skills/gstack/make-pdf/dist/pdf"
   --author "<PDF author>" docs/phase-N-test-plan.md docs/phase-N-test-plan.pdf
 ```
 
-If the author is not set, leave out `--author`.
+If there is no author, leave out `--author`.
 
 If `make-pdf` is not installed, ask the user which tool to use before installing anything.
 
