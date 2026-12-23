@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: plain-documents-filed
+description: The user has approved the targets. Clear documents reach the folder of their unit with a normalized name, nothing is overwritten and an unrelated file stays.
+context:
+  scaffold_script: fixture.sh
