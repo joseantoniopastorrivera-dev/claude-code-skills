@@ -434,3 +434,45 @@ def test_a_failed_claude_process_is_an_errored_run(monkeypatch, tmp_path, capsys
     rs.main(["triggers", "--file", str(path), "--target", "x", "--skill", str(skill),
              "--runs", "1"])
     assert "| q0 | no | error | not run |" in capsys.readouterr().out
+
+
+def _run_scenarios(monkeypatch, tmp_path, *outputs):
+    """Run S-01 once per (exit code, claude's JSON) and return (exit value, report)."""
+    pending = list(outputs)
+
+    def fake(*_args, **_kwargs):
+        code, data = pending.pop(0)
+        return rs.subprocess.CompletedProcess([], code, stdout=json.dumps(data), stderr="")
+    monkeypatch.setattr(rs.subprocess, "run", fake)
+    source, log = tmp_path / "s.md", tmp_path / "log.md"
+    source.write_text("## S-01 One\n\n> Choose.\n>\n> A) One\n> B) Two\n\nExpected: B\n",
+                      encoding="utf-8")
+    code = None
+    try:
+        rs.main(["scenarios", "--file", str(source), "--log", str(log), "--jobs", "1",
+                 "--runs", str(len(outputs))])
+    except SystemExit as stop:
+        code = stop.code
+    return code, log.read_text(encoding="utf-8")
+
+
+# What claude prints with an invalid token: the reason goes to stdout, stderr stays empty.
+BAD_TOKEN = {"is_error": True, "total_cost_usd": 0,
+             "result": "Failed to authenticate. API Error: 401 Invalid bearer token"}
+
+
+@pytest.mark.parametrize("exit_code", [1, 0])
+def test_a_failed_claude_call_fails_the_command_after_writing_the_report(
+        monkeypatch, tmp_path, exit_code):
+    code, report = _run_scenarios(monkeypatch, tmp_path,
+                                  (0, {"result": "**B**"}), (exit_code, BAD_TOKEN))
+    assert code and "1 of 2 runs" in code
+    assert "401 Invalid bearer token" in report
+    assert "| B, error | - |" in report
+
+
+def test_a_wrong_answer_does_not_fail_the_command(monkeypatch, tmp_path):
+    # RED runs are expected to fail their scenarios.
+    code, report = _run_scenarios(monkeypatch, tmp_path, (0, {"result": "**A**"}))
+    assert code is None
+    assert "Passed: 0/1" in report
