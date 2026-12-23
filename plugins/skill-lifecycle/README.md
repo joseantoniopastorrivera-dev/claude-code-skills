@@ -1,10 +1,10 @@
 # skill-lifecycle
 
-Plugin with the two skills that every new skill goes through, in this order. Version 0.7.2.
+Plugin with the two skills that every new skill goes through, in this order. Version 0.7.3.
 
 | Skill | What it does |
 | --- | --- |
-| `forge-skill` | Creates and improves Claude Code skills test-first: it checks what Claude does without the skill (RED), writes only what fixes the observed failures (GREEN), hardens it against pressure (REFACTOR) and tests that the description loads it. Version 0.7.1 |
+| `forge-skill` | Creates and improves Claude Code skills test-first: it checks what Claude does without the skill (RED), writes only what fixes the observed failures (GREEN), hardens it against pressure (REFACTOR) and tests that the description loads it. Version 0.7.3 |
 | `finalize-skill` | Closes the skill: operating system review, checks with CI on Linux, Windows and macOS, final report in Spanish and English, README, licence, manifest, version and, on request, a GitHub release. Version 0.4.1 |
 
 ```text
@@ -49,6 +49,7 @@ Drop `--dry-run` to run them and add `--log docs/forge/<skill>-log.md` to record
 - Version 0.6.0: a held-out set of trigger queries run only at the closing (12 of 12 with real activation), three execution cases per skill (with the plugin 1.0, 1.0 and 0.33, the last held back by a broken grader since fixed; without it 0.0, 0.25 and 0.0) and the closing on two models, waived this time; the 0.5.0 description restored.
 - Version 0.7.0: the second model run (the three execution cases hold on Sonnet, the held-out set scored 10 of 12 there), a description that also names "whether Claude already does it well" and changing another skill's description (I-19; pilot 1/4 to 2/4 on Sonnet, 4/4 on Opus), a fresh held-out set at 12 of 12 on both models, tests that every red flag has a scenario and that no two skills quote the same user phrase, and guidance on optional frontmatter fields and blind comparison.
 - Version 0.7.1: a second I-19 fix, with "Load it first, before reading or searching the skill's files" moved up the description (pilot on Sonnet 3/4 before and after: the English request to rewrite another description now passes, the UML question swings between runs; 4/4 on Opus), a fresh held-out set written and deferred to the next closing, and the `file_exists` lesson from `finalize-skill`'s I-12 in `references/testing.md`.
+- Version 0.7.3: the `scenarios` command, and the `Scenarios` workflow with it, fails when a call to `claude` fails, and the report gives the reason.
 
 finalize-skill 0.4.1, forged with forge-skill: see [its README](skills/finalize-skill/README.md).
 

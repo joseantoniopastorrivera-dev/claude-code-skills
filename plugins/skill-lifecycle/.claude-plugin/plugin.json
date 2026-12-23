@@ -1,6 +1,6 @@
 {
   "name": "skill-lifecycle",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "license": "SEE LICENSE IN LICENSE",
   "description": "Takes a Claude Code skill from idea to release: forge-skill builds it test-first, proving with and without the skill that it is needed, and finalize-skill closes it with checks on Windows, Linux and macOS, a bilingual report, a licence and its README.",
   "author": {
