@@ -34,7 +34,7 @@ Claude Code skill that prepares you for **one exam or subject**. It asks how the
 - **A checked question bank:** `scripts/check_bank.py` verifies every question has its options and a reasoned solution, and warns when the right answers bunch on one letter; `scripts/shuffle_bank.py` spreads them.
 - **A tutor:** quiz rounds scored like the real exam, guided practice where you write the code, and a timed mock exam.
 
-It is not a defence guide for a graded practical: that is a different job.
+It does not write defence guides for graded practicals.
 
 ## Use
 
@@ -158,7 +158,7 @@ The Interface Development exam: 40 % test (4 options, −0.33 per wrong answer) 
 
 ### 4. Module by module
 
-**`scripts/blank_strategy.py`** — the whole strategy is one formula:
+**`scripts/blank_strategy.py`** computes the whole strategy with one formula:
 
 ```python
 def gain(options, ruled_out, penalty):
@@ -168,9 +168,9 @@ def gain(options, ruled_out, penalty):
 
 `Fraction` keeps 1/3 exact, so a pure guess with 4 options and a 1/3 penalty gives exactly 0, not −0.0001. "0.33" and "33%" are read as 1/3, because that is what teachers mean.
 
-**`scripts/check_bank.py`** — reads `**N.**` questions, `a)` options and the solutions table. Solution rows only count under a "Soluciones"/"Solutions" heading, so theory tables are not mistaken for answers. Exit 0 / 1 (letter bias) / 2 (broken bank).
+**`scripts/check_bank.py`** reads `**N.**` questions, `a)` options and the solutions table. Solution rows only count under a "Soluciones"/"Solutions" heading, so theory tables are not mistaken for answers. Exit 0 / 1 (letter bias) / 2 (broken bank).
 
-**`scripts/shuffle_bank.py`** — picks, for each question, the least used letter that would not make three in a row, then moves the right option there:
+**`scripts/shuffle_bank.py`** picks, for each question, the least used letter that would not make three in a row, then moves the right option there:
 
 ```python
 pool = [p for p in allowed
@@ -186,7 +186,7 @@ Conventions: code and `SKILL.md` in English, the skill talks in the student's la
 
 ### 5. Tests
 
-`tests/test_scripts.py`: 31 tests (23 functions, some parametrised) for the three scripts — penalty parsing, strategy rules, bank errors and warnings, ignored code blocks, shuffling that keeps each answer's meaning. They build banks in memory and use `tmp_path` for files. Add new ones in the same file, one section per script.
+`tests/test_scripts.py`: 31 tests (23 functions, some parametrised) for the three scripts: penalty parsing, strategy rules, bank errors and warnings, ignored code blocks, shuffling that keeps each answer's meaning. They build banks in memory and use `tmp_path` for files. Add new ones in the same file, one section per script.
 
 The `SKILL.md` and references are checked by behaviour instead: three `claude plugin eval` cases in `evals/exam-ready/` (format first, penalty strategy, checked bank), three pressure scenarios in `evals/exam-ready-scenarios.md` and the activation queries in `evals/exam-ready-triggers*.json`.
 
