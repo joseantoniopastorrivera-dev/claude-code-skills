@@ -308,7 +308,7 @@ def test_scan_stream_without_tool_call_picks_none():
 
 def test_scan_stream_cut_short():
     assert rs.scan_stream([]) == {"pick": "?", "tool": "", "cost": 0.0, "stopped": False,
-                                  "tokens": 0, "models": []}
+                                  "tokens": 0, "estimate": 0.0, "models": []}
 
 
 def test_real_trigger_command(tmp_path):
@@ -547,6 +547,44 @@ def test_real_triggers_report_names_the_model_that_answered(monkeypatch, tmp_pat
     assert rs.scan_stream([line])["models"] == ["claude-sonnet-9"]
     out = _fake_triggers(monkeypatch, tmp_path, capsys, ["x", "none"])
     assert "Claude Code: 9.9.9. Environment: personal." in out
+
+
+# ---- --max-cost
+
+def test_max_cost_starts_no_run_past_the_ceiling(monkeypatch, tmp_path, capsys):
+    calls = []
+
+    def fake(*_args, **_kwargs):
+        calls.append(1)
+        return {"text": "B", "cost": 0.4, "models": []}
+    monkeypatch.setattr(rs, "run_claude", fake)
+    source = tmp_path / "s.md"
+    source.write_text("## S-01 One\n\n> A) a\n> B) b\n\nExpected: B\n", encoding="utf-8")
+    argv = ["scenarios", "--file", str(source), "--runs", "5", "--jobs", "1"]
+    with pytest.raises(SystemExit, match="No answer in 3 of 5 runs"):
+        rs.main([*argv, "--max-cost", "0.8"])
+    assert len(calls) == 2
+    assert "not run: --max-cost $0.8 reached" in capsys.readouterr().out
+    calls.clear()
+    rs.main(argv)                          # without the ceiling every run starts
+    assert len(calls) == 5
+
+
+def test_max_cost_counts_real_runs_that_report_no_cost(monkeypatch, tmp_path):
+    """A run stopped at its first tool call never reports a cost: the tokens do."""
+    monkeypatch.setattr(rs, "run_claude_real", lambda *a: {
+        "text": '{"skill": "x"}', "cost": 0.0, "estimate": 0.6, "tokens": 1, "models": []})
+    args = rs.argparse.Namespace(command="triggers", dry_run=False, max_cost=1.0, real=tmp_path,
+                                 model=None, timeout=1, jobs=1)
+    results = rs._run_all([((i, 1), "q", "") for i in range(4)], args)
+    assert [rs.is_failed_run(r) for r in results] == [False, False, True, True]
+
+
+@pytest.mark.parametrize("model, dollars", [
+    ("claude-opus-5-6", 5.0), ("claude-sonnet-5-6", 3.0), ("something-new", 10.0)])
+def test_estimate_cost_never_guesses_low(model, dollars):
+    assert rs.estimate_cost(model, {"input_tokens": 1_000_000}) == dollars
+    assert rs.estimate_cost(model, {"cache_creation_input_tokens": 1_000_000}) == 2 * dollars
 
 
 # ---- pasted content in a query

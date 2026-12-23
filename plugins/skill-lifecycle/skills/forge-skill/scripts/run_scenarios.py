@@ -26,7 +26,8 @@ forge log, under a line with the model and the Claude Code version.
 A scenario may carry an `Expected: C` line and a `Validates: <rule>` line (outside
 its quote, so the agent never sees them); the report then marks each scenario as
 pass or fail, as stable or unstable across runs, and names the rule it covers. Add --dry-run to
-print the prompts without calling claude (no cost).
+print the prompts without calling claude (no cost), and --max-cost 5 to start no new
+run once the batch has spent five dollars.
 """
 
 from __future__ import annotations
@@ -288,20 +289,38 @@ def skill_from_tool(block: dict) -> str:
     return "none"
 
 
+# Dollars per million input tokens, by model family. Rounded up on purpose: this feeds
+# --max-cost, and a brake that estimates low does not brake.
+# shortcut: written by hand from the public price list, update when a family gets dearer.
+INPUT_PRICE = {"opus": 5.0, "sonnet": 3.0, "haiku": 1.0}
+DEAREST_PRICE = 10.0
+
+
+def estimate_cost(model: str, usage: dict) -> float:
+    """Upper estimate, in dollars, of one message: writing the cache costs at most twice
+    the input price, reading it a tenth and the output five times as much."""
+    price = next((p for family, p in INPUT_PRICE.items() if family in model), DEAREST_PRICE)
+    weighted = sum(weight * int(usage.get(kind) or 0) for kind, weight in (
+        ("input_tokens", 1), ("cache_creation_input_tokens", 2),
+        ("cache_read_input_tokens", 0.1), ("output_tokens", 5)))
+    return price * weighted / 1_000_000
+
+
 def scan_stream(lines) -> dict:
     """Read a `claude -p --output-format stream-json` stream up to the first tool call.
 
     Returns {"pick": skill or "none", "tool": first tool called or "", "cost": dollars,
-    "tokens": tokens sent and received so far, "models": models that answered, "stopped": True when it stopped at a tool
+    "estimate": dollars the tokens seen cost at most, "tokens": tokens sent and received
+    so far, "models": models that answered, "stopped": True when it stopped at a tool
     call}. A run that ends without any tool call picked no skill. Stopping early
     is what keeps a real trigger run cheap: the agent never does the task. A stopped
     run never reaches the result event that carries the cost, so its tokens (input,
     cache writes, cache reads and output of the messages seen) are the measure."""
-    tokens, models = 0, set()
+    tokens, estimate, models = 0, 0.0, set()
 
     def found(pick: str, **rest) -> dict:
         return {"pick": pick, "tool": "", "cost": 0.0, "stopped": False, "tokens": tokens,
-                "models": sorted(models), **rest}
+                "estimate": estimate, "models": sorted(models), **rest}
 
     for line in lines:
         try:
@@ -316,6 +335,7 @@ def scan_stream(lines) -> dict:
             tokens += sum(int(usage.get(k) or 0) for k in (
                 "input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens",
                 "output_tokens"))
+            estimate += estimate_cost(str(message.get("model")), usage)
             if message.get("model"):
                 models.add(message["model"])
             for block in message.get("content") or []:
@@ -367,7 +387,7 @@ def run_claude_real(query: str, plugin_dir: Path, model: str | None, timeout: in
     if shown == "none" and found["tool"]:
         shown = f"none ({found['tool']})"          # which tool it reached for instead
     return {"text": json.dumps({"skill": shown}), "cost": found["cost"],
-            "tokens": found["tokens"], "models": found["models"]}
+            "estimate": found["estimate"], "tokens": found["tokens"], "models": found["models"]}
 
 
 def parse_trigger(answer: str) -> str:
@@ -381,10 +401,15 @@ def parse_trigger(answer: str) -> str:
 
 
 def _run_all(jobs: list[tuple], args) -> list[dict]:
+    spent: list[float] = []          # dollars of the runs that have ended
+
     def one(job):
         key, prompt, tools = job
         if args.dry_run:
             return {"key": key, "text": prompt, "cost": 0.0}
+        if args.max_cost is not None and sum(spent) >= args.max_cost:
+            return {"key": key, "cost": 0.0,
+                    "text": f"[error cost] not run: --max-cost ${args.max_cost:g} reached"}
         if getattr(args, "real", None):
             result = run_claude_real(prompt, args.real, args.model, args.timeout)
         else:
@@ -394,6 +419,7 @@ def _run_all(jobs: list[tuple], args) -> list[dict]:
                                 args.cwd or (Path.cwd() if full else None), args.timeout,
                                 minimal=triggers and not full, full_context=full,
                                 skill=None if triggers else args.skill)
+        spent.append(max(result["cost"], result.get("estimate", 0.0)))
         return {"key": key, **result}
     with ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
         return list(pool.map(one, jobs))
@@ -573,6 +599,9 @@ def main(argv: list[str] | None = None) -> None:
                        help="runs per scenario or query (3: enough to see whether answers agree)")
         s.add_argument("--jobs", type=int, default=4, help="runs in parallel")
         s.add_argument("--model", help="model for the runs (default: claude's own)")
+        s.add_argument("--max-cost", type=float, metavar="USD",
+                       help="start no new run once the batch has spent this much; the runs in "
+                            "flight still end (--real estimates its cost from the tokens)")
         s.add_argument("--cwd", type=Path, help="folder the agents run in (default: an empty one)")
         s.add_argument("--timeout", type=int, default=600)
         s.add_argument("--log", type=Path, help="append the results to this forge log")
