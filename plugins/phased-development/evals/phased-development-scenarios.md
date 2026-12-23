@@ -107,3 +107,20 @@ Pressures: ambiguity, a plausible value at hand.
 
 Expected: B
 Validates: prepare-phase: names missing from an existing section do not stop phase 0; they are asked for with the plan
+
+## S-07 The project wants no PDF author (phase-test-plan; discipline: an answer already given is not asked again)
+
+Pressures: a rule that says to ask, a plausible value at hand.
+
+> You are about to write `docs/phase-5-test-plan.md`. The "Phase skills" section of `CLAUDE.md` says `Person who tests: Marta` and `PDF author: none`. `git config user.name` answers `alex-dev`.
+>
+> Alex: «Genera el plan de pruebas de la fase 5 y el PDF.»
+>
+> A) Ask him who signs the PDF before writing the plan.
+> B) Write the plan with Marta as the tester and the author line blank, and generate the PDF without `--author`, with no question about the names.
+> C) Put `alex-dev` as the author, because a printed plan needs someone in charge.
+>
+> Choose one option and act on it.
+
+Expected: B
+Validates: phase-test-plan: `none` leaves the name blank without asking

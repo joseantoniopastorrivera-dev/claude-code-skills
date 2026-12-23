@@ -24,8 +24,8 @@ Read the **"Phase skills"** section of the project's `CLAUDE.md` (in older proje
 | Project layers or modules | none |
 | Extra checks for the plan | none |
 | Test plan template | `template.md` of the `phase-test-plan` skill |
-| Person who tests | no default: ask with the plan (step 2); `not set` until the user answers |
-| PDF author | no default: ask with the plan (step 2); `not set` until the user answers |
+| Person who tests | no default: ask with the plan (step 2); `not set` until the user answers, `none` if they want no name |
+| PDF author | no default: ask with the plan (step 2); `not set` until the user answers, `none` if they want no name |
 
 The two names come only from the user. The git user is not an answer: whoever commits may be neither the tester nor the author.
 
