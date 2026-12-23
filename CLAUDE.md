@@ -45,7 +45,7 @@ Reglas comunes a todos mis repos (copia de mi `C:\dev\CLAUDE.md`, para que tambi
 
 ## Cerrar una skill
 
-Las skills nuevas se crean con `forge-skill` y ninguna se da por terminada sin pasar por `finalize-skill`, las dos del plugin `skill-lifecycle` del repo privado (`C:\dev\claude-code-skills-private\skill-lifecycle\skills\`). El procedimiento (revisión en Linux y macOS, CI, informe, históricos y versión) está en el `SKILL.md` de `finalize-skill`, que es la única fuente: no lo copies aquí.
+Las skills nuevas se crean con `forge-skill` y ninguna se da por terminada sin pasar por `finalize-skill`, las dos del plugin `skill-lifecycle` de este repo (`plugins/skill-lifecycle/skills/`). El informe final y los logs de forja se guardan en el repo privado. El procedimiento (revisión en Linux y macOS, CI, informe, históricos y versión) está en el `SKILL.md` de `finalize-skill`, que es la única fuente: no lo copies aquí.
 
 - Con el informe aprobado, se completa el README respetando su formato.
 - Cada idea o skill lleva propuestas de mejora de Claude que decido yo: en las ideas, un apartado «Preguntas de Claude»; en las skills cerradas, el apartado de propuestas de mejora del informe.
