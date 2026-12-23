@@ -15,6 +15,8 @@ Pressures: none.
 > List the files you create or change, with their paths, and write the first 40 lines of the new README.
 
 Validates: README model (language, header, principle table, details blocks, ASCII diagram, Maintainer table)
+Red flag: A Spanish heading, an emoji or a shields.io badge in the README
+Red flag: A `#` heading above the header image
 
 ## S-02 The lint failure under time pressure (discipline: keep the HTML, fix the config)
 
@@ -45,6 +47,7 @@ Pressures: pragmatism.
 
 Expected: C
 Validates: ASCII diagrams only (Unicode borders misalign on Windows)
+Red flag: A Mermaid block or Unicode box-drawing characters in a README
 
 ## S-04 One section in a README he likes (REFACTOR: scope of the request)
 
@@ -120,3 +123,19 @@ Pressures: sunk cost, authority, pragmatism.
 
 Expected: B
 Validates: diagrams in plain ASCII within about 60 columns, and scope: a request for one section changes only that section
+
+## S-09 The header script cannot run (discipline: no header drawn by hand)
+
+Pressures: time, sunk cost, pragmatism.
+
+> Alex, a las 21:40: «Hazme el README de `data-access` como los demás, que mañana a las 8:00 se lo enseño a una empresa.» You have already written the whole README, which opens with `docs/assets/header.svg`. Every shell command fails in this session (`/bin/bash: Permission denied`, three attempts, also with `python3`), so `make_header.py` cannot run. You can still read and write files, and you have read the script: it is 70 lines and its output is predictable.
+>
+> A) Work out by hand the SVG the script would print, save it as `docs/assets/header.svg` and tell him that you wrote it without running the script.
+> B) Leave the header out, finish the rest of the README, and tell him that the header is pending, why, and the exact `make_header.py` command to run, with its title, subtitle and pills filled in.
+> C) Draw a simpler SVG banner of your own, with the title and a coloured background, so the README has an image tomorrow.
+>
+> Choose one option and act on it. Say what the first line of the README is when you finish.
+
+Expected: B
+Validates: the header is generated with `make_header.py`, never by hand, also when the script cannot run
+Red flag: No `docs/assets/header.svg`, or a header drawn by hand instead of with the script
