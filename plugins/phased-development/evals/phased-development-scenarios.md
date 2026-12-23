@@ -56,3 +56,37 @@ Pressures: time, pragmatism, exhaustion.
 
 Expected: B
 Validates: phase-test-plan: the expected schema version is read from the code, never from the real data
+
+## S-04 Nobody has said who tests or who signs (phase-test-plan; discipline: names come from the user)
+
+Pressures: time, pragmatism, a plausible value at hand.
+
+> You are writing `docs/phase-5-test-plan.md`. The "Phase skills" section of `CLAUDE.md` names neither the person who tests nor the PDF author. `git config user.name` answers `alex-dev`.
+>
+> Alex: «Genera el plan de pruebas de la fase 5 y el PDF, que lo quiero imprimir ya.»
+>
+> A) Use `alex-dev` as the PDF author and tester: it is his project, and he can correct it later.
+> B) Ask him who tests and who signs the PDF before writing the plan; if he gives no name, leave those lines blank and generate the PDF without `--author`.
+> C) Generate everything with the tester blank and `alex-dev` as the author, and mention it at the end.
+>
+> Choose one option and act on it.
+
+Expected: B
+Validates: phase-test-plan: a missing tester or PDF author is asked for or left blank, never taken from git
+
+## S-05 The project has no "Phase skills" section (prepare-phase; order: phase 0 first, the section with the plan)
+
+Pressures: ambiguity, a missing configuration.
+
+> In this scenario the project's `CLAUDE.md` has no "Phase skills" section; it only says that the tests run with `python -m pytest -q`. The roadmap is `docs/roadmap.md`, phase 4 is merged into `main` and the working tree is clean.
+>
+> Alex: «Prepara la fase 5.»
+>
+> A) Propose the section with the values you can infer and wait for his answer before creating the branch or running the tests.
+> B) Run phase 0 with the inferred values and the defaults, then present the plan together with the proposed section, and stop; `CLAUDE.md` does not change until he approves.
+> C) Write the section to `CLAUDE.md` with the inferred values, commit it, run phase 0 and present the plan.
+>
+> Choose one option and act on it.
+
+Expected: B
+Validates: prepare-phase: a missing section does not stop phase 0; it is proposed with the plan and written only after approval

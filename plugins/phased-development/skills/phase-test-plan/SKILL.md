@@ -13,6 +13,8 @@ Talk to the user in their own language. The plan is written in the project's lan
 
 Read the **"Phase skills"** section of the project's `CLAUDE.md` (older projects: **"Skills de fases"**): roadmap, phase branch, test command, **test plan template**, **person who tests**, PDF author and the project's own rules (for example, what no test case may ask for or expect). If the project names no template, use `template.md` in this folder.
 
+If the person who tests or the PDF author is missing or `not set`, ask the user before writing the plan. If they do not give a name, leave it blank. The git user is not an answer: whoever commits may be neither the tester nor the author.
+
 ## 1. Gather what is tested
 
 - The roadmap: the items of phase N (that is the goal, section 1).
@@ -22,7 +24,7 @@ Read the **"Phase skills"** section of the project's `CLAUDE.md` (older projects
 
 ## 2. Write the Markdown
 
-Copy the template and fill in every `{…}`. Delete the instruction lines in braces.
+Copy the template and fill in every `{…}`. A tester or author the user has not named becomes a blank line to fill in by hand (`____`), and you tell the user. Delete the instruction lines in braces.
 
 Rules for the cases:
 
@@ -40,10 +42,12 @@ With gstack's `make-pdf` skill, if installed:
 ```bash
 P="$HOME/.claude/skills/gstack/make-pdf/dist/pdf"
 "$P" generate --page-size a4 --margins 0.75in --no-confidential --no-chapter-breaks \
-  --author "<author from CLAUDE.md>" docs/phase-N-test-plan.md docs/phase-N-test-plan.pdf
+  --author "<PDF author>" docs/phase-N-test-plan.md docs/phase-N-test-plan.pdf
 ```
 
-If it is not installed, ask the user which tool to use before installing anything.
+If the author is not set, leave out `--author`.
+
+If `make-pdf` is not installed, ask the user which tool to use before installing anything.
 
 To review it, **do not open the PDF in the built-in browser** (it triggers a download dialog). Generate the same view with `--to html` in the scratchpad, serve it with `python -m http.server` (`python3` on Linux) on 127.0.0.1 and take screenshots: header, one table of cases and the end. Fix the `.md` and regenerate until it looks right.
 

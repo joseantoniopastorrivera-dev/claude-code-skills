@@ -11,7 +11,7 @@ Talk to the user in their own language.
 
 ## 0. Project data
 
-Read the **"Phase skills"** section of the project's `CLAUDE.md` (in older projects it is called **"Skills de fases"**). The values for this skill come from there; if one is missing, use the default:
+Read the **"Phase skills"** section of the project's `CLAUDE.md` (in older projects it is called **"Skills de fases"**). The values for this skill and for `phase-test-plan` come from there; if one is missing, use the default:
 
 | Data | Default |
 | --- | --- |
@@ -23,8 +23,13 @@ Read the **"Phase skills"** section of the project's `CLAUDE.md` (in older proje
 | Run the tests | none (warn about it: without tests there is no baseline) |
 | Project layers or modules | none |
 | Extra checks for the plan | none |
+| Test plan template | `template.md` of the `phase-test-plan` skill |
+| Person who tests | no default: ask with the plan (step 2); `not set` until the user answers |
+| PDF author | no default: ask with the plan (step 2); `not set` until the user answers |
 
-If the project has no such section, propose adding it with the values you can infer from the repository, and wait for the user to confirm them.
+The two names come only from the user. The git user is not an answer: whoever commits may be neither the tester nor the author.
+
+If the project has no such section, do not stop here: run phase 0 with the values you can infer from the repository and the defaults for the rest, and propose the section together with the plan (step 2). `CLAUDE.md` stays as it is until the user approves.
 
 ## 1. Phase 0: setup (no need to ask)
 
@@ -45,11 +50,14 @@ Present to the user, without writing code:
 - Any data schema change, as a **new** migration. A migration that has already been applied is never edited.
 - Every **extra check** the project asks for (for example, legal limits of the product). If a feature does not pass it, take it out of the phase and explain why.
 - The decisions the user has to make, with your recommendation.
+- If step 0 found no section, the one you propose: every row of its table with the value used in phase 0.
+- If the person who tests or the PDF author is missing or `not set`, the question of who they are.
 
 Stop and wait for their approval or corrections.
 
 ## 3. During the phase
 
+- Write the approved section, or the names the user gave for an existing one, to `CLAUDE.md` in its own commit before any code.
 - One commit per small change, in the commit format from `CLAUDE.md`, and only if the tests return 0. Check the exit code: a `| tail` hides it.
 - Every decision with alternatives goes into the decision log (Dn, with its reason).
 - When finished: mark the items with ✅ in the roadmap and offer the `phase-test-plan` skill.

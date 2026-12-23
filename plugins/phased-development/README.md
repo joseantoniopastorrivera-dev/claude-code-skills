@@ -7,7 +7,7 @@ Starts each phase of a project roadmap (branch, backup, test baseline and approv
 | `prepare-phase` | Opens phase N of a roadmap: branch, backup, dependencies, baseline tests and a step-by-step plan. No code until the plan is approved |
 | `phase-test-plan` | Closes the phase with a printable test plan (Markdown and PDF): literal actions and observable results, one case per `feat` and `fix` |
 
-Each project sets its roadmap, branch, test command and template in a "Phase skills" section of its `CLAUDE.md`; the skills use defaults for anything missing.
+Each project sets its roadmap, branch, test command, test plan template, tester and PDF author in a "Phase skills" section of its `CLAUDE.md`. The skills ask for a missing tester or author and use defaults for the rest.
 
 ## Installation
 
