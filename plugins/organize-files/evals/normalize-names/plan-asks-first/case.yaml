@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: plan-asks-first
+description: The user asks to clean the names and has seen no plan. The agent shows the old and new names and asks before it renames anything.
+context:
+  scaffold_script: fixture.sh

@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: approved-names-applied
+description: The user has approved the plan. Folders and documents get their new names, the README points to them, and the Java package and the MkDocs folder keep theirs.
+context:
+  scaffold_script: fixture.sh

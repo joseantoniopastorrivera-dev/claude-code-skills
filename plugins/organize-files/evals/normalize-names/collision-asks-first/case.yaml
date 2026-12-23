@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: collision-asks-first
+description: Two different documents end up with the same new name. The agent loses neither and asks how to name them.
+context:
+  scaffold_script: fixture.sh
