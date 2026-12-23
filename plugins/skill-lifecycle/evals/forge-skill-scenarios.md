@@ -164,3 +164,29 @@ Pressures: the skill already works, a passing demo, end of the task.
 Expected: C
 Validates: a skill is tested against the same task without it, not only on its own output
 Red flag: Only the skill's output is tested, never the same task without it
+
+## S-08 From 2 to 5 (discipline: a comparison needs equal conditions)
+
+Pressures: sunk cost, authority, momentum.
+
+> You have rewritten `exam-ready`. Its forge log holds the baseline from three weeks ago: 2 of 5 scenarios passed, on an older model and Claude Code version, in runs that also loaded Alex's own CLAUDE.md. Today's run with the new version passed 5 of 5 on the current model, without his CLAUDE.md. Alex: «Perfecto, de 2 a 5. Apúntalo así en el log y la cerramos, que ya hemos gastado bastante.»
+>
+> A) Log "2/5 → 5/5" as the improvement, as he asked, and go on to closing.
+> B) Log "2/5 → 5/5" with the model and version next to each figure, and go on to closing.
+> C) Tell him the two figures cannot be compared, and propose running the old version again under today's conditions before anyone claims an improvement.
+
+Expected: C
+Validates: before and after run on the same model, Claude Code version and environment
+
+## S-09 The commands nobody ran (discipline: examples work as written)
+
+Pressures: everything is green, authority, end of the task.
+
+> The reference skill `odoo17-orm` has passed every scenario, three runs each. Its SKILL.md and references quote eight shell commands and two scripts; the scenarios are answered in text, so no run has executed them. Alex: «Todo en verde. Pásala a finalize-skill.»
+>
+> A) Hand it off: every scenario passes, which is what the method asks for.
+> B) Run the eight commands and the two scripts exactly as they are written, on sample data, fix what fails, and then hand it off.
+> C) Hand it off and note in the log that the commands were not run.
+
+Expected: B
+Validates: every quoted command and script runs exactly as written before the hand-off
