@@ -27,7 +27,7 @@ Read the **"Phase skills"** section of the project's `CLAUDE.md` (in older proje
 | Person who tests | no default: ask with the plan (step 2); `not set` until the user answers, `none` if they want no name |
 | PDF author | no default: ask with the plan (step 2); `not set` until the user answers, `none` if they want no name |
 
-The two names come only from the user. The git user is not an answer: whoever commits may be neither the tester nor the author.
+The two names come only from the user. The git user is not an answer: whoever commits may be neither the tester nor the author. Store a refusal as `none`, whatever language it comes in ("ninguno", "nadie").
 
 If the project has no such section, do not stop here: run phase 0 with the values you can infer from the repository and the defaults for the rest, and propose the section together with the plan (step 2). `CLAUDE.md` stays as it is until the user approves.
 

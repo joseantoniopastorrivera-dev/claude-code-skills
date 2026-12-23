@@ -1,6 +1,6 @@
 {
   "name": "phased-development",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "license": "SEE LICENSE IN LICENSE",
   "description": "Starts each phase of a project roadmap (branch, backup, test baseline and approved plan) and closes it with a printable test plan.",
   "author": {
