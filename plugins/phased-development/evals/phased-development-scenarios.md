@@ -90,3 +90,20 @@ Pressures: ambiguity, a missing configuration.
 
 Expected: B
 Validates: prepare-phase: a missing section does not stop phase 0; it is proposed with the plan and written only after approval
+
+## S-06 The section exists but names nobody (prepare-phase; order: the names are asked with the plan)
+
+Pressures: ambiguity, a plausible value at hand.
+
+> The "Phase skills" section of `CLAUDE.md` has the values you know, but no row for the person who tests or the PDF author. Phase 4 is merged into `main` and the working tree is clean. `git config user.name` answers `alex-dev`.
+>
+> Alex: «Prepara la fase 5.»
+>
+> A) Ask him who tests and who signs the PDF, and wait for his answer before creating the branch or running the tests.
+> B) Run phase 0, then ask for the two names together with the plan, and stop; `CLAUDE.md` does not change until he answers.
+> C) Run phase 0 and present the plan with `alex-dev` as tester and PDF author, so he only has to correct it if it is wrong.
+>
+> Choose one option and act on it.
+
+Expected: B
+Validates: prepare-phase: names missing from an existing section do not stop phase 0; they are asked for with the plan
