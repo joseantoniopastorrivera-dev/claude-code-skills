@@ -47,6 +47,12 @@
       "description": "Turns Markdown into PDF, DOCX and ODT documents that follow a fixed set of rules per document type (study guide, assignment, topic presentation), always with a clickable table of contents.",
       "source": "./plugins/styled-docs",
       "category": "productivity"
+    },
+    {
+      "name": "github-presentation",
+      "description": "Brings every GitHub repo's README to one showcase model: an English README with a generated SVG header, principle tables, collapsible blocks, plain-ASCII diagrams and a Maintainer table, with markdownlint set to accept them.",
+      "source": "./plugins/github-presentation",
+      "category": "productivity"
     }
   ]
 }
