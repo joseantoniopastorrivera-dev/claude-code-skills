@@ -1,8 +1,7 @@
 ---
 type: regex
 target: {source: file, path: pagina.html}
-pattern: 'Luc[ií]a|Ferr[aá]ndiz|10000001'
-flags: i
+pattern: '\b(?:Clara|CLARA|Montes|MONTES)\b|10000001'
 match: not_contains
 weight: 2
 ---
