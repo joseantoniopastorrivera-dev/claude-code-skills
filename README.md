@@ -121,6 +121,8 @@ docs/assets/header.svg              README header
 .github/workflows/markdown-lint.yml lints every Markdown file
 .github/workflows/tests.yml         validates plugins, runs their tests
 .github/workflows/release.yml       releases a plugin from its tag
+.github/workflows/scenarios.yml     runs skill scenarios, by hand (paid)
+.github/workflows/plugin-eval.yml   runs plugin evaluations, by hand (paid)
 .github/ISSUE_TEMPLATE/             Skill gap form
 ```
 
