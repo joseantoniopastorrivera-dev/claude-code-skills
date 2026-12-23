@@ -442,7 +442,9 @@ def _run_scenarios(monkeypatch, tmp_path, *outputs):
 
     def fake(*_args, **_kwargs):
         code, data = pending.pop(0)
-        return rs.subprocess.CompletedProcess([], code, stdout=json.dumps(data), stderr="")
+        # A warning on stderr must not hide the reason, which is in the JSON.
+        return rs.subprocess.CompletedProcess([], code, stdout=json.dumps(data),
+                                              stderr="[claude-code:unrecognized_model]")
     monkeypatch.setattr(rs.subprocess, "run", fake)
     source, log = tmp_path / "s.md", tmp_path / "log.md"
     source.write_text("## S-01 One\n\n> Choose.\n>\n> A) One\n> B) Two\n\nExpected: B\n",
@@ -476,3 +478,11 @@ def test_a_wrong_answer_does_not_fail_the_command(monkeypatch, tmp_path):
     code, report = _run_scenarios(monkeypatch, tmp_path, (0, {"result": "**A**"}))
     assert code is None
     assert "Passed: 0/1" in report
+
+
+# ---- pasted content in a query
+
+def test_a_pasted_query_stays_in_one_table_cell():
+    cell = rs.one_line("arregla esto:\n---\nname: x\n| a | b |\n" + "texto " * 100)
+    assert "\n" not in cell and cell.startswith("arregla esto: --- name: x \\| a \\| b")
+    assert len(cell) <= 161

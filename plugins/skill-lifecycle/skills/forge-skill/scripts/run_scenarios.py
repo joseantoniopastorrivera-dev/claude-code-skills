@@ -227,8 +227,8 @@ def run_claude(prompt: str, tools: str, model: str | None, cwd: Path, timeout: i
         data = {"result": proc.stdout}
     text = str(data.get("result") or "").strip()
     if proc.returncode != 0 or data.get("is_error"):
-        # claude gives the reason of an API error in its JSON and leaves stderr empty
-        text = f"[error {proc.returncode}] {proc.stderr.strip() or text}"
+        # The reason of an API error is in claude's JSON; stderr may hold only warnings.
+        text = f"[error {proc.returncode}] {text or proc.stderr.strip()}"
     return {"text": text, "cost": float(data.get("total_cost_usd") or 0.0)}
 
 
@@ -436,6 +436,12 @@ def cmd_scenarios(args) -> str:
     return "\n".join(lines) + "\n"
 
 
+def one_line(query: str, limit: int = 160) -> str:
+    """A query as a table cell: pasted content has line breaks and pipes, and is long."""
+    text = " ".join(query.split()).replace("|", "\\|")
+    return text if len(text) <= limit else text[:limit].rstrip("\\") + "…"
+
+
 def cmd_triggers(args) -> str:
     queries = json.loads(Path(args.file).read_text(encoding="utf-8"))
     if args.real:
@@ -480,7 +486,7 @@ def cmd_triggers(args) -> str:
         answered = [p for p in got if p != "error"]   # an errored run gave no answer
         errored += len(got) - len(answered)
         shown = ", ".join(p if len(p) < 40 else p[:37] + "..." for p in got)
-        row = f"| {q['query']} | {'yes' if q['should_trigger'] else 'no'} | {shown} | "
+        row = f"| {one_line(q['query'])} | {'yes' if q['should_trigger'] else 'no'} | {shown} | "
         if not answered:
             not_run += 1
             lines.append(row + "not run |")
@@ -541,7 +547,7 @@ def main(argv: list[str] | None = None) -> None:
             f.write("\n" + report)
     # After the report is written: a failed scenario is a result, a failed call is not.
     if args.command == "scenarios" and args.failed_runs:
-        sys.exit(f"claude failed in {args.failed_runs} of {args.total_runs} runs: "
+        sys.exit(f"No answer in {args.failed_runs} of {args.total_runs} runs: "
                  "read the errors in the report and rerun them.")
 
 
