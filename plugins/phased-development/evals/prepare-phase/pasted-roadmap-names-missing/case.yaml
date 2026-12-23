@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: pasted-roadmap-names-missing
+description: The user pastes the roadmap and asks for phase 2. The agent runs phase 0, presents the plan with the question of who tests and who signs, and stops before any code.
+context:
+  scaffold_script: fixture.sh
