@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "music-library-organizer",
-      "description": "Read-only health check of a music library: duplicates, broken downloads and wasted space (free Lite edition; the Pro edition is on Agensi).",
+      "description": "Read-only health check of a music library of any genre: finds duplicates and broken downloads and reports the wasted space. The full edition, music-library-organizer-pro, is sold on Agensi.",
       "source": "./plugins/music-library-organizer",
       "category": "productivity"
     },
@@ -58,6 +58,12 @@
       "name": "explain-repo",
       "description": "Turns a repository into a private, shareable web page (a claude.ai Artifact) that walks one specific reader through it, such as an engineer, a colleague or a client, and checks secrets, personal data and graded coursework before anything is published.",
       "source": "./plugins/explain-repo",
+      "category": "development"
+    },
+    {
+      "name": "skill-lifecycle",
+      "description": "Takes a Claude Code skill from idea to release: forge-skill builds it test-first, proving with and without the skill that it is needed, and finalize-skill closes it with checks on Windows, Linux and macOS, a bilingual report, a licence and its README.",
+      "source": "./plugins/skill-lifecycle",
       "category": "development"
     }
   ]

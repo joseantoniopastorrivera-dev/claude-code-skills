@@ -22,6 +22,7 @@ body:
         - styled-docs
         - github-presentation
         - explain-repo
+        - skill-lifecycle
         - other / not sure
     validations:
       required: true
