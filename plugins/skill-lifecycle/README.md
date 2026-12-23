@@ -36,7 +36,7 @@ python skills/forge-skill/scripts/run_scenarios.py triggers \
   --skill skills/<skill>/SKILL.md --catalog <neighbours>.json
 ```
 
-Drop `--dry-run` to run them and add `--log docs/forge/<skill>-log.md` to record the answers. A scenario with options can carry an `Expected: C` line; the report then opens with a pass/fail table.
+Drop `--dry-run` to run them and add `--log docs/forge/<skill>-log.md` to record the answers. Runs start in an empty folder and leave out your own `CLAUDE.md`, memory, skills, plugins, hooks and MCP servers (`triggers --real` loads them on purpose). Pass `--model` with a full model ID, so results can be compared, and `--max-cost <USD>` to stop starting runs past that amount. A scenario with options can carry an `Expected: C` line; the report then opens with a pass/fail table.
 
 ## Results of forge-skill 0.7.1
 
