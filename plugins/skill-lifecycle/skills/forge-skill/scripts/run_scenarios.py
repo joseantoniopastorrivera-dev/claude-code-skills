@@ -2,8 +2,11 @@
 """Run forge-skill scenarios and trigger queries headless with `claude -p`.
 
 Each run is a new `claude -p` process, so it is a fresh agent that has not seen
-the conversation where the skill was written. Results are appended verbatim to
-the forge log.
+the conversation where the skill was written. It starts in an empty temporary
+folder without the author's CLAUDE.md files, memory, skills, plugins, hooks or MCP
+servers, so what it does comes from Claude and the skill alone (`triggers --real`
+and `--full-context` load them on purpose). Results are appended verbatim to the
+forge log.
 
   # RED: no skill at all
   python run_scenarios.py scenarios --file evals/x-scenarios.md --label RED --log docs/forge/x-log.md
@@ -202,25 +205,44 @@ def trigger_prompt(catalog: list[dict], query: str) -> str:
 
 MINIMAL_SYSTEM = "You are Claude Code, Anthropic's CLI for Claude."
 
+# Keeps the author's own setup out of a run. --safe-mode drops every CLAUDE.md, the
+# auto memory, skills, plugins, hooks and MCP servers but still reads the settings
+# files; --setting-sources "" drops those, and alone it would let the memory in.
+ISOLATED = ["--safe-mode", "--setting-sources", "", "--strict-mcp-config"]
 
-def build_command(tools: str, model: str | None, minimal: bool = False) -> list[str]:
+
+def build_command(tools: str, model: str | None, minimal: bool = False,
+                  full_context: bool = False, skill: Path | None = None) -> list[str]:
     """The claude command line. The prompt is not in it: it goes through standard input,
     so its length is not capped by the command-line limit (~32 000 chars on Windows)."""
     exe = shutil.which("claude") or "claude"
     cmd = [exe, "-p", "--output-format", "json",
            "--no-session-persistence", "--disable-slash-commands", "--tools", tools]
-    if minimal:                      # no CLAUDE.md, skills or tool docs: a fraction of the cost
-        cmd += ["--system-prompt", MINIMAL_SYSTEM, "--setting-sources", ""]
+    if not full_context:
+        cmd += ISOLATED
+    if minimal:                      # no tool docs either: a fraction of the cost
+        cmd += ["--system-prompt", MINIMAL_SYSTEM]
+    if skill:                        # outside the run's folder: without this, Read is refused
+        cmd += ["--add-dir", str(Path(skill).resolve().parent)]
     if model:
         cmd += ["--model", model]
     return cmd
 
 
-def run_claude(prompt: str, tools: str, model: str | None, cwd: Path, timeout: int,
-               minimal: bool = False) -> dict:
-    """Run one fresh headless agent; return its answer text and cost."""
-    proc = subprocess.run(build_command(tools, model, minimal), input=prompt, cwd=cwd,
-                          capture_output=True, text=True, encoding="utf-8", timeout=timeout)
+def run_claude(prompt: str, tools: str, model: str | None, cwd: Path | None, timeout: int,
+               minimal: bool = False, full_context: bool = False,
+               skill: Path | None = None) -> dict:
+    """Run one fresh headless agent; return its answer text and cost.
+
+    Without a cwd it runs in an empty temporary folder: inside a repository, Claude
+    Code adds the git user, the branch and the last commits to the context."""
+    if cwd is None:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as empty:
+            return run_claude(prompt, tools, model, Path(empty), timeout, minimal,
+                              full_context, skill)
+    proc = subprocess.run(build_command(tools, model, minimal, full_context, skill),
+                          input=prompt, cwd=cwd, capture_output=True, text=True,
+                          encoding="utf-8", timeout=timeout)
     try:
         data = json.loads(proc.stdout)
     except json.JSONDecodeError:
@@ -262,12 +284,17 @@ def scan_stream(lines) -> dict:
     """Read a `claude -p --output-format stream-json` stream up to the first tool call.
 
     Returns {"pick": skill or "none", "tool": first tool called or "", "cost": dollars,
-    "tokens": tokens sent and received so far, "stopped": True when it stopped at a
-    tool call}. A run that ends without any tool call picked no skill. Stopping early
+    "tokens": tokens sent and received so far, "stopped": True when it stopped at a tool
+    call}. A run that ends without any tool call picked no skill. Stopping early
     is what keeps a real trigger run cheap: the agent never does the task. A stopped
     run never reaches the result event that carries the cost, so its tokens (input,
     cache writes, cache reads and output of the messages seen) are the measure."""
     tokens = 0
+
+    def found(pick: str, **rest) -> dict:
+        return {"pick": pick, "tool": "", "cost": 0.0, "stopped": False, "tokens": tokens,
+                **rest}
+
     for line in lines:
         try:
             event = json.loads(line)
@@ -283,14 +310,13 @@ def scan_stream(lines) -> dict:
                 "output_tokens"))
             for block in message.get("content") or []:
                 if isinstance(block, dict) and block.get("type") == "tool_use":
-                    return {"pick": skill_from_tool(block), "tool": block.get("name", ""),
-                            "cost": 0.0, "tokens": tokens, "stopped": True}
+                    return found(skill_from_tool(block), tool=block.get("name", ""),
+                                 stopped=True)
         if event.get("type") == "result":
             # An error result (usage limit, API error) is no answer, not "no skill".
             pick = "error" if event.get("is_error") else "none"
-            return {"pick": pick, "tool": "", "tokens": tokens, "stopped": False,
-                    "cost": float(event.get("total_cost_usd") or 0.0)}
-    return {"pick": "?", "tool": "", "cost": 0.0, "tokens": tokens, "stopped": False}
+            return found(pick, cost=float(event.get("total_cost_usd") or 0.0))
+    return found("?")
 
 
 def real_trigger_command(plugin_dir: Path, model: str | None) -> list[str]:
@@ -350,9 +376,15 @@ def _run_all(jobs: list[tuple], args) -> list[dict]:
         if args.dry_run:
             return {"key": key, "text": prompt, "cost": 0.0}
         if getattr(args, "real", None):
-            return {"key": key, **run_claude_real(prompt, args.real, args.model, args.timeout)}
-        return {"key": key, **run_claude(prompt, tools, args.model, args.cwd, args.timeout,
-                                         getattr(args, "minimal", False))}
+            result = run_claude_real(prompt, args.real, args.model, args.timeout)
+        else:
+            triggers = args.command == "triggers"
+            full = triggers and args.full_context
+            result = run_claude(prompt, tools, args.model,
+                                args.cwd or (Path.cwd() if full else None), args.timeout,
+                                minimal=triggers and not full, full_context=full,
+                                skill=None if triggers else args.skill)
+        return {"key": key, **result}
     with ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
         return list(pool.map(one, jobs))
 
@@ -520,7 +552,7 @@ def main(argv: list[str] | None = None) -> None:
                        help="runs per scenario or query (3: enough to see whether answers agree)")
         s.add_argument("--jobs", type=int, default=4, help="runs in parallel")
         s.add_argument("--model", help="model for the runs (default: claude's own)")
-        s.add_argument("--cwd", type=Path, default=Path.cwd(), help="folder the agents run in")
+        s.add_argument("--cwd", type=Path, help="folder the agents run in (default: an empty one)")
         s.add_argument("--timeout", type=int, default=600)
         s.add_argument("--log", type=Path, help="append the results to this forge log")
         s.add_argument("--dry-run", action="store_true", help="print prompts, call nothing")
@@ -536,7 +568,7 @@ def main(argv: list[str] | None = None) -> None:
                     help="real activation: load this plugin in a real session and check "
                          "whether the agent calls the Skill tool (stops at the first tool call)")
     tr.add_argument("--catalog", help="JSON list of extra {name, description} neighbours")
-    tr.add_argument("--full-context", dest="minimal", action="store_false",
+    tr.add_argument("--full-context", action="store_true",
                     help="load the user's full environment (CLAUDE.md, skills); costs ~10x")
     args = p.parse_args(argv)
 
