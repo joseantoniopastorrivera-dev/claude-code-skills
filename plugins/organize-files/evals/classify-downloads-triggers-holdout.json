@@ -4,9 +4,11 @@
   {"query": "pon en orden lo que me he descargado esta semana de clase", "should_trigger": true},
   {"query": "extract the PMDM unit 2 zip in my Downloads folder and put the PDFs in the repo", "should_trigger": true},
   {"query": "tengo apuntes de IPE en descargas con nombres raros tipo worksheet_524271.pdf, guárdalos bien", "should_trigger": true},
+  {"query": "Aula virtual - Acceso a Datos\nBuenas tardes: ya tenéis subidos los apuntes de la UT4 (Hibernate) y la\nhoja de ejercicios. La entrega es el 15 de enero a las 23:59.\nAdjuntos: UT4_Hibernate.pdf, Ejercicios UT4.docx\n\nya me he bajado los dos adjuntos, ponlos donde van", "should_trigger": true},
   {"query": "hazme un zip con la entrega de la práctica 3 de SGE para subirla al aula virtual", "should_trigger": false},
   {"query": "el rar del proyecto de Unity da error de CRC al abrirlo con WinRAR, ¿qué hago?", "should_trigger": false},
   {"query": "pon en minúsculas y sin tildes los nombres de las carpetas de mysql-databases", "should_trigger": false},
   {"query": "lee el pdf del tema 3 de PSP y hazme preguntas tipo test", "should_trigger": false},
-  {"query": "instala 7-Zip con winget", "should_trigger": false}
+  {"query": "instala 7-Zip con winget", "should_trigger": false},
+  {"query": "Aula virtual - Acceso a Datos\nBuenas tardes: ya tenéis subidos los apuntes de la UT4 (Hibernate) y la\nhoja de ejercicios. La entrega es el 15 de enero a las 23:59.\nAdjuntos: UT4_Hibernate.pdf, Ejercicios UT4.docx\n\napúntame en una lista de tareas para cuándo es la entrega", "should_trigger": false}
 ]
