@@ -1,0 +1,14 @@
+[
+  {"query": "prepara el documento de pruebas de la fase 7 para que lo use una persona que no sabe programar", "should_trigger": true},
+  {"query": "phase 5 is finished, give me something I can print and hand to the tester", "should_trigger": true},
+  {"query": "la fase 1 está lista, quiero probarla con mi padre el domingo, ¿me haces la hoja con lo que tiene que ir haciendo?", "should_trigger": true},
+  {"query": "vuelve a generar el pdf de pruebas de la fase 3, que he añadido dos commits", "should_trigger": true},
+  {"query": "write up the manual acceptance checks for everything on the phase4 branch", "should_trigger": true},
+  {"query": "según la hoja de ruta la fase 2 era esto:\n\n- compartir un viaje con un enlace\n- anular el enlace\n\nya está hecho, dame el plan para probarlo con un usuario", "should_trigger": true},
+  {"query": "vamos con la fase 8, crea la rama y dime los pasos", "should_trigger": false},
+  {"query": "sube la cobertura de los tests de la fase 2 al 90 %", "should_trigger": false},
+  {"query": "haz un examen de prueba en PDF del tema 3 de entornos", "should_trigger": false},
+  {"query": "revisa el código de la rama phase4 antes de fusionarla", "should_trigger": false},
+  {"query": "make a printable one-page summary of the roadmap for my teacher", "should_trigger": false},
+  {"query": "aquí tienes el plan de pruebas relleno:\n\n| ID | Acción | Resultado esperado | OK / Fallo |\n| --- | --- | --- | --- |\n| P01 | escribir `/alta Ana` | «Hola, Ana» | OK |\n| P02 | escribir `/alta` sin nombre | «Falta el nombre» | Fallo |\n| P03 | pulsar dos veces Guardar | un solo registro | OK |\n\ncuéntame cuántos casos han pasado", "should_trigger": false}
+]

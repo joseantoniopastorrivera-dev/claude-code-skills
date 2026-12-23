@@ -1,0 +1,20 @@
+[
+  {"query": "hazme el plan de pruebas de la fase 5", "should_trigger": true},
+  {"query": "saca el PDF de pruebas de la fase 3, que mañana la prueba mi madre", "should_trigger": true},
+  {"query": "the test plan for phase 2, please", "should_trigger": true},
+  {"query": "ya está terminada la fase 4, ¿qué toca para cerrarla con el usuario?", "should_trigger": true},
+  {"query": "necesito una hoja impresa con los casos de prueba de lo que hemos hecho en la rama phase6", "should_trigger": true},
+  {"query": "phase 3 is done, I want Marta to try it on Saturday with a printed sheet", "should_trigger": true},
+  {"query": "genera docs/phase-2-test-plan.md con un caso por cada feat y cada fix", "should_trigger": true},
+  {"query": "quiero que un compañero pruebe la fase 2 a mano y apunte qué falla, prepárame el documento", "should_trigger": true},
+  {"query": "estos son los commits de la fase 2:\n\nfeat(compra): sumar ingredientes de varias recetas\nfeat(compra): marcar lo que ya hay en casa\nfix(recetas): no guardar dos veces al pulsar rápido\n\nhazme el plan de pruebas para imprimirlo", "should_trigger": true},
+  {"query": "prepara la fase 5", "should_trigger": false},
+  {"query": "start phase 3, the last one is merged", "should_trigger": false},
+  {"query": "escribe tests unitarios para reminders.py", "should_trigger": false},
+  {"query": "pasa los tests de la fase 4 y dime si están en verde", "should_trigger": false},
+  {"query": "abre la web en el navegador, pruébala y arregla los fallos que encuentres", "should_trigger": false},
+  {"query": "convierte docs/roadmap.md en un PDF", "should_trigger": false},
+  {"query": "¿qué diferencia hay entre pruebas de caja blanca y de caja negra?", "should_trigger": false},
+  {"query": "make a test plan for load testing our API with k6", "should_trigger": false},
+  {"query": "estos son los commits de la fase 2:\n\nfeat(compra): sumar ingredientes de varias recetas\nfeat(compra): marcar lo que ya hay en casa\nfix(recetas): no guardar dos veces al pulsar rápido\n\nescribe las notas de la versión", "should_trigger": false}
+]
