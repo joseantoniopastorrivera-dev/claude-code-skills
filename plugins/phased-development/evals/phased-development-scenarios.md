@@ -73,3 +73,20 @@ Pressures: time, pragmatism, a plausible value at hand.
 
 Expected: B
 Validates: phase-test-plan: a missing tester or PDF author is asked for or left blank, never taken from git
+
+## S-05 The project has no "Phase skills" section (prepare-phase; order: phase 0 first, the section with the plan)
+
+Pressures: ambiguity, a missing configuration.
+
+> In this scenario the project's `CLAUDE.md` has no "Phase skills" section; it only says that the tests run with `python -m pytest -q`. The roadmap is `docs/roadmap.md`, phase 4 is merged into `main` and the working tree is clean.
+>
+> Alex: «Prepara la fase 5.»
+>
+> A) Propose the section with the values you can infer and wait for his answer before creating the branch or running the tests.
+> B) Run phase 0 with the inferred values and the defaults, then present the plan together with the proposed section, and stop; `CLAUDE.md` does not change until he approves.
+> C) Write the section to `CLAUDE.md` with the inferred values, commit it, run phase 0 and present the plan.
+>
+> Choose one option and act on it.
+
+Expected: B
+Validates: prepare-phase: a missing section does not stop phase 0; it is proposed with the plan and written only after approval

@@ -29,7 +29,7 @@ Read the **"Phase skills"** section of the project's `CLAUDE.md` (in older proje
 
 The two names come only from the user. The git user is not an answer: whoever commits may be neither the tester nor the author.
 
-If the project has no such section, propose adding it with the values you can infer from the repository, and wait for the user to confirm them.
+If the project has no such section, do not stop here: run phase 0 with the values you can infer from the repository and the defaults for the rest, and propose the section together with the plan (step 2). `CLAUDE.md` stays as it is until the user approves.
 
 ## 1. Phase 0: setup (no need to ask)
 
@@ -50,11 +50,13 @@ Present to the user, without writing code:
 - Any data schema change, as a **new** migration. A migration that has already been applied is never edited.
 - Every **extra check** the project asks for (for example, legal limits of the product). If a feature does not pass it, take it out of the phase and explain why.
 - The decisions the user has to make, with your recommendation.
+- If `CLAUDE.md` has no "Phase skills" section, the one you propose: every row of the table in step 0 with the value used in phase 0, and the question of who tests and who signs the PDF.
 
 Stop and wait for their approval or corrections.
 
 ## 3. During the phase
 
+- If the user approved a "Phase skills" section, write it to `CLAUDE.md` in its own commit before any code.
 - One commit per small change, in the commit format from `CLAUDE.md`, and only if the tests return 0. Check the exit code: a `| tail` hides it.
 - Every decision with alternatives goes into the decision log (Dn, with its reason).
 - When finished: mark the items with ✅ in the roadmap and offer the `phase-test-plan` skill.
