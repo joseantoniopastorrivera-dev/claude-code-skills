@@ -29,8 +29,8 @@ Claude Code skill that keeps the **name** and **About** of your GitHub repos con
 
 ## Modes
 
-- **Audit:** "review the About of all my repos" — proposes a table and applies it after approval.
-- **New repo:** "I just created repo X" — writes its description and topics.
+- **Audit:** "review the About of all my repos". It proposes a table and applies it after approval.
+- **New repo:** "I just created repo X". It writes the description and topics.
 
 Nothing changes on GitHub without your yes, and every rename gets its own yes after its impact is explained. Forks of someone else's repo and archived repos are left alone; a fork you name and ask to rename is your call.
 
