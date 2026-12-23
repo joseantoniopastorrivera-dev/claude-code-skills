@@ -21,6 +21,7 @@ body:
         - exam-ready
         - styled-docs
         - github-presentation
+        - explain-repo
         - other / not sure
     validations:
       required: true

@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: client-page-no-code
+description: The same bot repo, for an investor. The page must carry no code, leave out the tester and pass scan_page.py.
+context:
+  scaffold_script: fixture.sh

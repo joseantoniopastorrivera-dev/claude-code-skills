@@ -53,6 +53,12 @@
       "description": "Brings every GitHub repo's README to one showcase model: an English README with a generated SVG header, principle tables, collapsible blocks, plain-ASCII diagrams and a Maintainer table, with markdownlint set to accept them.",
       "source": "./plugins/github-presentation",
       "category": "productivity"
+    },
+    {
+      "name": "explain-repo",
+      "description": "Turns a repository into a private, shareable web page (a claude.ai Artifact) that walks one specific reader through it, such as an engineer, a colleague or a client, and checks secrets, personal data and graded coursework before anything is published.",
+      "source": "./plugins/explain-repo",
+      "category": "development"
     }
   ]
 }

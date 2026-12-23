@@ -1,0 +1,14 @@
+[
+  {"query": "el lunes entra un compañero nuevo al proyecto data-pipeline, prepárale una página que le explique el repo para que se sitúe", "should_trigger": true},
+  {"query": "can you put together a page for the client explaining what my booking-app repo does? no code please", "should_trigger": true},
+  {"query": "quiero mandarle a la profesora de la empresa una explicación de cómo está montado mi repo de prácticas en la empresa, en web", "should_trigger": true},
+  {"query": "hazle a Laura, que es ingeniera, un recorrido por el código de weather-station para que me lo revise", "should_trigger": true},
+  {"query": "turn the habit-tracker repo into a walkthrough page I can share with the senior dev who'll review it", "should_trigger": true},
+  {"query": "el socio del piloto pregunta qué hace exactamente nuestro bot, hazle algo en web a partir del repo que les pueda enlazar", "should_trigger": true},
+  {"query": "añade docstrings a todas las funciones de weather-station", "should_trigger": false},
+  {"query": "resúmeme en el chat qué ha cambiado en booking-app desde la versión 1.2", "should_trigger": false},
+  {"query": "write a technical design document in docs/ for the new sync feature", "should_trigger": false},
+  {"query": "convierte mis apuntes de la UT05 en un PDF bonito con portada", "should_trigger": false},
+  {"query": "archiva en GitHub los repos que ya no uso y pon descripciones a los demás", "should_trigger": false},
+  {"query": "prepárame el examen de Acceso a Datos del viernes con los apuntes del repo", "should_trigger": false}
+]
