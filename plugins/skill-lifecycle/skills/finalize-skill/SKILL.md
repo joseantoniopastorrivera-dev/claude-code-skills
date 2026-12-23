@@ -71,7 +71,19 @@ git tag -a <plugin>-v<version> -m "<plugin> <version>"
 git push origin <plugin>-v<version>
 ```
 
-The tag carries the plugin name because several plugins version independently in one repository. It is `<plugin>-v<version>`, not the `<plugin>--v<version>` that `claude plugin tag` creates: the release workflow reads the plugin name as everything before `-v`, and every earlier tag uses this form. Before tagging, `claude plugin tag <plugin-folder> --dry-run` is a free check, on a clean working tree, that `plugin.json` and the marketplace entry agree; never run it without `--dry-run`, which would create the other tag form. Pushing the tag starts `.github/workflows/release.yml`, which checks that the tag matches `plugin.json`, runs the plugin's tests and publishes a GitHub release with the plugin zip, the latest report PDFs if the repository holds them, `SHA256SUMS` and notes built from the plugin's `feat` and `fix` commits since its previous tag (`scripts/release.py`). That is why commits must follow Conventional Commits: they are the release notes. For a tag that already exists, run the workflow by hand with the tag name. Show the user the release link at the end.
+**Release notes.** Write them before tagging, as the version's entry at the top of the plugin's `CHANGELOG.md` (`plugins/<plugin>/CHANGELOG.md`), in the same pull request as the version bump, so they are reviewed with it:
+
+```text
+## <version>
+
+<One sentence: what the user can do now, or no longer suffers.>
+
+- <Effect of one change, as the user notices it.>
+```
+
+Users read them, so describe effects, never commits: "Declining to give a name is remembered", not "store a declined name as none". Leave out tests, CI and refactors, and say what stops working or needs a step from the user. Check with `python <this skill>/scripts/release.py check --tag <plugin>-v<version>`, which fails without that entry, and preview with `notes`.
+
+The tag carries the plugin name because several plugins version independently in one repository. It is `<plugin>-v<version>`, not the `<plugin>--v<version>` that `claude plugin tag` creates: the release workflow reads the plugin name as everything before `-v`, and every earlier tag uses this form. Before tagging, `claude plugin tag <plugin-folder> --dry-run` is a free check, on a clean working tree, that `plugin.json` and the marketplace entry agree; never run it without `--dry-run`, which would create the other tag form. Pushing the tag starts `.github/workflows/release.yml`, which checks that the tag matches `plugin.json`, runs the plugin's tests and publishes a GitHub release with the plugin zip, the latest report PDFs if the repository holds them, `SHA256SUMS` and the notes: the `CHANGELOG.md` entry, then the plugin's `feat` and `fix` commits since its previous tag, folded (`scripts/release.py`). For a tag that already exists, run the workflow by hand with the tag name. Show the user the release link at the end.
 
 ## Versions
 
@@ -92,7 +104,7 @@ Tick every box before telling the user the skill is closed:
 - [ ] Token cost from `claude plugin details` logged before and after
 - [ ] Report index approved (or waived by the user), two PDFs built without emojis, copies archived in `historicos/`
 - [ ] README completed with the "Tested on" table
-- [ ] Version bumped (patch for fixes and docs, minor for behaviour)
+- [ ] Version bumped (patch for fixes and docs, minor for behaviour), with its `CHANGELOG.md` entry
 - [ ] Proposed improvements listed in the report and in the chat
 
 ## Not done here
