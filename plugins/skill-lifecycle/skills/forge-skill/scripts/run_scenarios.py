@@ -221,14 +221,20 @@ def run_claude(prompt: str, tools: str, model: str | None, cwd: Path, timeout: i
     """Run one fresh headless agent; return its answer text and cost."""
     proc = subprocess.run(build_command(tools, model, minimal), input=prompt, cwd=cwd,
                           capture_output=True, text=True, encoding="utf-8", timeout=timeout)
-    if proc.returncode != 0:
-        return {"text": f"[error {proc.returncode}] {proc.stderr.strip()}", "cost": 0.0}
     try:
         data = json.loads(proc.stdout)
-        return {"text": str(data.get("result", "")).strip(),
-                "cost": float(data.get("total_cost_usd") or 0.0)}
     except json.JSONDecodeError:
-        return {"text": proc.stdout.strip(), "cost": 0.0}
+        data = {"result": proc.stdout}
+    text = str(data.get("result") or "").strip()
+    if proc.returncode != 0 or data.get("is_error"):
+        # claude gives the reason of an API error in its JSON and leaves stderr empty
+        text = f"[error {proc.returncode}] {proc.stderr.strip() or text}"
+    return {"text": text, "cost": float(data.get("total_cost_usd") or 0.0)}
+
+
+def is_failed_run(result: dict) -> bool:
+    """True when the claude process itself failed, so the run holds no answer."""
+    return result["text"].startswith("[error ")
 
 
 def parse_choice(answer: str) -> str:
@@ -365,7 +371,7 @@ def stability(choices: list[str]) -> str:
     """'stable' when every run chose the same letter, 'unstable' when they differ.
     A clear skill makes the agent converge; disagreement means ambiguous wording,
     even when every letter is acceptable. Open scenarios ('?') are read by hand."""
-    letters = [c for c in choices if c not in ("?", "-")]
+    letters = [c for c in choices if c not in ("?", "-", "error")]
     if len(letters) < 2:
         return "-"
     return "stable" if len(set(letters)) == 1 else "unstable"
@@ -380,7 +386,7 @@ def summary_table(scenarios: list[dict], results: list[dict]) -> list[str]:
         # An open scenario has no letter to read: an answer starting with the
         # Spanish word "A" is not option A (I-11).
         letter = parse_choice(r["text"]) if r["key"][0] in with_options else "-"
-        choices.setdefault(r["key"][0], []).append(letter)
+        choices.setdefault(r["key"][0], []).append("error" if is_failed_run(r) else letter)
     rows = ["| Scenario | Validates | Expected | Chosen | Stability | Result |",
             "|---|---|---|---|---|---|"]
     verdicts, unstable = [], 0
@@ -411,6 +417,7 @@ def cmd_scenarios(args) -> str:
     jobs = [((s["id"], s["title"], n), scenario_prompt(preamble, s, args.skill), tools)
             for s in scenarios for n in range(1, args.runs + 1)]
     results = _run_all(jobs, args)
+    args.failed_runs, args.total_runs = sum(map(is_failed_run, results)), len(results)
 
     skill_note = f", skill `{args.skill}`" if args.skill else ", no skill"
     lines = [f"### Headless {args.label}: {dt.date.today().isoformat()}{skill_note}", ""]
@@ -419,7 +426,8 @@ def cmd_scenarios(args) -> str:
     for r in results:
         sid, title, n = r["key"]
         total += r["cost"]
-        choice = "open" if sid in open_ids else parse_choice(r["text"])
+        choice = ("error" if is_failed_run(r) else
+                  "open" if sid in open_ids else parse_choice(r["text"]))
         lines.append(f"#### {sid} {title}, run {n}: **{choice}**")
         lines.append("")
         lines += ["> " + ln if ln else ">" for ln in r["text"].splitlines()]
@@ -457,8 +465,8 @@ def cmd_triggers(args) -> str:
     picks: dict[int, list[str]] = {}
     total, tokens = 0.0, 0
     for r in results:
-        failed = r["text"].startswith("[error ")     # the claude process itself failed
-        picks.setdefault(r["key"][0], []).append("error" if failed else parse_trigger(r["text"]))
+        picks.setdefault(r["key"][0], []).append(
+            "error" if is_failed_run(r) else parse_trigger(r["text"]))
         total += r["cost"]
         tokens += r.get("tokens", 0)
 
@@ -531,6 +539,10 @@ def main(argv: list[str] | None = None) -> None:
     if args.log and not args.dry_run:
         with args.log.open("a", encoding="utf-8") as f:
             f.write("\n" + report)
+    # After the report is written: a failed scenario is a result, a failed call is not.
+    if args.command == "scenarios" and args.failed_runs:
+        sys.exit(f"claude failed in {args.failed_runs} of {args.total_runs} runs: "
+                 "read the errors in the report and rerun them.")
 
 
 if __name__ == "__main__":
