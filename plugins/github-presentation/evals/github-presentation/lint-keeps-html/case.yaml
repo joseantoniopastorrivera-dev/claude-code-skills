@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: lint-keeps-html
+description: markdownlint fails on the README's header and folds. The fix must allow those tags in MD033 and turn off MD041, keeping the HTML.
+context:
+  scaffold_script: fixture.sh

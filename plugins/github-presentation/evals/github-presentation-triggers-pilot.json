@@ -1,0 +1,18 @@
+[
+  {
+    "query": "ponle al repo data-access un README como los demás míos, que ahora solo tiene el título",
+    "should_trigger": true
+  },
+  {
+    "query": "la CI de markdown-lint falla en derHirte-project: MD033 por los <details> y MD041 por la imagen de arriba",
+    "should_trigger": true
+  },
+  {
+    "query": "cambia la descripción y los topics del repo data-access en GitHub",
+    "should_trigger": false
+  },
+  {
+    "query": "la CI de java-programming falla en los tests de Maven, arréglalo",
+    "should_trigger": false
+  }
+]

@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: showcase-readme
+description: A Java subject repo with a one-line README. The skill must generate the SVG header with its script and write an English README with the Maintainer table and no Mermaid or Unicode diagrams.
+context:
+  scaffold_script: fixture.sh
