@@ -11,6 +11,12 @@ sys.path.insert(0, str(ROOT / "skills" / "forge-skill" / "scripts"))
 
 import run_scenarios as rs  # noqa: E402
 
+
+@pytest.fixture(autouse=True)
+def no_claude_on_the_path(monkeypatch):
+    """CI has no claude: only its version is asked for outside the runs."""
+    monkeypatch.setattr(rs, "claude_version", lambda: "9.9.9")
+
 SAMPLE = """# x: scenarios
 
 Common preamble:
@@ -122,7 +128,7 @@ def test_prompt_goes_through_stdin_not_argv(monkeypatch):
     out = rs.run_claude(long_prompt, "", None, Path.cwd(), 10)
     assert seen["input"] == long_prompt
     assert all(long_prompt not in part for part in seen["cmd"])
-    assert out == {"text": "C", "cost": 0.5}
+    assert out == {"text": "C", "cost": 0.5, "models": []}
 
 
 # ---- improvement 1: expected answers
@@ -302,7 +308,7 @@ def test_scan_stream_without_tool_call_picks_none():
 
 def test_scan_stream_cut_short():
     assert rs.scan_stream([]) == {"pick": "?", "tool": "", "cost": 0.0, "stopped": False,
-                                  "tokens": 0}
+                                  "tokens": 0, "models": []}
 
 
 def test_real_trigger_command(tmp_path):
@@ -525,6 +531,22 @@ def test_self_reported_triggers_are_isolated_unless_asked(monkeypatch, tmp_path,
         "triggers", "--file", str(path), "--target", "forge-skill", "--runs", "1",
         "--skill", str(ROOT / "skills" / "forge-skill" / "SKILL.md"), *flags])
     assert ("--safe-mode" in cmd, "--system-prompt" in cmd, cwd != Path.cwd()) == (isolated,) * 3
+
+
+# ---- report header: what the result depends on
+
+def test_scenarios_report_names_the_model_and_the_claude_code_version(monkeypatch, tmp_path):
+    _, report = _run_scenarios(monkeypatch, tmp_path, (0, {
+        "result": "**B**", "modelUsage": {"claude-opus-9": {}}}))
+    assert ("Model: default requested, claude-opus-9 observed. Claude Code: 9.9.9. "
+            "Environment: isolated.") in report
+
+
+def test_real_triggers_report_names_the_model_that_answered(monkeypatch, tmp_path, capsys):
+    line = json.dumps({"type": "assistant", "message": {"model": "claude-sonnet-9", "content": []}})
+    assert rs.scan_stream([line])["models"] == ["claude-sonnet-9"]
+    out = _fake_triggers(monkeypatch, tmp_path, capsys, ["x", "none"])
+    assert "Claude Code: 9.9.9. Environment: personal." in out
 
 
 # ---- pasted content in a query
