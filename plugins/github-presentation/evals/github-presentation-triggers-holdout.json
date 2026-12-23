@@ -1,0 +1,14 @@
+[
+  {"query": "el README de interface-development da pena, déjalo presentable como los otros", "should_trigger": true},
+  {"query": "markdownlint se queja del <img> y del <summary> en el README de professional-english", "should_trigger": true},
+  {"query": "add an architecture diagram to the habit-tracker-app README", "should_trigger": true},
+  {"query": "genera el header.svg de markup-languages con su título y pastillas", "should_trigger": true},
+  {"query": "pon la tabla de Maintainer con mi avatar en el README de github-workflow-lab", "should_trigger": true},
+  {"query": "hazle un README en condiciones al repo nuevo de sostenibilidad para el perfil", "should_trigger": true},
+  {"query": "los topics de derHirte-project están vacíos, rellénalos", "should_trigger": false},
+  {"query": "convierte el README de exam-ready en un PDF para imprimir", "should_trigger": false},
+  {"query": "revisa este PR del README antes del merge", "should_trigger": false},
+  {"query": "traduce al inglés el enunciado de la práctica de PSP que está en docs/", "should_trigger": false},
+  {"query": "dibújame en Excalidraw la arquitectura del bot de Telegram", "should_trigger": false},
+  {"query": "documenta las funciones del módulo de Odoo con docstrings", "should_trigger": false}
+]

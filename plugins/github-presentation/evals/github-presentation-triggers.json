@@ -1,0 +1,20 @@
+[
+  {"query": "ponle al repo data-access un README como los demás míos, que ahora solo tiene el título", "should_trigger": true},
+  {"query": "el README de habit-tracker-app está en español y lleno de emojis, déjalo como el de github-workflow-lab", "should_trigger": true},
+  {"query": "quiero que mysql-databases luzca en mi perfil de GitHub, arregla el README", "should_trigger": true},
+  {"query": "añade una cabecera con el título y las pastillas de colores al README de computer-systems", "should_trigger": true},
+  {"query": "la CI de markdown-lint falla en derHirte-project: MD033 por los <details> y MD041 por la imagen de arriba", "should_trigger": true},
+  {"query": "mete en el README de services-and-processes-programming un diagrama del padre lanzando dos hijos con ProcessBuilder", "should_trigger": true},
+  {"query": "make the README of python-programming look like my other repos, with the header and the maintainer table", "should_trigger": true},
+  {"query": "acabo de crear el repo odoo-driving-school, hazle el README para GitHub", "should_trigger": true},
+  {"query": "add a banner image to the top of the claude-code-skills README", "should_trigger": true},
+  {"query": "añade la estructura de carpetas al README de java-programming, plegada", "should_trigger": true},
+  {"query": "cambia la descripción y los topics del repo data-access en GitHub", "should_trigger": false},
+  {"query": "renombra el repo programacion-java a java-programming", "should_trigger": false},
+  {"query": "pásame los apuntes de la UT03 de Acceso a Datos a un PDF con índice", "should_trigger": false},
+  {"query": "explícame cómo está organizado el repo business-management-systems", "should_trigger": false},
+  {"query": "escribe el mensaje de commit para el cambio del README que acabo de hacer", "should_trigger": false},
+  {"query": "abre el PR de la rama docs-readme-showcase con la plantilla", "should_trigger": false},
+  {"query": "la CI de java-programming falla en los tests de Maven, arréglalo", "should_trigger": false},
+  {"query": "hazme un diagrama UML de clases de la práctica de JDBC en PlantUML", "should_trigger": false}
+]

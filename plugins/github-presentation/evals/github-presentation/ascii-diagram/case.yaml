@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: ascii-diagram
+description: Add a process diagram to a README. It must be plain ASCII in a text block, never Mermaid or Unicode box drawing.
+context:
+  scaffold_script: fixture.sh
