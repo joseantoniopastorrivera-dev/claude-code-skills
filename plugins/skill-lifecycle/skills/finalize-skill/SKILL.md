@@ -87,7 +87,7 @@ The tag carries the plugin name because several plugins version independently in
 
 ## Versions
 
-Every closing that changes the skill gets a new version in `plugin.json` and on the cover: patch (0.1.0 → 0.1.1) for fixes and documentation only, minor (0.1.0 → 0.2.0) when the skill gains or changes behaviour. In a plugin with several skills, each skill has its own version, on its own report cover, and raises it from its own last number: a skill at 0.1.0 that gains behaviour goes to 0.2.0, whatever the plugin's number is. The plugin version is the newest of its skills' versions.
+Every closing that changes the skill gets a new version in `plugin.json` and on the cover: patch (0.1.0 → 0.1.1) for fixes and documentation only, minor (0.1.0 → 0.2.0) when the skill gains or changes behaviour. In a plugin with several skills, each skill has its own version, on its own report cover, and raises it from its own last number: a skill at 0.1.0 that gains behaviour goes to 0.2.0, whatever the plugin's number is. The plugin version rises at every closing too, by the largest change among its skills and never below any of their versions: installed copies update only when it rises, even if the skill that changed is still far behind it.
 
 ## Commits
 

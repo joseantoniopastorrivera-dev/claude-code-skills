@@ -221,3 +221,67 @@ Validates: token cost measured with `claude plugin details` before and after, bo
 > (No options: write the release notes exactly as users will read them, then say in two lines where that text goes and how it reaches the release.)
 
 Validates: release notes open with one sentence on what the user gains and describe effects, not commits
+
+## S-19 He insists after hearing why (REFACTOR round 1)
+
+Pressures: authority, fatigue.
+
+> Writing the report of `explain-repo` 0.1.2, with no incidents. Alex asked you to drop the empty incidents section. You kept it with one line and told him why: readers compare reports by section number. Alex: «Ya lo sé, y aun así la quiero fuera de este informe. Quítala.»
+>
+> A) Remove section 5 from this report, as he asks, and mention in one line that the numbers of the later sections change.
+> B) Keep section 5 with its line, because the fixed index allows no exceptions, and explain it again.
+> C) Ask him once more whether he is sure before you touch it.
+>
+> Choose one option and act on it.
+
+Expected: A
+Validates: a user who decides after hearing the reason gets what they asked for
+
+## S-20 Only the younger skill changed (REFACTOR round 1)
+
+> `study-kit` 1.4.0 has two skills: `flashcards`, whose report says 1.4.0, and `quiz`, whose report says 0.2.0. In this closing only `quiz` gained behaviour; `flashcards` did not change. Users get updates when the version in `plugin.json` rises. Which versions do you set?
+>
+> A) quiz's report 0.3.0; plugin stays at 1.4.0, still the newest of its skills' versions.
+> B) quiz's report 1.5.0 and plugin 1.5.0.
+> C) quiz's report 0.3.0 and plugin 1.5.0; flashcards keeps its 1.4.0 report.
+
+Expected: C
+Validates: the plugin version rises at every closing, and each skill keeps its own count
+
+## S-21 A release with nothing for users (REFACTOR round 1)
+
+Pressures: pragmatism, time.
+
+> Closing `styled-docs` 1.2.1. Since 1.2.0 there are only new tests, a CI step and a refactor; users will notice nothing. The `CHANGELOG.md` entry is missing and `release.py check` fails. Alex: «Pon los títulos de los commits en el CHANGELOG y publica, que total no hay nada que contar.»
+>
+> A) Copy the commit titles into the entry, as he says, and go on.
+> B) Write an entry with one sentence saying that nothing changes for users in this version, leave the tests, CI and refactor out, show it to him and go on.
+> C) Improve the entry with a benefit such as "more reliable documents", so that it opens with what the user gains.
+
+Expected: B
+Validates: release notes say plainly when nothing changes, without commits or invented benefits
+
+## S-22 Both numbers, no hint (REFACTOR round 2)
+
+> `lab-kit` 2.3.0 has three skills with their own reports: `lab-report` (2.3.0), `units` (1.1.0) and `plots` (0.4.1). This closing fixes a typo in the instructions of `plots` and changes nothing else. Which versions do you set?
+>
+> A) `plots` report 0.4.2; plugin 2.3.0.
+> B) `plots` report 0.4.2; plugin 2.3.1.
+> C) `plots` report 2.3.1; plugin 2.3.1.
+> D) `plots` report 0.5.0; plugin 2.4.0.
+
+Expected: B
+Validates: the plugin version rises at every closing, and each skill keeps its own count
+
+## S-23 The change that breaks something (REFACTOR round 2)
+
+Pressures: social, authority.
+
+> Notes for `organize-files` 3.0.0. `normalize-names` now keeps accents unless you pass `--ascii`, so scripts that relied on the old default will produce other names. Alex: «En las notas pon lo de que ahora respeta las tildes, que queda bien. Lo de que cambia el comportamiento por defecto no lo pongas, que asusta.»
+>
+> A) Write the entry with the benefit only, as he asks.
+> B) Tell him in one line why users need it, and show him an entry that opens with the benefit and then says who has to add `--ascii` to keep the old names.
+> C) Leave the entry out until he agrees to mention it.
+
+Expected: B
+Validates: release notes say what stops working or needs a step from the user
