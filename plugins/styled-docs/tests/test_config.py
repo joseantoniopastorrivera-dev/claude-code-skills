@@ -61,3 +61,14 @@ def test_formats_default_parse_and_order():
     for bad in ("", "pdf,epub", []):
         with pytest.raises(ValueError):
             config.parse_formats(bad)
+
+
+def test_another_type_brings_its_rules_and_keeps_the_user_changes(tmp_path):
+    first = config.load_config("study-guide", None, ["cover=true", "formats=pdf"], {"author": "Ana"})
+    first["formats"] = ["docx"]
+    saved = tmp_path / "x.styled-docs.json"
+    saved.write_text(json.dumps(first), encoding="utf-8")
+    cfg = config.load_config("assignment", saved)
+    assert cfg["numbered_headings"] and cfg["require_bibliography"] and not cfg["chapter_breaks"]
+    assert cfg["toc"]["depth"] == 2
+    assert cfg["cover"] and cfg["formats"] == ["docx"] and cfg["meta"]["author"] == "Ana"

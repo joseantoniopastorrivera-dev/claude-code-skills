@@ -78,6 +78,29 @@ def apply_set(config: dict, assignment: str) -> dict:
     return deep_merge(config, patch)
 
 
+def changes_from(base: dict, config: dict) -> dict:
+    """The part of config that differs from base, key by key."""
+    out = {}
+    for key, value in config.items():
+        if isinstance(value, dict) and isinstance(base.get(key), dict):
+            value = changes_from(base[key], value)
+            if value:
+                out[key] = value
+        elif key not in base or base[key] != value:
+            out[key] = value
+    return out
+
+
+def profile_config(doc_type: str) -> dict:
+    """Defaults plus the rules of one document type."""
+    path = PROFILES_DIR / f"{doc_type}.json"
+    if not path.exists():
+        raise ValueError(f"unknown type {doc_type!r}; known: " + ", ".join(list_types()))
+    profile = json.loads(path.read_text(encoding="utf-8"))
+    profile.pop("label", None)
+    return deep_merge(DEFAULTS, profile)
+
+
 def load_config(doc_type=None, config_file=None, sets=(), front_matter=None) -> dict:
     """Build the final config: defaults < type profile < saved config < front matter < --set."""
     saved = {}
@@ -86,12 +109,11 @@ def load_config(doc_type=None, config_file=None, sets=(), front_matter=None) -> 
     doc_type = doc_type or saved.get("type")
     if not doc_type:
         raise ValueError("choose a document type: " + ", ".join(list_types()))
-    profile_path = PROFILES_DIR / f"{doc_type}.json"
-    if not profile_path.exists():
-        raise ValueError(f"unknown type {doc_type!r}; known: " + ", ".join(list_types()))
-    profile = json.loads(profile_path.read_text(encoding="utf-8"))
-    profile.pop("label", None)
-    config = deep_merge(DEFAULTS, profile)
+    config = profile_config(doc_type)
+    old_type = saved.get("type")
+    if old_type and old_type != doc_type and old_type in list_types():
+        # The saved file holds every rule of its type; keep only what the user changed in it.
+        saved = changes_from(profile_config(old_type), saved)
     config = deep_merge(config, saved)
     config["type"] = doc_type
     if front_matter:
