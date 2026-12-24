@@ -43,6 +43,7 @@ class Writer:
         self.note_calls = set()
         self.warnings = []
         self.internal_links = 0
+        self.link_targets = set()  # bookmarks some link points to
         self.compact_level = 0     # >0 while inside a .compact section
         self.title_from_h1 = False
         self.forbidden_emojis = []  # emojis found while forbid_emojis is on, in order
@@ -227,9 +228,8 @@ class Writer:
             level = min(entry["level"] - top + 1, 4)
             p = self.doc.add_paragraph(style=f"SD TOC {level}")
             label = f"{entry['number']}  {entry['text']}" if entry["number"] else entry["text"]
-            link = add_internal_link(p, entry["bookmark"])
+            link = self.internal_link(p, entry["bookmark"])
             self.emit_text(p, label, target=link, link_look=False)
-            self.internal_links += 1
             if self.config["toc"]["page_numbers"]:
                 p.add_run("\t")
                 # The field result is a token: aoo_convert.py swaps it for a live page-number
@@ -388,6 +388,11 @@ class Writer:
 
     # ---------- inline ----------
 
+    def internal_link(self, p, bookmark):
+        self.internal_links += 1
+        self.link_targets.add(bookmark)
+        return add_internal_link(p, bookmark)
+
     def next_id(self):
         self.bookmark_id += 1
         return self.bookmark_id
@@ -402,8 +407,7 @@ class Writer:
                 if run.link.startswith("#"):
                     name = self.anchors.get(run.link[1:]) or self.anchors.get(slugify(run.link[1:]))
                     if name:
-                        target = add_internal_link(p, name)
-                        self.internal_links += 1
+                        target = self.internal_link(p, name)
                     else:
                         self.warnings.append(f"internal link to a missing section: {run.link}")
                 else:
@@ -452,8 +456,7 @@ class Writer:
             self.note_calls.add(note_id)
         n = self.note_order.index(note_id) + 1
         start = add_bookmark_start(p, f"sd_r{n}", self.next_id()) if first else None
-        link = add_internal_link(p, f"sd_n{n}")
-        self.internal_links += 1
+        link = self.internal_link(p, f"sd_n{n}")
         r = p.add_run(f"({n})")
         r.font.superscript = True
         r.font.color.rgb = LINK_COLOR
@@ -484,8 +487,7 @@ class Writer:
             self.add_runs(p, self.parsed.footnotes[note_id], size=size)
             if self.config["notes"]["back_links"]:
                 p.add_run("  ")
-                link = add_internal_link(p, f"sd_r{n}")
-                self.internal_links += 1
+                link = self.internal_link(p, f"sd_r{n}")
                 r = p.add_run(self.text["back"])
                 r.font.size, r.font.color.rgb, r.font.underline = size, LINK_COLOR, True
                 link.append(r._r)
@@ -682,5 +684,6 @@ def write_docx(parsed, config, base_dir, out_path):
         "toc_entries": writer.toc_entries,
         "notes": len(writer.note_order),
         "internal_links": writer.internal_links,
+        "destinations": len(writer.link_targets),
         "warnings": writer.warnings,
     }

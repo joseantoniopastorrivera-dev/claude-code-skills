@@ -57,6 +57,18 @@ def test_explicit_page_destination_is_ok_and_page_is_reported():
     assert r["links"] == [{"from_page": 1, "to_page": 2}]
 
 
+def test_a_link_to_its_own_corner_is_broken():
+    # The /Rect of every link here is [0 0 10 10] on page 1.
+    r = check_pdf.analyze(make_pdf(["/Dest [3 0 R /XYZ 5 10 0]", "/Dest [3 0 R /XYZ 5 400 0]", "/Dest [4 0 R /XYZ 5 10 0]"]))
+    assert len(r["broken"]) == 1 and "points at itself" in r["broken"][0]["reason"]
+    assert r["internal_ok"] == 2
+
+
+def test_links_to_one_place_count_as_one_destination():
+    r = check_pdf.analyze(make_pdf(["/Dest [4 0 R /XYZ 0 800 0]"] * 2 + ["/Dest [4 0 R /XYZ 0 300 0]"]))
+    assert r["internal_ok"] == 3 and r["destinations"] == 2
+
+
 def test_named_destination_in_dests_dict_and_in_names_tree():
     for tree in (False, True):
         r = check_pdf.analyze(make_pdf(["/Dest /toc-1", "/A << /S /GoTo /D (toc-1) >>"],

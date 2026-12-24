@@ -4,8 +4,9 @@ destination. Standard library only.
     python check_pdf.py file.pdf [--min-internal N] [--json]
 
 Exit 0: all internal links land on a page and there are at least N of them.
-Exit 1: a link is broken (missing named destination, target that is not a page, or a link
-OpenOffice turned into a file link), or there are fewer internal links than expected.
+Exit 1: a link is broken (missing named destination, target that is not a page, a link that
+points at itself, or a link OpenOffice turned into a file link), or there are fewer internal
+links than expected.
 Exit 2: the file cannot be read as a PDF.
 """
 
@@ -237,6 +238,17 @@ def page_order(objects) -> list:
     return order
 
 
+def points_at_itself(rect, dest) -> bool:
+    """OpenOffice sends a link whose bookmark is missing to the link's own top corner.
+    Both arguments are on the same page."""
+    try:
+        x0, _, x1, top = (float(v) for v in rect)
+        left, dest_top = float(dest[2]), float(dest[3])
+    except (IndexError, TypeError, ValueError):
+        return False
+    return abs(dest_top - top) < 1 and min(x0, x1) - 1 <= left <= max(x0, x1) + 1
+
+
 def analyze(data: bytes) -> dict:
     if not data.startswith(b"%PDF"):
         raise ValueError("not a PDF file")
@@ -250,6 +262,7 @@ def analyze(data: bytes) -> dict:
         for annot in resolve(objects, objects[num].get("Annots")) or []:
             if isinstance(annot, Ref):
                 source_page[annot.num] = number_of.get(num)
+    positions = set()
     report = {"pages": len(pages), "internal_ok": 0, "external": 0, "broken": [], "links": []}
     for num, obj in objects.items():
         if not (isinstance(obj, dict) and obj.get("Subtype") == "Link"):
@@ -282,10 +295,17 @@ def analyze(data: bytes) -> dict:
                 continue
             dest = target
         if isinstance(dest, list) and dest and isinstance(dest[0], Ref) and dest[0].num in pages:
+            if source_page.get(num) == number_of.get(dest[0].num) \
+                    and points_at_itself(resolve(objects, obj.get("Rect")), dest):
+                report["broken"].append({"object": num, "reason": "link points at itself: its bookmark is missing"
+                                                                  f" (page {source_page.get(num)})"})
+                continue
             report["internal_ok"] += 1
+            positions.add((dest[0].num, *map(str, dest[1:])))
             report["links"].append({"from_page": source_page.get(num), "to_page": number_of.get(dest[0].num)})
         else:
             report["broken"].append({"object": num, "reason": f"destination is not a page: {dest!r}"[:120]})
+    report["destinations"] = len(positions)      # places reached; two links to one section count once
     return report
 
 

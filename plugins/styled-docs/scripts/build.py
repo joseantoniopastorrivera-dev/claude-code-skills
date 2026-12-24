@@ -153,11 +153,15 @@ def main(argv=None):
     if "pdf" in formats:
         expected = manifest["internal_links"]
         report = check_pdf.analyze(pdf.read_bytes())
-        ok = not report["broken"] and report["internal_ok"] >= expected
+        reached, wanted = report["destinations"], manifest["destinations"]
+        # OpenOffice writes some links twice, so the count alone can hide a lost one.
+        ok = not report["broken"] and report["internal_ok"] >= expected and reached >= wanted
         print(f"link check: {report['internal_ok']} internal links land on a page "
               f"(expected {expected}), {len(report['broken'])} broken, {report['pages']} pages")
         for item in report["broken"][:10]:
             print(f"  broken: {item['reason']}")
+        if reached < wanted:
+            print(f"  only {reached} of the {wanted} sections and notes linked can be reached")
         if not ok:
             print("FAIL: the table of contents or the notes have links without destination")
             result = 1

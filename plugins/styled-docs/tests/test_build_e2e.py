@@ -62,3 +62,16 @@ def test_only_pdf_is_kept_and_the_choice_is_saved(tmp_path):
     assert sorted(p.name for p in out.iterdir()) == ["doc.pdf"]
     saved = json.loads((tmp_path / "doc.styled-docs.json").read_text(encoding="utf-8"))
     assert saved["formats"] == ["pdf"]
+
+
+@pytest.mark.parametrize("page_numbers", ["true", "false"])
+def test_a_missing_bookmark_fails_the_link_check(tmp_path, monkeypatch, capsys, page_numbers):
+    """OpenOffice points a link without its bookmark at the link itself, which is a valid page."""
+    import docx_writer
+    real = docx_writer.add_bookmark_start
+    monkeypatch.setattr(docx_writer, "add_bookmark_start",
+                        lambda p, name, bid: real(p, "lost" if name == "sd_h2" else name, bid))
+    md = tmp_path / "doc.md"
+    md.write_text(DOC, encoding="utf-8")
+    assert build.main([str(md), "--type", "assignment", "--set", f"toc.page_numbers={page_numbers}"]) == 1
+    assert "points at itself" in capsys.readouterr().out
