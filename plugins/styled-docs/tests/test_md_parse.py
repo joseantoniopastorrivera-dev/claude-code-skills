@@ -39,8 +39,8 @@ def test_table_rows_and_escaped_pipe():
 def test_nested_list_and_ordered_flag():
     doc = parse("1. uno\n2. dos\n   - sub\n")
     items = doc.blocks[0].items
-    assert items[0] == (0, True, "uno")
-    assert items[2] == (1, False, "sub")
+    assert items[0] == (0, True, "uno", 1)
+    assert items[2] == (1, False, "sub", 0)
 
 
 def test_blockquote_becomes_quote_with_children():
@@ -81,3 +81,16 @@ def test_slugify_is_github_like():
     assert slugify("Tema 2. Arquitectura **Swing**") == "tema-2-arquitectura-swing"
     assert slugify("Diseño") == "diseño"
     assert plain_text("Uso de `JFrame`") == "Uso de JFrame"
+
+
+def test_blank_lines_do_not_split_a_list():
+    doc = parse("1. uno\n\n2. dos\n\n   - sub\n\n3. tres\n\n- otra\n\ntexto\n")
+    assert kinds(doc) == ["list", "list", "para"]
+    assert [item[2] for item in doc.blocks[0].items] == ["uno", "dos", "sub", "tres"]
+
+
+def test_code_inside_a_list_stays_a_code_block():
+    doc = parse("1. uno\n   ```\n   a\n     b\n   ```\n2. dos\n")
+    assert kinds(doc) == ["list", "code", "list"]
+    assert doc.blocks[1].text == "a\n  b"
+    assert doc.blocks[2].items == [(0, True, "dos", 2)]

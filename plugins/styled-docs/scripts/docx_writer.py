@@ -287,8 +287,9 @@ class Writer:
 
     def write_list(self, container, block):
         counters = [0, 0]
-        for depth, ordered, text in block.items:
-            counters[depth] += 1
+        for depth, ordered, text, number in block.items:
+            # A list starts at the number written in the Markdown; bullets in between restart it.
+            counters[depth] = (counters[depth] + 1 if counters[depth] else number) if ordered else 0
             if depth == 0:
                 counters[1] = 0
             marker = f"{counters[depth]}." if ordered else ("•" if depth == 0 else "◦")

@@ -26,7 +26,7 @@ class Block:
     text: str = ""
     level: int = 0
     attrs: dict = field(default_factory=dict)
-    items: list = field(default_factory=list)      # list: [(depth, ordered, text)]; table: rows
+    items: list = field(default_factory=list)      # list: [(depth, ordered, text, number)]; table: rows
     children: list = field(default_factory=list)   # quote: nested blocks
     lang: str = ""
 
@@ -174,13 +174,18 @@ def parse_blocks(lines: list) -> list:
         if LIST_ITEM.match(line):
             items = []
             base = len(LIST_ITEM.match(line).group(1))
+            kind = LIST_ITEM.match(line).group(2)[-1]          # -, *, +, . or )
             while i < n:
                 lm = LIST_ITEM.match(lines[i])
                 if lm:
                     depth = 1 if len(lm.group(1)) - base >= 2 else 0
-                    items.append([depth, lm.group(2)[0].isdigit(), lm.group(3).strip()])
+                    kind = kind if depth else lm.group(2)[-1]
+                    number = int(lm.group(2)[:-1]) if lm.group(2)[0].isdigit() else 0
+                    items.append([depth, lm.group(2)[0].isdigit(), lm.group(3).strip(), number])
                     i += 1
-                elif lines[i].strip() and lines[i].startswith("  ") and items:
+                elif not lines[i].strip() and list_goes_on(lines, i, base, kind):
+                    i += 1
+                elif lines[i].strip() and lines[i].startswith("  ") and not FENCE.match(lines[i].strip()):
                     items[-1][2] += " " + lines[i].strip()      # wrapped item text
                     i += 1
                 else:
@@ -201,6 +206,13 @@ def starts_block(lines: list, i: int) -> bool:
     return bool(HEADING.match(line) or FENCE.match(line.strip()) or line.lstrip().startswith(">")
                 or LIST_ITEM.match(line) or PAGEBREAK.match(line) or IMAGE.match(line.strip())
                 or ("|" in line and i + 1 < len(lines) and is_table_sep(lines[i + 1])))
+
+
+def list_goes_on(lines: list, i: int, base: int, kind: str) -> bool:
+    """Whether the first line of text after the blank line i is another item of the same list."""
+    line = next((ln for ln in lines[i:] if ln.strip()), "")
+    m = LIST_ITEM.match(line)
+    return bool(m and not RULE.match(line) and (len(m.group(1)) - base >= 2 or m.group(2)[-1] == kind))
 
 
 def is_table_sep(line: str) -> bool:

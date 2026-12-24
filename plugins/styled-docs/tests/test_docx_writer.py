@@ -163,3 +163,16 @@ def test_emoji_warning_prints_on_a_windows_pipe(tmp_path):
                           capture_output=True, env={**os.environ, "PYTHONIOENCODING": "cp1252"})
     assert proc.returncode == 0, proc.stderr
     assert "✅" in proc.stdout.decode("utf-8")
+
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("1. a\n\n2. b\n\n3. c", ["1.", "2.", "3."]),
+    ("5. a\n6. b", ["5.", "6."]),
+    ("1. a\n1. b", ["1.", "2."]),
+    ("1. a\n   ```\n   x\n   ```\n2. b", ["1.", "2."]),
+    ("1. a\n   1. x\n   2. y\n2. b\n   1. z", ["1.", "1.", "2.", "2.", "1."]),
+])
+def test_numbered_lists_keep_their_numbers(tmp_path, text, expected):
+    xml = build_xml(tmp_path, text=f"# T\n\n# A\n\n{text}\n", sets=["toc.page_numbers=false"])[1]
+    assert re.findall(r">(\d+\.)<", xml) == expected
