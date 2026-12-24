@@ -118,6 +118,7 @@ class Writer:
             blocks.pop(0)
         counters = [0] * 7
         seen = {}
+        explicit = set()           # {#id} anchors: they win over the automatic ones
         for block in blocks:
             if block.kind != "heading":
                 continue
@@ -137,9 +138,14 @@ class Writer:
                 slug = f"{slug}-{seen[slug]}"
             else:
                 seen[slug] = 0
-            self.anchors[slug] = name
-            if block.attrs.get("id"):
-                self.anchors[block.attrs["id"]] = name
+            if slug not in explicit:
+                self.anchors[slug] = name
+            own_id = block.attrs.get("id")
+            if own_id in explicit:
+                self.warnings.append(f"two sections share {{#{own_id}}}: links go to the first one")
+            elif own_id:
+                explicit.add(own_id)
+                self.anchors[own_id] = name
             block.attrs["bookmark"] = name
             block.attrs["number"] = number
             self.headings.append({"level": block.level, "number": number, "text": text, "bookmark": name})
@@ -247,8 +253,10 @@ class Writer:
 
     def write_block(self, container, block):
         kind = block.kind
-        if kind == "heading":
+        if kind == "heading" and "bookmark" in block.attrs:
             self.write_heading(block)
+        elif kind == "heading":                  # inside a quote: bold text, not a section
+            self.add_runs(container.add_paragraph(), block.text, size=self.body_size(), bold=True)
         elif kind == "para":
             p = container.add_paragraph()
             self.add_runs(p, block.text, size=self.body_size())

@@ -176,3 +176,21 @@ def test_emoji_warning_prints_on_a_windows_pipe(tmp_path):
 def test_numbered_lists_keep_their_numbers(tmp_path, text, expected):
     xml = build_xml(tmp_path, text=f"# T\n\n# A\n\n{text}\n", sets=["toc.page_numbers=false"])[1]
     assert re.findall(r">(\d+\.)<", xml) == expected
+
+
+def test_a_heading_inside_a_quote_is_text(tmp_path):
+    xml = build_xml(tmp_path, text="# T\n\n# A\n\n> ## Dentro\n>\n> texto\n")[1]
+    assert xml.count(">Dentro<") == 1            # in the callout, not in the index
+
+
+@pytest.mark.parametrize("text, target, warned", [
+    ("[v](#anexo)\n\n# A {#anexo}\n\n# B {#anexo}", "A", True),
+    ("[v](#anexo)\n\n# A {#anexo}\n\n# Anexo", "A", False),
+])
+def test_a_repeated_anchor_goes_to_the_first_section(tmp_path, text, target, warned):
+    manifest, xml, _ = build_xml(tmp_path, text=f"# T\n\n# Uno\n\n{text}\n")
+    body = xml[xml.index(">v<") - 600:]
+    link = re.findall(r'w:anchor="(\w+)"', body[:600])[-1]
+    section = xml[xml.index(f'w:name="{link}"'):]
+    assert re.search(r"<w:t[^>]*>([^<]+)", section).group(1) == target
+    assert any("two sections share" in w for w in manifest["warnings"]) == warned
