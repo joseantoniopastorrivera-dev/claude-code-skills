@@ -1,6 +1,9 @@
 """The .docx written by docx_writer: every link has its bookmark, notes go and come back."""
 
+import os
 import re
+import subprocess
+import sys
 import zipfile
 
 import pytest
@@ -150,3 +153,13 @@ def test_index_lists_notes_only_when_one_is_called(tmp_path, text):
 def test_notes_called_from_any_block_reach_the_index(tmp_path, text):
     xml = build_xml(tmp_path, text=f"# T\n\n# A\n\n{text}\n\n[^a]: nota\n")[1]
     assert xml.count(">Notas<") == 2             # index entry and section
+
+
+def test_emoji_warning_prints_on_a_windows_pipe(tmp_path):
+    md = tmp_path / "doc.md"
+    md.write_text("# T\n\n# Uno ✅\n", encoding="utf-8")
+    proc = subprocess.run([sys.executable, build.__file__, str(md), "--type", "study-guide", "--formats", "docx",
+                           "--set", "forbid_emojis=true"],
+                          capture_output=True, env={**os.environ, "PYTHONIOENCODING": "cp1252"})
+    assert proc.returncode == 0, proc.stderr
+    assert "✅" in proc.stdout.decode("utf-8")

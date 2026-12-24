@@ -53,7 +53,7 @@ def convert(docx: Path, outs: list) -> str:
     env.pop("PYTHONHOME", None)
     env.pop("PYTHONPATH", None)
     proc = subprocess.run([aoo, str(script), str(docx)] + [str(o) for o in outs],
-                          capture_output=True, text=True, env=env, timeout=300)
+                          capture_output=True, text=True, errors="replace", env=env, timeout=300)
     if proc.returncode != 0 or not all(Path(o).exists() for o in outs):
         raise RuntimeError("OpenOffice conversion failed:\n" + proc.stdout + proc.stderr)
     return proc.stdout
@@ -172,4 +172,7 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    # Windows gives a piped output the ANSI code page, which has no emojis: a warning would crash.
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     sys.exit(main())
