@@ -66,6 +66,7 @@ def test_every_text_has_the_same_placeholders_in_every_language(key):
     (["x"], None, "en"),
     (["x", "--lang", "es"], None, "es"),
     (["x"], "nl", "nl"),
+    (["x", "--lang=es"], None, "es"),
     (["x", "--lang", "es"], "nl", "es"),      # the command line wins
 ])
 def test_detect_language(monkeypatch, argv, env, expected):

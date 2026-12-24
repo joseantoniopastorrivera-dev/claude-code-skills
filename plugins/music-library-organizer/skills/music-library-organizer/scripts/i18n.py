@@ -116,8 +116,9 @@ MESSAGES = {
 
 
 def detect_language(argv=None) -> str:
-    """--lang xx wins over MLO_LANG; anything unknown falls back to English."""
+    """--lang xx (or --lang=xx) wins over MLO_LANG; anything unknown falls back to English."""
     argv = sys.argv if argv is None else argv
+    argv = [part for arg in argv for part in (arg.split("=", 1) if arg.startswith("--lang=") else [arg])]
     lang = os.environ.get("MLO_LANG", DEFAULT)
     if "--lang" in argv:
         i = argv.index("--lang")

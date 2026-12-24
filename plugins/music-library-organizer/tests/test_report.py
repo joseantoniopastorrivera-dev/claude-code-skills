@@ -76,10 +76,6 @@ def test_a_broken_file_with_a_good_copy_is_not_downloaded_again(tmp_path, report
     assert [r["file"] for r in rows["to_redownload"]] == ["Kito - Empty.wav"]
 
 
-def known_fault(reason):
-    return pytest.mark.xfail(strict=True, raises=AssertionError, reason=reason)
-
-
 def make_aiff(path: Path, seed) -> Path:
     audio = sample.noise(seed, sample.SECONDS)
     rate = bytes.fromhex("400dac44000000000000")          # 22,050 as an 80-bit float
@@ -150,6 +146,5 @@ def test_duplicates_without_inventory_explains_itself(tmp_path, run):
     assert "Traceback" not in result.stderr and "inventory.py" in result.stderr
 
 
-@known_fault("detect_language() only reads '--lang es', not '--lang=es'")
 def test_lang_with_equals_sign(tmp_path, run):
     assert "Rotos: 0" in run("inventory.py", tmp_path, "--lang=es").stdout
