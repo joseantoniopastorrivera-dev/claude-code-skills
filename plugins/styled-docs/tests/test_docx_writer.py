@@ -136,3 +136,17 @@ def test_patch_docx_pages_writes_numbers_or_asks_word(tmp_path):
 def test_page_map_reads_converter_output():
     assert build.page_map('bookmarks: 3\npages: {"sd_h1": "2"}\nwritten x') == {"sd_h1": "2"}
     assert build.page_map("written x") == {}
+
+
+@pytest.mark.parametrize("text", ["# A\n\ntexto\n\n[^z]: huérfana\n",
+                                  "# A\n\n```text\nHick[^h]\n\n[^h]: Hick 1952.\n```\n"])
+def test_index_lists_notes_only_when_one_is_called(tmp_path, text):
+    xml = build_xml(tmp_path, text=text)[1]
+    assert "Notas" not in xml
+    assert "[^h]: Hick 1952." in xml or "Hick" not in text
+
+
+@pytest.mark.parametrize("text", ["- item[^a]", "> cita[^a]", "| A |\n|---|\n| x[^a] |", "## B[^a]"])
+def test_notes_called_from_any_block_reach_the_index(tmp_path, text):
+    xml = build_xml(tmp_path, text=f"# T\n\n# A\n\n{text}\n\n[^a]: nota\n")[1]
+    assert xml.count(">Notas<") == 2             # index entry and section

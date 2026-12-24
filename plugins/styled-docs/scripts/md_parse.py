@@ -87,10 +87,17 @@ def parse(text: str) -> Document:
     lines = text.split("\n")
     footnotes = {}
     body = []
-    # Footnote definitions can sit anywhere; lift them out first (with indented continuation lines).
+    # Footnote definitions can sit anywhere but in a code block; lift them out first (with
+    # indented continuation lines).
     i = 0
+    fence = ""
     while i < len(lines):
-        m = FOOTNOTE_DEF.match(lines[i])
+        mark = FENCE.match(lines[i].strip())
+        if fence:
+            fence = "" if lines[i].strip().startswith(fence) else fence
+        elif mark:
+            fence = mark.group(1)
+        m = None if fence else FOOTNOTE_DEF.match(lines[i])
         if m:
             parts = [m.group(2)]
             i += 1

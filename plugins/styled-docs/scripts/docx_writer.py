@@ -217,7 +217,7 @@ class Writer:
     def write_toc(self):
         depth = self.config["toc"]["depth"]
         entries = [h for h in self.headings if h["level"] <= depth]
-        if self.parsed.footnotes and self.config["notes"]["enabled"]:
+        if self.config["notes"]["enabled"] and called_notes(self.parsed):
             self.notes_bookmark = self.new_bookmark_name("h")
             entries.append({"level": 1, "number": "", "text": self.text["notes"], "bookmark": self.notes_bookmark})
         self.toc_entries = len(entries)
@@ -466,8 +466,6 @@ class Writer:
 
     def write_notes(self):
         if not self.note_order:
-            if getattr(self, "notes_bookmark", None):
-                self.warnings.append("the document defines notes but never calls them")
             return
         p = self.doc.add_paragraph(style="SD Heading 1")
         if self.config["chapter_breaks"]:
@@ -517,6 +515,21 @@ class Writer:
 
 def page_token(bookmark):
     return f"[[pg:{bookmark}]]"
+
+
+def called_notes(parsed):
+    """Ids of the defined notes that the text calls, so the index lists Notes only when it exists."""
+    def texts(blocks):
+        for b in blocks:
+            if b.kind in ("heading", "para"):
+                yield b.text
+            elif b.kind == "list":
+                yield from (item[2] for item in b.items)
+            elif b.kind == "table":
+                yield from (cell for row in b.items for cell in row)
+            yield from texts(b.children)
+    return {run.note for text in texts(parsed.blocks) for run in parse_inline(text) if run.note} \
+        & parsed.footnotes.keys()
 
 
 def is_bibliography(text):
