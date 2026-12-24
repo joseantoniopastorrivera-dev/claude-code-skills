@@ -5,10 +5,10 @@ from pathlib import Path
 import pytest
 
 import i18n
-from duplicates import UnionFind, name_key
+from duplicates import UnionFind, match_key, name_key
 
 SCRIPTS = Path(i18n.__file__).parent
-USED = sorted({key for name in ("inventory.py", "duplicates.py")
+USED = sorted({key for name in ("common.py", "inventory.py", "duplicates.py")
                for key in re.findall(r'\bt\("(\w+)"', (SCRIPTS / name).read_text(encoding="utf-8"))})
 
 
@@ -23,6 +23,26 @@ def test_name_key_matches_variants(a, b):
 
 def test_name_key_tells_remixes_apart():
     assert name_key("Orbe - Hollow.flac") != name_key("Orbe - Hollow (Kael remix).flac")
+
+
+@pytest.mark.parametrize("a, b", [
+    ("Лира - Снег 2.flac", "Ветер - Дом 2.flac"),
+    ("月光 - 夜.flac", "海 - 朝.flac"),
+])
+def test_name_key_reads_every_alphabet(a, b):
+    assert name_key(a) and name_key(a) != name_key(b)
+
+
+@pytest.mark.parametrize("file, artist, title, usable", [
+    ("01. Orbe - Hollow.wav", "", "", True),
+    ("Orbe_-_Hollow.wav", "", "", True),
+    ("01 - Intro.wav", "", "", False),
+    ("Track 01.wav", "", "", False),
+    ("01 - Intro.wav", "Orbe", "Intro", True),
+    ("01 - Intro.wav", "", "Intro", False),
+])
+def test_match_key_needs_an_artist(file, artist, title, usable):
+    assert bool(match_key({"file": file, "artist": artist, "title": title})) == usable
 
 
 def test_union_find_is_transitive():

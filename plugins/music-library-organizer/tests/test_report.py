@@ -76,6 +76,10 @@ def test_a_broken_file_with_a_good_copy_is_not_downloaded_again(tmp_path, report
     assert [r["file"] for r in rows["to_redownload"]] == ["Kito - Empty.wav"]
 
 
+def known_fault(reason):
+    return pytest.mark.xfail(strict=True, raises=AssertionError, reason=reason)
+
+
 def make_aiff(path: Path, seed) -> Path:
     audio = sample.noise(seed, sample.SECONDS)
     rate = bytes.fromhex("400dac44000000000000")          # 22,050 as an 80-bit float
@@ -85,22 +89,40 @@ def make_aiff(path: Path, seed) -> Path:
     return sample.save(path, b"FORM" + struct.pack(">I", len(body)) + body)
 
 
-# Faults of version 2.0.1. strict: when a fix lands, the test fails until its mark goes.
-def known_fault(reason):
-    return pytest.mark.xfail(strict=True, raises=AssertionError, reason=reason)
-
-
-@known_fault("only the name is compared, and nothing marks the group as doubtful")
 @pytest.mark.parametrize("a, b", [
     ("Album A/01 - Intro.wav", "Album B/01 - Intro.wav"),
     ("Album A/Track 01.wav", "Album B/Track 01.wav"),
-    ("ru/02 - Лира - Снег 2.wav", "ru/03 - Ветер - Дом 2.wav"),    # both keys are "2"
+    ("ru/02 - Лира - Снег 2.wav", "ru/03 - Ветер - Дом 2.wav"),
 ])
 def test_different_songs_are_never_plain_extra_copies(tmp_path, report, a, b):
     sample.make_wav(tmp_path / a, "A", 1)
     sample.make_wav(tmp_path / b, "B", 2)
     _, rows = report(tmp_path)
-    assert all(r["copies"] == "1" or r["doubtful"] for r in rows["tracks"])
+    assert [r["action"] for r in rows["files"]] == ["KEEP", "KEEP"]
+
+
+def test_a_generic_name_needs_the_same_tags(tmp_path, report):
+    """The same "01 - Intro.flac" twice: one pair shares artist and title, the third file does not."""
+    for folder, artist, seed in (("a", "Orbe", 1), ("b", "Orbe", 2), ("c", "Kael", 3)):
+        sample.make_flac(tmp_path / folder / "01 - Intro.flac", artist, "Intro", seed)
+    _, rows = report(tmp_path)
+    assert sorted(r["copies"] for r in rows["tracks"]) == ["1", "2"]
+
+
+def test_another_length_under_the_same_name_is_for_review(tmp_path, report):
+    sample.make_wav(tmp_path / "a" / "Orbe - Hollow.wav", "Hollow", 1)
+    sample.make_wav(tmp_path / "b" / "Orbe - Hollow.wav", "Hollow long", 2, seconds=50)
+    text, rows = report(tmp_path)
+    assert sorted(r["action"] for r in rows["files"]) == ["KEEP", "REVIEW"]
+    assert [(r["extra_mb"], r["doubtful"]) for r in rows["tracks"]] == [("0.0", "different durations")]
+    assert "Extra copies: 0" in text and "Doubtful, to review: 1" in text
+
+
+def test_a_broken_intro_is_not_saved_by_another_intro(tmp_path, report):
+    sample.make_wav(tmp_path / "a" / "01 - Intro.wav", "Intro A", 1)
+    sample.save(tmp_path / "b" / "01 - Intro.wav", b"")
+    _, rows = report(tmp_path)
+    assert [r["playlist"] for r in rows["to_redownload"]] == ["b"]
 
 
 @known_fault("AIFF is missing from CODEC_QUALITY, so it counts as lossy")
@@ -114,7 +136,7 @@ def test_aiff_is_lossless(tmp_path, report):
 @known_fault("output_dir() creates the folder and the report says 0 files")
 def test_a_mistyped_folder_is_an_error(tmp_path, run):
     result = run("inventory.py", tmp_path / "Musci", ok=False)
-    assert result.returncode != 0
+    assert result.returncode != 0 and "Folder not found" in result.stderr
     assert not (tmp_path / "Musci").exists()
 
 
@@ -122,7 +144,7 @@ def test_a_mistyped_folder_is_an_error(tmp_path, run):
 def test_duplicates_without_inventory_explains_itself(tmp_path, run):
     result = run("duplicates.py", tmp_path, ok=False)
     assert result.returncode != 0
-    assert "Traceback" not in result.stderr
+    assert "Traceback" not in result.stderr and "inventory.py" in result.stderr
 
 
 @known_fault("detect_language() only reads '--lang es', not '--lang=es'")

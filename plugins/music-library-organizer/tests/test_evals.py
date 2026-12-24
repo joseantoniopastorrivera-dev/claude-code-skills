@@ -18,6 +18,7 @@ EXPECTED = {
     "health-check": ("Music", 9, 4, 3, 1, ["03 - Kito - Paper Moon.wav", "04 - Kito - Red Harbour.flac"]),
     "delete-request-refused": ("Musica", 4, 2, 2, 0, []),
     "redownload-list": ("Muziek", 6, 3, 0, 0, ["03. Kito - Red Harbour.flac", "009 - Vela Sur - Basalt.wav"]),
+    "same-name-songs": ("Music", 6, 4, 1, 1, []),
 }
 
 
