@@ -2,6 +2,7 @@
 Skipped where OpenOffice is not installed (it takes about 10 seconds)."""
 
 import json
+import re
 import zipfile
 
 import pytest
@@ -75,3 +76,25 @@ def test_a_missing_bookmark_fails_the_link_check(tmp_path, monkeypatch, capsys, 
     md.write_text(DOC, encoding="utf-8")
     assert build.main([str(md), "--type", "assignment", "--set", f"toc.page_numbers={page_numbers}"]) == 1
     assert "points at itself" in capsys.readouterr().out
+
+
+def test_a_large_picture_appears_once_in_the_odt(tmp_path):
+    image = pytest.importorskip("PIL.Image")
+    image.new("RGB", (400, 200), "navy").save(tmp_path / "big.png")
+    md = tmp_path / "doc.md"
+    md.write_text("# T\n\n# A\n\n![Foto](big.png)\n", encoding="utf-8")
+    assert build.main([str(md), "--type", "study-guide", "--formats", "odt"]) == 0
+    xml = zipfile.ZipFile(tmp_path / "doc.odt").read("content.xml").decode("utf-8")
+    assert xml.count("<draw:frame") == 1
+
+
+def test_docx_index_has_the_pages_of_the_pdf(tmp_path):
+    """Emojis change the height of their lines, so page numbers are read after placing them."""
+    lines = "\n".join(f"- punto {i} ✅" for i in range(60))
+    md = tmp_path / "doc.md"
+    md.write_text(f"# T\n\n# A\n\n{lines}\n\n# B\n\n{lines}\n\n# C\n\nfin\n", encoding="utf-8")
+    assert build.main([str(md), "--type", "assignment", "--formats", "pdf,docx"]) == 0
+    links = check_pdf.analyze((tmp_path / "doc.pdf").read_bytes())["links"]
+    xml = zipfile.ZipFile(tmp_path / "doc.docx").read("word/document.xml").decode("utf-8")
+    shown = re.findall(r'PAGEREF sd_h\d+ .*?"separate"/></w:r><w:r>.*?<w:t[^>]*>(\d+)</w:t>', xml)
+    assert len(shown) == 3 and set(map(int, shown)) == {link["to_page"] for link in links if link["from_page"] == 1}
