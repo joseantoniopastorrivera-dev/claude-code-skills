@@ -73,7 +73,7 @@ Add this to the project's `.claude/settings.json` so the project uses the plugin
 | [`styled-docs`](plugins/styled-docs/) | 0.1.0 | `styled-docs` | Turns Markdown into PDF, DOCX and ODT documents that follow a fixed set of rules per document type (study guide, assignment, topic presentation), always with a clickable table of contents. |
 | [`github-presentation`](plugins/github-presentation/) | 0.1.1 | `github-presentation` | Brings every GitHub repo's README to one showcase model: an English README with a generated SVG header, principle tables, collapsible blocks, plain-ASCII diagrams and a Maintainer table, with markdownlint set to accept them. |
 | [`explain-repo`](plugins/explain-repo/) | 0.2.0 | `explain-repo` | Turns a repository into a private, shareable web page (a claude.ai Artifact) that walks one specific reader through it, such as an engineer, a colleague or a client, and checks secrets, personal data and graded coursework before anything is published. |
-| [`skill-lifecycle`](plugins/skill-lifecycle/) | 0.7.3 | `finalize-skill`, `forge-skill` | Takes a Claude Code skill from idea to release: forge-skill builds it test-first, proving with and without the skill that it is needed, and finalize-skill closes it with checks on Windows, Linux and macOS, a bilingual report, a licence and its README. |
+| [`skill-lifecycle`](plugins/skill-lifecycle/) | 0.8.0 | `finalize-skill`, `forge-skill` | Takes a Claude Code skill from idea to release: forge-skill builds it test-first, proving with and without the skill that it is needed, and finalize-skill closes it with checks on Windows, Linux and macOS, a bilingual report, a licence and its README. |
 
 ### Paid edition
 
