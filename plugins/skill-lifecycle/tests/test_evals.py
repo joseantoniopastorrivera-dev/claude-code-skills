@@ -21,7 +21,6 @@ PENDING = {
     "job-applications/analyze-job-offer",
     "job-applications/prepare-application",
     "job-applications/tailor-cv-and-cover-letter",
-    "music-library-organizer/music-library-organizer",
     "organize-files/normalize-names",
     "phased-development/phase-test-plan",
     "phased-development/prepare-phase",
