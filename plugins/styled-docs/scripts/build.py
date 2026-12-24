@@ -107,13 +107,13 @@ def main(argv=None):
     config_file = args.config or (saved_config_path(md_path) if md_path else None)
     parsed = None
     front = {}
-    if md_path:
-        parsed = parse(md_path.read_text(encoding="utf-8"))
-        front = parsed.front_matter
     try:
+        if md_path:
+            parsed = parse(md_path.read_text(encoding="utf-8-sig"))      # Windows editors may add a BOM
+            front = parsed.front_matter
         config = load_config(args.type, config_file, args.set, front)
         config["formats"] = parse_formats(args.formats or config["formats"])
-    except ValueError as exc:
+    except (ValueError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     if args.show_config or not md_path:
