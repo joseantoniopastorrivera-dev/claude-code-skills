@@ -37,13 +37,31 @@ def name_key(file: str) -> str:
     return "".join(c for c in base if c.isalnum() or unicodedata.category(c)[0] == "M")   # any alphabet
 
 
+# Name parts that tell no artist: track number, disc, vinyl side, "Unknown Artist"
+NO_ARTIST = (r"unknown(?: artist)?|various(?: artists)?|v\.?a\.?|(?:artista )?desconocido|varios(?: artistas)?"
+             r"|onbekende artiest|diverse artiesten")
+PREFIX = re.compile(r"^\s*(?:\d+|(?:cd|dis[ck]o?|side|cara|kant)\s*(?:\d+|[a-h])|[a-h]\d{1,2}|" + NO_ARTIST
+                    + r")\s*[.\-–—_]\s*", re.IGNORECASE)
+TRACK_NUMBER = re.compile(r"(?:audio)?(?:track|pista|nummer|spoor)\d+")
+
+
+def words(text: str) -> set:
+    return {name_key(word) for word in re.findall(r"\w+", text.replace("_", " "))}
+
+
 def match_key(row: dict) -> str:
     """Name key that also tells the artist; "" if nothing does ("01 - Intro", "Track 01")."""
-    name = re.sub(r"^\s*\d+\s*[.\-_]\s*", "", row["file"])
-    if re.search(r"\w.*?[\s_][-–—][\s_].*\w", name.rsplit(".", 1)[0]):   # "Artist - Title"
-        return name_key(row["file"])
-    if row["artist"]:
-        return "|".join(name_key(text) for text in (row["artist"], row["title"], row["file"]))
+    name = row["file"].rsplit(".", 1)[0]
+    while (shorter := PREFIX.sub("", name)) != name:
+        name = shorter
+    artist = "" if re.fullmatch(NO_ARTIST, row["artist"].strip(), re.IGNORECASE) else row["artist"]
+    parts = [part for part in re.split(r"[\s_]+[-–—][\s_]+", name) if re.search(r"\w", part)]
+    if len(parts) > 1 and not TRACK_NUMBER.fullmatch(name_key(parts[-1])):       # "Artist - Title"
+        # Unless the tags name someone else, as in "Intro - Live"
+        if not artist or words(artist) <= words(name) or any(words(p) <= words(artist) for p in parts):
+            return name_key(name + ".x")                           # name_key drops an extension
+    if artist and row["title"] and not TRACK_NUMBER.fullmatch(name_key(row["title"])):
+        return "|".join(name_key(text) for text in (artist, row["title"], row["file"]))
     return ""
 
 

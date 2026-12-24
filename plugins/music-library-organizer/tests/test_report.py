@@ -89,6 +89,10 @@ def make_aiff(path: Path, seed) -> Path:
     ("Album A/01 - Intro.wav", "Album B/01 - Intro.wav"),
     ("Album A/Track 01.wav", "Album B/Track 01.wav"),
     ("ru/02 - Лира - Снег 2.wav", "ru/03 - Ветер - Дом 2.wav"),
+    ("Album A/1 - 01 - Intro.wav", "Album B/1 - 01 - Intro.wav"),
+    ("Album A/CD1 - Track 01.wav", "Album B/CD1 - Track 01.wav"),
+    ("Album A/A1 - Intro.wav", "Album B/A1 - Intro.wav"),
+    ("Album A/01 - Unknown Artist - Track 01.wav", "Album B/01 - Unknown Artist - Track 01.wav"),
 ])
 def test_different_songs_are_never_plain_extra_copies(tmp_path, report, a, b):
     sample.make_wav(tmp_path / a, "A", 1)
@@ -103,6 +107,27 @@ def test_a_generic_name_needs_the_same_tags(tmp_path, report):
         sample.make_flac(tmp_path / folder / "01 - Intro.flac", artist, "Intro", seed)
     _, rows = report(tmp_path)
     assert sorted(r["copies"] for r in rows["tracks"]) == ["1", "2"]
+
+
+@pytest.mark.parametrize("name, first, second", [
+    ("Disc 1 - Intro.flac", ("Orbe", "Intro"), ("Kael", "Intro")),
+    ("01 - Intro - Live.flac", ("Orbe", "Intro"), ("Kael", "Intro")),
+    ("Track 01.flac", ("Unknown Artist", "Track 01"), ("Unknown Artist", "Track 01")),
+    ("01 - Side.flac", ("Orbe", ""), ("Orbe", "")),
+])
+def test_tags_keep_different_songs_apart(tmp_path, report, name, first, second):
+    sample.make_flac(tmp_path / "a" / name, *first, 1)
+    sample.make_flac(tmp_path / "b" / name, *second, 2)
+    _, rows = report(tmp_path)
+    assert [r["action"] for r in rows["files"]] == ["KEEP", "KEEP"]
+
+
+@pytest.mark.parametrize("tag", ["Orbe", "Orbe, Sable Records", "Various Artists"])
+def test_a_copy_without_tags_is_still_found(tmp_path, report, tag):
+    sample.make_flac(tmp_path / "a" / "CD1 - 01 - Orbe - Hollow.flac", tag, "Hollow", 1)
+    sample.make_wav(tmp_path / "b" / "007 - Orbe - Hollow.wav", "Hollow", 2)
+    _, rows = report(tmp_path)
+    assert sorted(r["action"] for r in rows["files"]) == ["EXTRA", "KEEP"]
 
 
 def test_another_length_under_the_same_name_is_for_review(tmp_path, report):

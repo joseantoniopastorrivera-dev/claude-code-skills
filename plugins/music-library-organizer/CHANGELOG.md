@@ -4,7 +4,7 @@
 
 Different songs that share a name, such as two tracks called "Intro", no longer show up as extra copies, so the list of what can go is safer to follow.
 
-- A file name counts as a duplicate signal only when it tells the artist, or when the tags do. Exact copies and identical FLAC audio are still found whatever their names.
+- A file name counts as a duplicate signal only when it tells the artist, or when the tags do. Track and disc numbers and "Unknown Artist" are no artist, and tags that name someone else keep two files apart. Exact copies and identical FLAC audio are still found whatever their names.
 - Titles in Cyrillic, Japanese and other alphabets are compared in full.
 - Two files with the same artist and title but more than 3 seconds apart are marked `REVIEW` instead of `EXTRA`: they may be a radio edit and a long mix. Their size is not in the total.
 - AIFF files count as lossless, and half-finished AIFF downloads are detected.
