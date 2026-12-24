@@ -5,11 +5,18 @@ description: Gets an application to an offer ready, with the documents folder, t
 
 # Prepare application
 
-Takes an already analyzed offer up to the last step before sending. Sending is always the user's job.
+Takes an already analyzed offer up to the last step before sending. The last click is always the user's: this skill never sends an application, not even when the user confirms it or asks for it.
 
 Talk to the user in their own language.
 
 Legacy names: if the folder uses the Spanish names from version 1 (`candidaturas/`, `oferta.md`, `respuestas.md`, `seguimiento.md`), use those instead of the English ones.
+
+## When to use
+
+- The user wants to apply to an offer whose CV and letter are ready, or pastes the questions of its form.
+- The user asks how their applications are going, or reports a change in one of them.
+
+**Not for:** deciding whether an offer is worth it (`analyze-job-offer`) or writing the CV or the letter (`tailor-cv-and-cover-letter`).
 
 ## Before starting
 
@@ -28,7 +35,7 @@ Legacy names: if the folder uses the Spanish names from version 1 (`candidaturas
 
 ## What you never do
 
-- Press submit, sign up, or send an email or message without the user confirming it in the chat for that specific offer. A previous permission does not count for the next one.
+- Press submit, sign up, or send an email or message. If the user asks you to send it, say that the last click is theirs, tell them exactly what is left to do and give them the link, so they can finish from another device if the site allows it.
 - Type passwords, sign in, create accounts or solve CAPTCHAs: the user does that.
 - Accept legal terms or non-essential cookies on their behalf.
 - Provide ID numbers, social security number, bank account or date of birth. If the form requires them, stop and let the user enter them.
@@ -37,3 +44,9 @@ Legacy names: if the folder uses the Spanish names from version 1 (`candidaturas
 ## Application status
 
 If the user asks how things are going, read `tracking.md` and summarize: how many in each status, which ones have had no reply for more than two weeks, and which are prepared but not sent.
+
+## Verification
+
+- [ ] Every answer comes from the master profile or from the user
+- [ ] Nothing was sent; the user knows which fields are left and that the last click is theirs
+- [ ] The row in `tracking.md` says `prepared`, or `sent` only because the user said they sent it
