@@ -125,7 +125,12 @@ def test_a_broken_intro_is_not_saved_by_another_intro(tmp_path, report):
     assert [r["playlist"] for r in rows["to_redownload"]] == ["b"]
 
 
-@known_fault("AIFF is missing from CODEC_QUALITY, so it counts as lossy")
+def test_a_half_finished_aiff_is_truncated(tmp_path, report):
+    sample.cut(make_aiff(tmp_path / "Orbe - Hollow.aiff", 1), 0.2)
+    _, rows = report(tmp_path)
+    assert [r["status"] for r in rows["inventory"]] == ["TRUNCATED"]
+
+
 def test_aiff_is_lossless(tmp_path, report):
     make_aiff(tmp_path / "a" / "Orbe - Hollow.aiff", 1)
     sample.make_mp3(tmp_path / "b" / "Orbe - Hollow.mp3", "Hollow")

@@ -7,6 +7,9 @@ from i18n import LANGUAGES
 # Starts with "_" so inventory.py never scans its own outputs.
 TOOLS_DIR = "_mlo"
 
+# Values of the "codec" column that keep all the audio
+LOSSLESS = ("flac", "wav", "alac", "aiff", "aif")
+
 
 def output_dir(root: Path) -> Path:
     """<root>/_mlo/output: CSVs, plan and move log. Created if missing."""

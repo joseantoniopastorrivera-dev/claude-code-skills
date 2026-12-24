@@ -14,14 +14,14 @@ import re
 import unicodedata
 from collections import defaultdict
 
-from common import output_dir, parser
+from common import LOSSLESS, output_dir, parser
 from i18n import t
 
 # Letters that are NOT "letter + accent", so NFKD does not split them: map by hand
 SPECIAL_LETTERS = str.maketrans({"ø": "o", "æ": "ae", "œ": "oe", "ß": "ss",
                                  "đ": "d", "ł": "l", "þ": "th", "ı": "i"})
 
-CODEC_QUALITY = {"wav": 3, "flac": 3, "alac": 3, "mp3": 1, "mp4a.40.2": 1}
+CODEC_QUALITY = {**dict.fromkeys(LOSSLESS, 3), "mp3": 1, "mp4a.40.2": 1}
 MAX_GAP = 3              # seconds; a longer gap under one name may be another version
 
 
