@@ -104,8 +104,8 @@ def page_reference_fields(doc):
 
 def center_inline_images(doc):
     """Small inline pictures (the emoji PNGs) come in from the DOCX hanging above the line, and
-    OpenOffice also adds a stray page-anchored copy of every picture, large ones included. Centre the inline ones on the
-    text and drop the copies. Access by index: several pictures share a name (same emoji)."""
+    OpenOffice also adds a stray page-anchored copy of every picture, large ones included. Centre
+    the inline ones on the text and drop the copies. Access by index: several pictures share a name (same emoji)."""
     from com.sun.star.text.TextContentAnchorType import AS_CHARACTER, AT_PAGE
     # The stray copies live on the draw page, anchored to the page at (0, 0).
     page = doc.getDrawPage()
@@ -128,7 +128,9 @@ def center_inline_images(doc):
         g = graphics.getByIndex(i)
         try:
             if g.AnchorType == AS_CHARACTER and g.Height < 1000:
-                g.VertOrient = 5                                   # VertOrientation.CHAR_CENTER
+                g.TopMargin = g.BottomMargin = 0
+                g.VertOrient = 0                                   # NONE: an offset from the baseline
+                g.VertOrientPosition = -int(g.Height * 0.85)        # sink 15 %, level with the capitals
                 centred += 1
         except Exception:
             continue
