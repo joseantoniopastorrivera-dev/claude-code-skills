@@ -7,8 +7,8 @@
   per skill when a plugin has several reports), outside every marketplace
   source, so installing a plugin never copies them.
 - Each skill's latest report shows the same version on its cover as its newest
-  archived copy in historicos/, and the plugin's version is the newest of its
-  skills' report versions.
+  archived copy in historicos/, and the plugin's version is never below any
+  of its skills' report versions.
 """
 
 import json
@@ -80,8 +80,18 @@ def test_report_and_plugin_versions_agree(plugin):
         assert cover, f"{rel}: no version on the report cover"
         assert cover == newest, f"{rel}: cover {cover} but newest archived copy {newest}"
     newest_report = max(cover for cover, _ in versions.values())
-    assert as_tuple(manifest(plugin)["version"]) == newest_report, (
-        f"{plugin.name}: plugin.json {manifest(plugin)['version']} but newest report {newest_report}")
+    assert as_tuple(manifest(plugin)["version"]) >= newest_report, (
+        f"{plugin.name}: plugin.json {manifest(plugin)['version']} below its report {newest_report}")
+
+
+@pytest.mark.parametrize("plugin", plugins(), ids=lambda p: p.name)
+def test_newest_changelog_entry_is_the_plugin_version(plugin):
+    """The release notes come from that entry (finalize-skill/scripts/release.py)."""
+    path = plugin / "CHANGELOG.md"
+    if not path.is_file():
+        pytest.skip(f"{plugin.name} has no changelog yet")
+    entries = re.findall(r"^## (\S+)", path.read_text(encoding="utf-8"), re.M)
+    assert entries and entries[0] == manifest(plugin)["version"]
 
 
 def reports_inside(folder: Path) -> list[str]:

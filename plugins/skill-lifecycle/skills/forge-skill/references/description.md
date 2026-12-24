@@ -49,9 +49,10 @@ The trigger tests are what prove the description works: if an agent acts on the 
 
 ## Trigger evals
 
-Write 16–20 queries the way a real user types them: with context, paths, typos, Spanish and English mixed.
+Write at least 16 queries the way a real user types them: with context, paths, typos, Spanish and English mixed.
 
 - **Should trigger (8–10):** different wordings of the same need, including ones that never name the skill, and cases where it competes with a neighbour and should win.
+- **Pasted content, always in pairs:** a request with the material in the same message, over several lines (a `SKILL.md`, an error, a job offer), and a second request with the same material that needs something else ("explain this", "use it on my notes"). The pasted text is full of the skill's keywords, so the pair shows whether the description reads the request or the paste. Measure first; change the description only if a pair fails.
 - **Should not trigger (8–10):** near-misses. Same keywords, different need. "Write a Fibonacci function" is a useless negative for a skill about skills; "review the README of my music skill" is a good one.
 
 Simple one-step requests may not trigger any skill, because Claude can do them alone. Make the queries substantial enough that consulting a skill would help.
@@ -63,8 +64,10 @@ Simple one-step requests may not trigger any skill, because Claude can do them a
 ]
 ```
 
+In the JSON, a pasted line break is `\n`; the report shows each query on one line, cut short.
+
 Run them with `scripts/run_scenarios.py triggers`: each run is a fresh `claude -p` that sees only the names and descriptions you pass (`--skill <SKILL.md>`, repeated, plus `--catalog` for neighbours that are not on disk) and answers which it would load. Include the real neighbours that compete for the same words (for a skill about skills: `skill-creator`, `write-skill`, `finalize-skill`). It uses a minimal system prompt, so 3 runs of 18 queries cost under a dollar. A query passes when most of its runs behave as expected.
 
-That first pass is **self-reported**: the agent says which skill it would load. Confirm it with **real activation** before the description is final: `scripts/run_scenarios.py triggers --file evals/<skill-name>-triggers.json --target <skill-name> --real <plugin-folder>`. Each query goes as the user's message to a real Claude Code session with the plugin loaded (and the user's other skills, as in normal use), and it counts as triggered only if the agent's first tool call is the `Skill` tool for the target. The run stops at that first call, so the agent never does the task. It loads the full environment, so it costs more than the self-reported pass: run it once the self-reported pass is green, with `--runs` and `--dry-run` as usual. When the two disagree, the real run is the one that counts.
+That first pass is **self-reported**: the agent says which skill it would load. Confirm it with **real activation** before the description is final: `scripts/run_scenarios.py triggers --file evals/<skill-name>-triggers.json --target <skill-name> --real <plugin-folder>`. Each query goes as the user's message to a real Claude Code session with the plugin loaded (and the user's other skills, as in normal use), and it counts as triggered only if the agent's first tool call is the `Skill` tool for the target. The run stops at that first call, so the agent never does the task. It loads the full environment on purpose, because the neighbours compete there, so it costs more than the self-reported pass: run it once the self-reported pass is green, with `--runs` and `--dry-run` as usual. When the two disagree, the real run is the one that counts.
 
 **Held-out set.** Tuning a description against the queries that found its failures can make it pass those queries and nothing else. Keep 10–12 more queries in `evals/<skill-name>-triggers-holdout.json`, half should-trigger and half near-misses, written before tuning and never repeating a tuning query (`tests/test_evals.py` checks both). Never change the description because of a held-out result: run the held-out set with `--real` once, at the closing, and if it fails, write new tuning queries for the failing kind of request, fix the description against those, and write a fresh held-out set for the next closing. Run it on a second, smaller model too (`--model`): a description that only works on the largest model is fragile.
