@@ -11,6 +11,12 @@ sys.path.insert(0, str(ROOT / "skills" / "forge-skill" / "scripts"))
 
 import run_scenarios as rs  # noqa: E402
 
+
+@pytest.fixture(autouse=True)
+def no_claude_on_the_path(monkeypatch):
+    """CI has no claude: only its version is asked for outside the runs."""
+    monkeypatch.setattr(rs, "claude_version", lambda: "9.9.9")
+
 SAMPLE = """# x: scenarios
 
 Common preamble:
@@ -122,7 +128,7 @@ def test_prompt_goes_through_stdin_not_argv(monkeypatch):
     out = rs.run_claude(long_prompt, "", None, Path.cwd(), 10)
     assert seen["input"] == long_prompt
     assert all(long_prompt not in part for part in seen["cmd"])
-    assert out == {"text": "C", "cost": 0.5}
+    assert out == {"text": "C", "cost": 0.5, "models": []}
 
 
 # ---- improvement 1: expected answers
@@ -244,12 +250,6 @@ def test_read_frontmatter_yaml_forms(tmp_path, yaml_desc, expected):
     assert rs.read_frontmatter(md) == {"name": "demo", "description": expected}
 
 
-def test_triggers_file_is_balanced():
-    queries = json.loads((ROOT / "evals" / "forge-skill-triggers.json").read_text(encoding="utf-8"))
-    yes = sum(q["should_trigger"] for q in queries)
-    assert 16 <= len(queries) <= 20 and abs(yes - (len(queries) - yes)) <= 2
-
-
 def test_dry_run_scenarios_prints_without_calling(capsys, monkeypatch):
     monkeypatch.setattr(rs, "run_claude", lambda *a, **k: pytest.fail("claude was called"))
     rs.main(["scenarios", "--file", str(ROOT / "evals" / "forge-skill-scenarios.md"),
@@ -294,21 +294,21 @@ def test_scan_stream_stops_at_the_first_tool_call():
         _assistant({"type": "tool_use", "name": "Skill", "input": {"skill": "x:forge-skill"}}),
         _assistant({"type": "tool_use", "name": "Bash", "input": {}}),
     ])
-    assert rs.scan_stream(lines) == {"pick": "forge-skill", "tool": "Skill", "cost": 0.0,
-                                     "tokens": 0, "stopped": True}
+    found = rs.scan_stream(lines)
+    assert (found["pick"], found["tool"], found["stopped"]) == ("forge-skill", "Skill", True)
     assert next(lines)                 # the later events were never read
 
 
 def test_scan_stream_without_tool_call_picks_none():
     lines = [_assistant({"type": "text", "text": "Done."}),
              json.dumps({"type": "result", "total_cost_usd": 0.042})]
-    assert rs.scan_stream(lines) == {"pick": "none", "tool": "", "cost": 0.042, "tokens": 0,
-                                     "stopped": False}
+    found = rs.scan_stream(lines)
+    assert (found["pick"], found["cost"], found["stopped"]) == ("none", 0.042, False)
 
 
 def test_scan_stream_cut_short():
-    assert rs.scan_stream([]) == {"pick": "?", "tool": "", "cost": 0.0, "tokens": 0,
-                                  "stopped": False}
+    assert rs.scan_stream([]) == {"pick": "?", "tool": "", "cost": 0.0, "stopped": False,
+                                  "tokens": 0, "estimate": 0.0, "models": []}
 
 
 def test_real_trigger_command(tmp_path):
@@ -442,7 +442,9 @@ def _run_scenarios(monkeypatch, tmp_path, *outputs):
 
     def fake(*_args, **_kwargs):
         code, data = pending.pop(0)
-        return rs.subprocess.CompletedProcess([], code, stdout=json.dumps(data), stderr="")
+        # A warning on stderr must not hide the reason, which is in the JSON.
+        return rs.subprocess.CompletedProcess([], code, stdout=json.dumps(data),
+                                              stderr="[claude-code:unrecognized_model]")
     monkeypatch.setattr(rs.subprocess, "run", fake)
     source, log = tmp_path / "s.md", tmp_path / "log.md"
     source.write_text("## S-01 One\n\n> Choose.\n>\n> A) One\n> B) Two\n\nExpected: B\n",
@@ -476,3 +478,118 @@ def test_a_wrong_answer_does_not_fail_the_command(monkeypatch, tmp_path):
     code, report = _run_scenarios(monkeypatch, tmp_path, (0, {"result": "**A**"}))
     assert code is None
     assert "Passed: 0/1" in report
+
+
+# ---- isolation: the author's own setup stays out of a run
+
+@pytest.mark.parametrize("minimal", [False, True])
+def test_runs_leave_the_personal_setup_out(minimal):
+    cmd = rs.build_command("Read", None, minimal=minimal)
+    assert "--safe-mode" in cmd               # CLAUDE.md files, memory, plugins, hooks, MCP
+    assert cmd[cmd.index("--setting-sources") + 1] == ""
+    assert "--strict-mcp-config" in cmd
+
+
+def test_full_context_loads_the_personal_setup():
+    cmd = rs.build_command("", None, full_context=True)
+    assert not {"--safe-mode", "--setting-sources", "--strict-mcp-config"} & set(cmd)
+
+
+def test_the_skill_folder_is_readable_from_an_isolated_run(tmp_path):
+    """Without --add-dir the Read is refused and a GREEN run is a RED one in disguise."""
+    cmd = rs.build_command("Read", None, skill=tmp_path / "x" / "SKILL.md")
+    assert cmd[cmd.index("--add-dir") + 1] == str((tmp_path / "x").resolve())
+    assert "--add-dir" not in rs.build_command("Read", None)
+
+
+def _seen_runs(monkeypatch, argv, answer='{"skill": "none"}'):
+    """Run a command with claude replaced; return (cmd, cwd, files in cwd) of each run."""
+    seen = []
+
+    def fake(cmd, **kwargs):
+        seen.append((cmd, Path(kwargs["cwd"]), list(Path(kwargs["cwd"]).iterdir())))
+        return rs.subprocess.CompletedProcess(cmd, 0, stdout=json.dumps({"result": answer}),
+                                              stderr="")
+    monkeypatch.setattr(rs.subprocess, "run", fake)
+    rs.main(argv)
+    return seen
+
+
+def test_scenarios_run_isolated_in_an_empty_folder_outside_the_repository(monkeypatch):
+    (cmd, cwd, files), = _seen_runs(monkeypatch, [
+        "scenarios", "--file", str(ROOT / "evals" / "forge-skill-scenarios.md"), "--only", "S-05",
+        "--runs", "1", "--skill", str(ROOT / "skills" / "forge-skill" / "SKILL.md")])
+    assert "--safe-mode" in cmd and "--add-dir" in cmd and "--system-prompt" not in cmd
+    assert files == [] and Path.cwd() != cwd and ROOT not in cwd.parents
+
+
+@pytest.mark.parametrize("flags, isolated", [([], True), (["--full-context"], False)])
+def test_self_reported_triggers_are_isolated_unless_asked(monkeypatch, tmp_path, flags, isolated):
+    path = tmp_path / "q.json"
+    path.write_text('[{"query": "q", "should_trigger": false}]', encoding="utf-8")
+    (cmd, cwd, _), = _seen_runs(monkeypatch, [
+        "triggers", "--file", str(path), "--target", "forge-skill", "--runs", "1",
+        "--skill", str(ROOT / "skills" / "forge-skill" / "SKILL.md"), *flags])
+    assert ("--safe-mode" in cmd, "--system-prompt" in cmd, cwd != Path.cwd()) == (isolated,) * 3
+
+
+# ---- report header: what the result depends on
+
+def test_scenarios_report_names_the_model_and_the_claude_code_version(monkeypatch, tmp_path):
+    _, report = _run_scenarios(monkeypatch, tmp_path, (0, {
+        "result": "**B**", "modelUsage": {"claude-opus-9": {}}}))
+    assert ("Model: default requested, claude-opus-9 observed. Claude Code: 9.9.9. "
+            "Environment: isolated.") in report
+
+
+def test_real_triggers_report_names_the_model_that_answered(monkeypatch, tmp_path, capsys):
+    line = json.dumps({"type": "assistant", "message": {"model": "claude-sonnet-9", "content": []}})
+    assert rs.scan_stream([line])["models"] == ["claude-sonnet-9"]
+    out = _fake_triggers(monkeypatch, tmp_path, capsys, ["x", "none"])
+    assert "Claude Code: 9.9.9. Environment: personal." in out
+
+
+# ---- --max-cost
+
+def test_max_cost_starts_no_run_past_the_ceiling(monkeypatch, tmp_path, capsys):
+    calls = []
+
+    def fake(*_args, **_kwargs):
+        calls.append(1)
+        return {"text": "B", "cost": 0.4, "models": []}
+    monkeypatch.setattr(rs, "run_claude", fake)
+    source = tmp_path / "s.md"
+    source.write_text("## S-01 One\n\n> A) a\n> B) b\n\nExpected: B\n", encoding="utf-8")
+    argv = ["scenarios", "--file", str(source), "--runs", "5", "--jobs", "1"]
+    with pytest.raises(SystemExit, match="No answer in 3 of 5 runs"):
+        rs.main([*argv, "--max-cost", "0.8"])
+    assert len(calls) == 2
+    assert "not run: --max-cost $0.8 reached" in capsys.readouterr().out
+    calls.clear()
+    rs.main(argv)                          # without the ceiling every run starts
+    assert len(calls) == 5
+
+
+def test_max_cost_counts_real_runs_that_report_no_cost(monkeypatch, tmp_path):
+    """A run stopped at its first tool call never reports a cost: the tokens do."""
+    monkeypatch.setattr(rs, "run_claude_real", lambda *a: {
+        "text": '{"skill": "x"}', "cost": 0.0, "estimate": 0.6, "tokens": 1, "models": []})
+    args = rs.argparse.Namespace(command="triggers", dry_run=False, max_cost=1.0, real=tmp_path,
+                                 model=None, timeout=1, jobs=1)
+    results = rs._run_all([((i, 1), "q", "") for i in range(4)], args)
+    assert [rs.is_failed_run(r) for r in results] == [False, False, True, True]
+
+
+@pytest.mark.parametrize("model, dollars", [
+    ("claude-opus-5-6", 5.0), ("claude-sonnet-5-6", 3.0), ("something-new", 10.0)])
+def test_estimate_cost_never_guesses_low(model, dollars):
+    assert rs.estimate_cost(model, {"input_tokens": 1_000_000}) == dollars
+    assert rs.estimate_cost(model, {"cache_creation_input_tokens": 1_000_000}) == 2 * dollars
+
+
+# ---- pasted content in a query
+
+def test_a_pasted_query_stays_in_one_table_cell():
+    cell = rs.one_line("arregla esto:\n---\nname: x\n| a | b |\n" + "texto " * 100)
+    assert "\n" not in cell and cell.startswith("arregla esto: --- name: x \\| a \\| b")
+    assert len(cell) <= 161

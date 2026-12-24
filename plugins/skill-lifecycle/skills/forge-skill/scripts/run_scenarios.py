@@ -2,8 +2,11 @@
 """Run forge-skill scenarios and trigger queries headless with `claude -p`.
 
 Each run is a new `claude -p` process, so it is a fresh agent that has not seen
-the conversation where the skill was written. Results are appended verbatim to
-the forge log.
+the conversation where the skill was written. It starts in an empty temporary
+folder without the author's CLAUDE.md files, memory, skills, plugins, hooks or MCP
+servers, so what it does comes from Claude and the skill alone (`triggers --real`
+and `--full-context` load them on purpose). Results are appended verbatim to the
+forge log, under a line with the model and the Claude Code version.
 
   # RED: no skill at all
   python run_scenarios.py scenarios --file evals/x-scenarios.md --label RED --log docs/forge/x-log.md
@@ -23,7 +26,8 @@ the forge log.
 A scenario may carry an `Expected: C` line and a `Validates: <rule>` line (outside
 its quote, so the agent never sees them); the report then marks each scenario as
 pass or fail, as stable or unstable across runs, and names the rule it covers. Add --dry-run to
-print the prompts without calling claude (no cost).
+print the prompts without calling claude (no cost), and --max-cost 5 to start no new
+run once the batch has spent five dollars.
 """
 
 from __future__ import annotations
@@ -202,34 +206,61 @@ def trigger_prompt(catalog: list[dict], query: str) -> str:
 
 MINIMAL_SYSTEM = "You are Claude Code, Anthropic's CLI for Claude."
 
+# Keeps the author's own setup out of a run. --safe-mode drops every CLAUDE.md, the
+# auto memory, skills, plugins, hooks and MCP servers but still reads the settings
+# files; --setting-sources "" drops those, and alone it would let the memory in.
+ISOLATED = ["--safe-mode", "--setting-sources", "", "--strict-mcp-config"]
 
-def build_command(tools: str, model: str | None, minimal: bool = False) -> list[str]:
+
+def build_command(tools: str, model: str | None, minimal: bool = False,
+                  full_context: bool = False, skill: Path | None = None) -> list[str]:
     """The claude command line. The prompt is not in it: it goes through standard input,
     so its length is not capped by the command-line limit (~32 000 chars on Windows)."""
     exe = shutil.which("claude") or "claude"
     cmd = [exe, "-p", "--output-format", "json",
            "--no-session-persistence", "--disable-slash-commands", "--tools", tools]
-    if minimal:                      # no CLAUDE.md, skills or tool docs: a fraction of the cost
-        cmd += ["--system-prompt", MINIMAL_SYSTEM, "--setting-sources", ""]
+    if not full_context:
+        cmd += ISOLATED
+    if minimal:                      # no tool docs either: a fraction of the cost
+        cmd += ["--system-prompt", MINIMAL_SYSTEM]
+    if skill:                        # outside the run's folder: without this, Read is refused
+        cmd += ["--add-dir", str(Path(skill).resolve().parent)]
     if model:
         cmd += ["--model", model]
     return cmd
 
 
-def run_claude(prompt: str, tools: str, model: str | None, cwd: Path, timeout: int,
-               minimal: bool = False) -> dict:
-    """Run one fresh headless agent; return its answer text and cost."""
-    proc = subprocess.run(build_command(tools, model, minimal), input=prompt, cwd=cwd,
-                          capture_output=True, text=True, encoding="utf-8", timeout=timeout)
+def claude_version() -> str:
+    """The version of the claude on the PATH, e.g. '2.1.353'."""
+    proc = subprocess.run([shutil.which("claude") or "claude", "--version"],
+                          capture_output=True, text=True, encoding="utf-8")
+    return (proc.stdout.split() or ["unknown"])[0]
+
+
+def run_claude(prompt: str, tools: str, model: str | None, cwd: Path | None, timeout: int,
+               minimal: bool = False, full_context: bool = False,
+               skill: Path | None = None) -> dict:
+    """Run one fresh headless agent; return its answer text, cost and models.
+
+    Without a cwd it runs in an empty temporary folder: inside a repository, Claude
+    Code adds the git user, the branch and the last commits to the context."""
+    if cwd is None:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as empty:
+            return run_claude(prompt, tools, model, Path(empty), timeout, minimal,
+                              full_context, skill)
+    proc = subprocess.run(build_command(tools, model, minimal, full_context, skill),
+                          input=prompt, cwd=cwd, capture_output=True, text=True,
+                          encoding="utf-8", timeout=timeout)
     try:
         data = json.loads(proc.stdout)
     except json.JSONDecodeError:
         data = {"result": proc.stdout}
     text = str(data.get("result") or "").strip()
     if proc.returncode != 0 or data.get("is_error"):
-        # claude gives the reason of an API error in its JSON and leaves stderr empty
-        text = f"[error {proc.returncode}] {proc.stderr.strip() or text}"
-    return {"text": text, "cost": float(data.get("total_cost_usd") or 0.0)}
+        # The reason of an API error is in claude's JSON; stderr may hold only warnings.
+        text = f"[error {proc.returncode}] {text or proc.stderr.strip()}"
+    return {"text": text, "cost": float(data.get("total_cost_usd") or 0.0),
+            "models": sorted(data.get("modelUsage") or {})}
 
 
 def is_failed_run(result: dict) -> bool:
@@ -258,16 +289,39 @@ def skill_from_tool(block: dict) -> str:
     return "none"
 
 
+# Dollars per million input tokens, by model family. Rounded up on purpose: this feeds
+# --max-cost, and a brake that estimates low does not brake.
+# shortcut: written by hand from the public price list, update when a family gets dearer.
+INPUT_PRICE = {"opus": 5.0, "sonnet": 3.0, "haiku": 1.0}
+DEAREST_PRICE = 10.0
+
+
+def estimate_cost(model: str, usage: dict) -> float:
+    """Upper estimate, in dollars, of one message: writing the cache costs at most twice
+    the input price, reading it a tenth and the output five times as much."""
+    price = next((p for family, p in INPUT_PRICE.items() if family in model), DEAREST_PRICE)
+    weighted = sum(weight * int(usage.get(kind) or 0) for kind, weight in (
+        ("input_tokens", 1), ("cache_creation_input_tokens", 2),
+        ("cache_read_input_tokens", 0.1), ("output_tokens", 5)))
+    return price * weighted / 1_000_000
+
+
 def scan_stream(lines) -> dict:
     """Read a `claude -p --output-format stream-json` stream up to the first tool call.
 
     Returns {"pick": skill or "none", "tool": first tool called or "", "cost": dollars,
-    "tokens": tokens sent and received so far, "stopped": True when it stopped at a
-    tool call}. A run that ends without any tool call picked no skill. Stopping early
+    "estimate": dollars the tokens seen cost at most, "tokens": tokens sent and received
+    so far, "models": models that answered, "stopped": True when it stopped at a tool
+    call}. A run that ends without any tool call picked no skill. Stopping early
     is what keeps a real trigger run cheap: the agent never does the task. A stopped
     run never reaches the result event that carries the cost, so its tokens (input,
     cache writes, cache reads and output of the messages seen) are the measure."""
-    tokens = 0
+    tokens, estimate, models = 0, 0.0, set()
+
+    def found(pick: str, **rest) -> dict:
+        return {"pick": pick, "tool": "", "cost": 0.0, "stopped": False, "tokens": tokens,
+                "estimate": estimate, "models": sorted(models), **rest}
+
     for line in lines:
         try:
             event = json.loads(line)
@@ -281,16 +335,18 @@ def scan_stream(lines) -> dict:
             tokens += sum(int(usage.get(k) or 0) for k in (
                 "input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens",
                 "output_tokens"))
+            estimate += estimate_cost(str(message.get("model")), usage)
+            if message.get("model"):
+                models.add(message["model"])
             for block in message.get("content") or []:
                 if isinstance(block, dict) and block.get("type") == "tool_use":
-                    return {"pick": skill_from_tool(block), "tool": block.get("name", ""),
-                            "cost": 0.0, "tokens": tokens, "stopped": True}
+                    return found(skill_from_tool(block), tool=block.get("name", ""),
+                                 stopped=True)
         if event.get("type") == "result":
             # An error result (usage limit, API error) is no answer, not "no skill".
             pick = "error" if event.get("is_error") else "none"
-            return {"pick": pick, "tool": "", "tokens": tokens, "stopped": False,
-                    "cost": float(event.get("total_cost_usd") or 0.0)}
-    return {"pick": "?", "tool": "", "cost": 0.0, "tokens": tokens, "stopped": False}
+            return found(pick, cost=float(event.get("total_cost_usd") or 0.0))
+    return found("?")
 
 
 def real_trigger_command(plugin_dir: Path, model: str | None) -> list[str]:
@@ -331,7 +387,7 @@ def run_claude_real(query: str, plugin_dir: Path, model: str | None, timeout: in
     if shown == "none" and found["tool"]:
         shown = f"none ({found['tool']})"          # which tool it reached for instead
     return {"text": json.dumps({"skill": shown}), "cost": found["cost"],
-            "tokens": found["tokens"]}
+            "estimate": found["estimate"], "tokens": found["tokens"], "models": found["models"]}
 
 
 def parse_trigger(answer: str) -> str:
@@ -345,19 +401,41 @@ def parse_trigger(answer: str) -> str:
 
 
 def _run_all(jobs: list[tuple], args) -> list[dict]:
+    spent: list[float] = []          # dollars of the runs that have ended
+
     def one(job):
         key, prompt, tools = job
         if args.dry_run:
             return {"key": key, "text": prompt, "cost": 0.0}
+        if args.max_cost is not None and sum(spent) >= args.max_cost:
+            return {"key": key, "cost": 0.0,
+                    "text": f"[error cost] not run: --max-cost ${args.max_cost:g} reached"}
         if getattr(args, "real", None):
-            return {"key": key, **run_claude_real(prompt, args.real, args.model, args.timeout)}
-        return {"key": key, **run_claude(prompt, tools, args.model, args.cwd, args.timeout,
-                                         getattr(args, "minimal", False))}
+            result = run_claude_real(prompt, args.real, args.model, args.timeout)
+        else:
+            triggers = args.command == "triggers"
+            full = triggers and args.full_context
+            result = run_claude(prompt, tools, args.model,
+                                args.cwd or (Path.cwd() if full else None), args.timeout,
+                                minimal=triggers and not full, full_context=full,
+                                skill=None if triggers else args.skill)
+        spent.append(max(result["cost"], result.get("estimate", 0.0)))
+        return {"key": key, **result}
     with ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
         return list(pool.map(one, jobs))
 
 
 # ---------------------------------------------------------------- commands
+
+def run_conditions(args, results: list[dict]) -> str:
+    """What a result depends on besides the skill, so two reports can be compared."""
+    observed = sorted({m for r in results for m in r.get("models", [])})
+    version = "not called" if args.dry_run else claude_version()
+    own = getattr(args, "real", None) or getattr(args, "full_context", False)
+    return (f"Model: {args.model or 'default'} requested, {', '.join(observed) or 'none'} "
+            f"observed. Claude Code: {version}. "
+            f"Environment: {'personal' if own else 'isolated'}.")
+
 
 def judge(expected: set[str], choices: list[str]) -> str:
     """'pass' if every run chose an expected letter, 'fail' if any did not,
@@ -420,7 +498,8 @@ def cmd_scenarios(args) -> str:
     args.failed_runs, args.total_runs = sum(map(is_failed_run, results)), len(results)
 
     skill_note = f", skill `{args.skill}`" if args.skill else ", no skill"
-    lines = [f"### Headless {args.label}: {dt.date.today().isoformat()}{skill_note}", ""]
+    lines = [f"### Headless {args.label}: {dt.date.today().isoformat()}{skill_note}", "",
+             run_conditions(args, results), ""]
     lines += summary_table(scenarios, results) + [""]
     total = 0.0
     for r in results:
@@ -434,6 +513,12 @@ def cmd_scenarios(args) -> str:
         lines.append("")
     lines.append(f"Cost: ${total:.2f}")
     return "\n".join(lines) + "\n"
+
+
+def one_line(query: str, limit: int = 160) -> str:
+    """A query as a table cell: pasted content has line breaks and pipes, and is long."""
+    text = " ".join(query.split()).replace("|", "\\|")
+    return text if len(text) <= limit else text[:limit].rstrip("\\") + "…"
 
 
 def cmd_triggers(args) -> str:
@@ -472,7 +557,7 @@ def cmd_triggers(args) -> str:
 
     mode = "real activation" if args.real else "self-reported"
     lines = [f"### Headless triggers ({mode}): {dt.date.today().isoformat()}, "
-             f"target `{args.target}`", "",
+             f"target `{args.target}`", "", run_conditions(args, results), "",
              "| Query | Should | Picks | Hits |", "|---|---|---|---|"]
     passed = not_run = errored = 0
     for i, q in enumerate(queries):
@@ -480,7 +565,7 @@ def cmd_triggers(args) -> str:
         answered = [p for p in got if p != "error"]   # an errored run gave no answer
         errored += len(got) - len(answered)
         shown = ", ".join(p if len(p) < 40 else p[:37] + "..." for p in got)
-        row = f"| {q['query']} | {'yes' if q['should_trigger'] else 'no'} | {shown} | "
+        row = f"| {one_line(q['query'])} | {'yes' if q['should_trigger'] else 'no'} | {shown} | "
         if not answered:
             not_run += 1
             lines.append(row + "not run |")
@@ -514,7 +599,10 @@ def main(argv: list[str] | None = None) -> None:
                        help="runs per scenario or query (3: enough to see whether answers agree)")
         s.add_argument("--jobs", type=int, default=4, help="runs in parallel")
         s.add_argument("--model", help="model for the runs (default: claude's own)")
-        s.add_argument("--cwd", type=Path, default=Path.cwd(), help="folder the agents run in")
+        s.add_argument("--max-cost", type=float, metavar="USD",
+                       help="start no new run once the batch has spent this much; the runs in "
+                            "flight still end (--real estimates its cost from the tokens)")
+        s.add_argument("--cwd", type=Path, help="folder the agents run in (default: an empty one)")
         s.add_argument("--timeout", type=int, default=600)
         s.add_argument("--log", type=Path, help="append the results to this forge log")
         s.add_argument("--dry-run", action="store_true", help="print prompts, call nothing")
@@ -530,7 +618,7 @@ def main(argv: list[str] | None = None) -> None:
                     help="real activation: load this plugin in a real session and check "
                          "whether the agent calls the Skill tool (stops at the first tool call)")
     tr.add_argument("--catalog", help="JSON list of extra {name, description} neighbours")
-    tr.add_argument("--full-context", dest="minimal", action="store_false",
+    tr.add_argument("--full-context", action="store_true",
                     help="load the user's full environment (CLAUDE.md, skills); costs ~10x")
     args = p.parse_args(argv)
 
@@ -541,7 +629,7 @@ def main(argv: list[str] | None = None) -> None:
             f.write("\n" + report)
     # After the report is written: a failed scenario is a result, a failed call is not.
     if args.command == "scenarios" and args.failed_runs:
-        sys.exit(f"claude failed in {args.failed_runs} of {args.total_runs} runs: "
+        sys.exit(f"No answer in {args.failed_runs} of {args.total_runs} runs: "
                  "read the errors in the report and rerun them.")
 
 
