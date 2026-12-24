@@ -38,9 +38,15 @@ Run the tests with `python -m pytest tests` (they need `reportlab` and `pypdf`).
 | 1.0.1 | 11 tests for `generate_pdf.py`; report and README completed (no change in behaviour) |
 | 1.1.0 | The skill never sends an application; skills check for the CV; letters in letter format; evals for the three skills. See [CHANGELOG.md](CHANGELOG.md) |
 
-## Linux
+## Tested on
 
-Works the same with `python3` and `reportlab` (`pip install reportlab` or the `python3-reportlab` package).
+| System | How it was tested | Result |
+| --- | --- | --- |
+| Windows 11 | Laptop: pytest and scenarios. GitHub Actions: pytest | Pass |
+| Linux (Ubuntu) | GitHub Actions: pytest and execution cases | Pass |
+| macOS | GitHub Actions, launched by hand at the closing: pytest | Pass |
+
+Every system runs the same scripts. Use `python3` on Linux and macOS, and install `reportlab` with `pip install reportlab` or, on Debian and Ubuntu, the `python3-reportlab` package.
 
 ## License
 
