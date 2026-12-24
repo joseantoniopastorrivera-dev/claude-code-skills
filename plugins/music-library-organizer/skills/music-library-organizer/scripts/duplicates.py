@@ -11,6 +11,7 @@ Writes next to inventory.csv:
 """
 import csv
 import re
+import sys
 import unicodedata
 from collections import defaultdict
 
@@ -75,6 +76,8 @@ def num(value, default=0.0):
 
 def main():
     out = output_dir(parser("Phase 2: find duplicates (read only).").parse_args().root)
+    if not (out / "inventory.csv").exists():
+        sys.exit(t("no_inventory"))
     with open(out / "inventory.csv", encoding="utf-8-sig", newline="") as f:
         rows = list(csv.DictReader(f, delimiter=";"))
 

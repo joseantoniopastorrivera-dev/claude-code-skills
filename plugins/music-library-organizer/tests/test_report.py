@@ -138,14 +138,12 @@ def test_aiff_is_lossless(tmp_path, report):
     assert [(r["codec"], r["lossy_only"]) for r in rows["tracks"]] == [("aiff", "")]
 
 
-@known_fault("output_dir() creates the folder and the report says 0 files")
 def test_a_mistyped_folder_is_an_error(tmp_path, run):
     result = run("inventory.py", tmp_path / "Musci", ok=False)
     assert result.returncode != 0 and "Folder not found" in result.stderr
     assert not (tmp_path / "Musci").exists()
 
 
-@known_fault("ends in a FileNotFoundError traceback")
 def test_duplicates_without_inventory_explains_itself(tmp_path, run):
     result = run("duplicates.py", tmp_path, ok=False)
     assert result.returncode != 0

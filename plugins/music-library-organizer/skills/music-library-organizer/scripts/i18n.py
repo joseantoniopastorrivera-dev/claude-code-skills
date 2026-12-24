@@ -51,7 +51,13 @@ MESSAGES = {
     "inventory_total": {"en": "Total: {n} | Broken: {broken} | Truncated: {truncated} | Time: {s} s",
                         "es": "Total: {n} | Rotos: {broken} | Truncados: {truncated} | Tiempo: {s} s",
                         "nl": "Totaal: {n} | Kapot: {broken} | Afgekapt: {truncated} | Tijd: {s} s"},
+    "no_folder":       {"en": "Folder not found: {path}",
+                        "es": "No existe la carpeta: {path}",
+                        "nl": "Map niet gevonden: {path}"},
     # duplicates.py
+    "no_inventory":    {"en": "There is no inventory yet. Run inventory.py on this folder first.",
+                        "es": "Todavía no hay inventario. Ejecuta antes inventory.py en esta carpeta.",
+                        "nl": "Er is nog geen inventaris. Voer eerst inventory.py uit op deze map."},
     "to_redownload":   {"en": "To redownload: {n}",
                         "es": "Para volver a descargar: {n}",
                         "nl": "Opnieuw downloaden: {n}"},
