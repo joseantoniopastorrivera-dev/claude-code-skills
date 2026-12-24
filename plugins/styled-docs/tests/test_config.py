@@ -72,3 +72,23 @@ def test_another_type_brings_its_rules_and_keeps_the_user_changes(tmp_path):
     assert cfg["numbered_headings"] and cfg["require_bibliography"] and not cfg["chapter_breaks"]
     assert cfg["toc"]["depth"] == 2
     assert cfg["cover"] and cfg["formats"] == ["docx"] and cfg["meta"]["author"] == "Ana"
+
+
+@pytest.mark.parametrize("assignment, message", [
+    ("coverr=true", "did you mean 'cover'"),
+    ("toc.deph=1", "did you mean 'depth'"),
+    ("toc=false", "toc is a group"),
+    ("toc.depth=0", "from 1 to 6"),
+    ("toc.depth=true", "takes a number"),
+    ("cover=False", "takes true or false"),
+    ("cover.x=1", "unknown rule"),
+    ("fonts.body_size=big", "takes a number"),
+])
+def test_a_wrong_rule_is_an_error(assignment, message):
+    with pytest.raises(ValueError, match=message):
+        config.load_config("assignment", sets=[assignment])
+
+
+def test_text_rules_keep_numbers_as_text():
+    cfg = config.load_config("assignment", sets=["meta.date=2026", 'meta.author="Ana"', "meta.group=2"])
+    assert (cfg["meta"]["date"], cfg["meta"]["author"], cfg["meta"]["group"]) == ("2026", "Ana", "2")

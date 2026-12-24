@@ -5,6 +5,7 @@ overrides are merged on top, so every build of the same document applies the sam
 """
 
 import copy
+import difflib
 import json
 from pathlib import Path
 
@@ -72,10 +73,34 @@ def apply_set(config: dict, assignment: str) -> dict:
         raise ValueError(f"--set needs key=value, got {assignment!r}")
     dotted, raw = assignment.split("=", 1)
     keys = dotted.strip().split(".")
-    patch = parse_value(raw)
+    patch = check_value(keys, raw)
     for key in reversed(keys):
         patch = {key: patch}
     return deep_merge(config, patch)
+
+
+def check_value(keys: list, raw: str):
+    """The value of a --set, or a ValueError when the rule does not exist or takes another kind."""
+    name, default = ".".join(keys), DEFAULTS
+    for key in keys:
+        if keys[0] == "meta" and len(keys) == 2 and default is DEFAULTS["meta"]:
+            default = ""                     # the user may add their own meta fields
+        elif isinstance(default, dict) and key in default:
+            default = default[key]
+        else:
+            near = difflib.get_close_matches(key, default if isinstance(default, dict) else [], n=1)
+            raise ValueError(f"unknown rule {name!r}" + (f"; did you mean {near[0]!r}?" if near else ""))
+    if isinstance(default, dict):
+        raise ValueError(f"{name} is a group; set one of " + ", ".join(f"{name}.{k}" for k in default))
+    value = parse_value(raw)
+    if isinstance(default, str):
+        return value if isinstance(value, str) else raw      # meta.date=2026 is text
+    if isinstance(default, bool) and not isinstance(value, bool):
+        raise ValueError(f"{name} takes true or false, got {raw!r}")
+    if isinstance(default, (int, float)) and not isinstance(default, bool) \
+            and (isinstance(value, bool) or not isinstance(value, (int, float))):
+        raise ValueError(f"{name} takes a number, got {raw!r}")
+    return value
 
 
 def changes_from(base: dict, config: dict) -> dict:
@@ -120,6 +145,9 @@ def load_config(doc_type=None, config_file=None, sets=(), front_matter=None) -> 
         config = deep_merge(config, {"meta": front_matter})
     for assignment in sets:
         config = apply_set(config, assignment)
+    depth = config["toc"]["depth"] if isinstance(config["toc"], dict) else None
+    if depth not in range(1, 7) or isinstance(depth, bool):
+        raise ValueError("toc.depth goes from 1 to 6: the table of contents is always on")
     return config
 
 
