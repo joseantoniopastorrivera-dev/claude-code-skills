@@ -25,7 +25,6 @@ PENDING = {
     "organize-files/normalize-names",
     "phased-development/phase-test-plan",
     "phased-development/prepare-phase",
-    "styled-docs/styled-docs",
 }
 
 
