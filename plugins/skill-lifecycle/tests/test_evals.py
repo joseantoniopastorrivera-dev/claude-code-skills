@@ -18,9 +18,6 @@ ALL_SKILLS = sorted(p for p in REPO.glob("*/skills/**/SKILL.md") if "evals" not 
 
 # Skills older than the rule (2026-12-23), one per line. Remove a skill when it complies.
 PENDING = {
-    "job-applications/analyze-job-offer",
-    "job-applications/prepare-application",
-    "job-applications/tailor-cv-and-cover-letter",
     "music-library-organizer/music-library-organizer",
     "organize-files/normalize-names",
     "phased-development/phase-test-plan",
