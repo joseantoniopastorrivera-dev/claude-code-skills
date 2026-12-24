@@ -94,3 +94,9 @@ def test_code_inside_a_list_stays_a_code_block():
     assert kinds(doc) == ["list", "code", "list"]
     assert doc.blocks[1].text == "a\n  b"
     assert doc.blocks[2].items == [(0, True, "dos", 2)]
+
+
+def test_escaped_marks_print_as_they_are():
+    assert plain_text(r"\*literal\* y \_otro\_, \[x\](y)") == "*literal* y _otro_, [x](y)"
+    assert not any(r.italic or r.bold or r.link for r in parse_inline(r"\*literal\* \*\*b\*\*"))
+    assert [r.text for r in parse_inline(r"`a\*b`")] == [r"a\*b"]

@@ -233,6 +233,7 @@ class Run:
 
 
 INLINE = re.compile(
+    r"\\(?P<escaped>[\\`*_{}\[\]()#+\-.!|>])|"
     r"(?P<code>`+)(?P<codetext>.+?)(?P=code)"
     r"|\[\^(?P<note>[^\]]+)\]"
     r"|\[(?P<ltext>[^\]]+)\]\((?P<url>[^)\s]+)(?:\s+\"[^\"]*\")?\)"
@@ -243,7 +244,6 @@ INLINE = re.compile(
     r"|\*(?P<itext>[^*\s](?:[^*]*[^*\s])?)\*"
     r"|(?<![\w])_(?P<i2text>[^_\s](?:[^_]*[^_\s])?)_(?![\w])"
 )
-ESCAPE = re.compile(r"\\([\\`*_{}\[\]()#+\-.!|>])")
 
 
 def parse_inline(text: str, bold=False, italic=False, link="") -> list:
@@ -252,8 +252,10 @@ def parse_inline(text: str, bold=False, italic=False, link="") -> list:
     pos = 0
     for m in INLINE.finditer(text):
         if m.start() > pos:
-            runs.append(Run(unescape(text[pos:m.start()]), bold, italic, link=link))
-        if m.group("code"):
+            runs.append(Run(text[pos:m.start()], bold, italic, link=link))
+        if m.group("escaped"):
+            runs.append(Run(m.group("escaped"), bold, italic, link=link))
+        elif m.group("code"):
             runs.append(Run(m.group("codetext").strip(" ") or m.group("codetext"), bold, italic, code=True, link=link))
         elif m.group("note"):
             runs.append(Run("", note=m.group("note")))
@@ -269,12 +271,8 @@ def parse_inline(text: str, bold=False, italic=False, link="") -> list:
             runs += parse_inline(m.group("itext") or m.group("i2text"), bold, True, link)
         pos = m.end()
     if pos < len(text):
-        runs.append(Run(unescape(text[pos:]), bold, italic, link=link))
+        runs.append(Run(text[pos:], bold, italic, link=link))
     return [r for r in runs if r.text or r.note]
-
-
-def unescape(text: str) -> str:
-    return ESCAPE.sub(r"\1", text)
 
 
 def plain_text(text: str) -> str:
