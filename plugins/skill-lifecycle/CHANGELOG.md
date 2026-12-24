@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.1
+
+`forge-skill` now steps in when you name one of your skills and ask it to behave differently, even if you never say "skill".
+
+- "repo-curator keeps skipping my private repos, make it cover them too" loads it before Claude edits the skill, and does so more often on smaller models. Asking a skill to do its job still loads that skill.
+- Changes to a skill's scripts and references count as changes to the skill, not only those to its `SKILL.md`.
+- The longer description adds about 30 tokens to every session.
+
 ## 0.8.0
 
 Your skill tests now measure the skill alone: runs no longer read your own `CLAUDE.md`, memory, skills, plugins, hooks or MCP servers.

@@ -1,14 +1,14 @@
 [
-  {"query": "github-presentation se olvida del índice cuando el README es largo, añádele esa regla", "should_trigger": true},
-  {"query": "quiero una skill que me avise de las fechas de entrega de cada asignatura", "should_trigger": true},
-  {"query": "is it worth writing a skill for my MySQL backups, or is plain Claude enough?", "should_trigger": true},
-  {"query": "phased-development stays silent when I say 'next phase', make its description catch that", "should_trigger": true},
-  {"query": "ideas/gestor-contrasenas ya está madura, hazla skill", "should_trigger": true},
-  {"query": "make this skill ask for the units before it writes anything:\n\n---\nname: lab-report\ndescription: Writes lab reports from measurements. Use whenever the user asks for a lab report.\n---\n\n# Lab report\n\nRead the table | write the report.\n", "should_trigger": true},
-  {"query": "music-library-organizer is done, close it with its report and both languages", "should_trigger": false},
-  {"query": "pásame styled-docs a la 1.3.0 con el informe al día y publica la release", "should_trigger": false},
-  {"query": "tradúceme esta skill al español para leerla, sin cambiar el fichero:\n\n---\nname: lab-report\ndescription: Writes lab reports from measurements. Use whenever the user asks for a lab report.\n---\n\n# Lab report\n\nRead the table | write the report.\n", "should_trigger": false},
-  {"query": "use repo-curator to fix the About of my Odoo repo", "should_trigger": false},
-  {"query": "crea un subagente en .claude/agents que revise mis consultas SQL", "should_trigger": false},
-  {"query": "¿cuántos tokens gasta tener instalada exam-ready?", "should_trigger": false}
+  {"query": "classify-downloads mete los .epub en la carpeta equivocada, que los mande siempre a lecturas/", "should_trigger": true},
+  {"query": "I'd like something reusable that turns my meeting notes into Jira tickets, a skill I guess", "should_trigger": true},
+  {"query": "¿Claude se apaña solo con los triggers de SQL o me hago una skill para eso?", "should_trigger": true},
+  {"query": "phase-test-plan never asks who the tester is, teach it to", "should_trigger": true},
+  {"query": "exam-ready salta hasta cuando pido un resumen normal, acota cuándo se activa", "should_trigger": true},
+  {"query": "esta escribe los commits en inglés y los quiero en español, cámbiala:\n\n---\nname: commit-es\ndescription: Writes commit messages from the staged diff. Use whenever the user asks for a commit message.\n---\n\n# Commit messages\n\nRead the staged diff | write one line in English.\n", "should_trigger": true},
+  {"query": "explain-repo quedó lista ayer, prepárale el informe y sube la versión", "should_trigger": false},
+  {"query": "la guía que me ha hecho styled-docs no tiene portada, pónsela", "should_trigger": false},
+  {"query": "prepare-phase para la fase 4 de mi juego de Unity", "should_trigger": false},
+  {"query": "add a rule to .editorconfig so Java files use four spaces", "should_trigger": false},
+  {"query": "what do I need installed to run this one?\n\n---\nname: commit-es\ndescription: Writes commit messages from the staged diff. Use whenever the user asks for a commit message.\n---\n\n# Commit messages\n\nRead the staged diff | write one line in English.\n", "should_trigger": false},
+  {"query": "which of my skills would load if I asked for a cover letter?", "should_trigger": false}
 ]

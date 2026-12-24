@@ -1,6 +1,6 @@
 # skill-lifecycle
 
-Plugin with the two skills that every new skill goes through, in this order. Version 0.8.0.
+Plugin with the two skills that every new skill goes through, in this order. Version 0.8.1.
 
 | Skill | What it does |
 | --- | --- |
@@ -38,7 +38,7 @@ python skills/forge-skill/scripts/run_scenarios.py triggers \
 
 Drop `--dry-run` to run them and add `--log docs/forge/<skill>-log.md` to record the answers. Runs start in an empty folder and leave out your own `CLAUDE.md`, memory, skills, plugins, hooks and MCP servers (`triggers --real` loads them on purpose). Pass `--model` with a full model ID, so results can be compared, and `--max-cost <USD>` to stop starting runs past that amount. A scenario with options can carry an `Expected: C` line; the report then opens with a pass/fail table.
 
-## Results of forge-skill 0.8.0
+## Results of forge-skill 0.8.1
 
 - RED verdict: partly needed. It fixes two failures of Claude without it: writing the skill before testing it, and descriptions that list the steps in order.
 - GREEN and two REFACTOR rounds: the 12 scenarios of the suite show the expected behaviour, with no new excuses.
@@ -50,7 +50,8 @@ Drop `--dry-run` to run them and add `--log docs/forge/<skill>-log.md` to record
 - Version 0.7.0: the second model run (the three execution cases hold on Sonnet, the held-out set scored 10 of 12 there), a description that also names "whether Claude already does it well" and changing another skill's description (I-19; pilot 1/4 to 2/4 on Sonnet, 4/4 on Opus), a fresh held-out set at 12 of 12 on both models, tests that every red flag has a scenario and that no two skills quote the same user phrase, and guidance on optional frontmatter fields and blind comparison.
 - Version 0.7.1: a second I-19 fix, with "Load it first, before reading or searching the skill's files" moved up the description (pilot on Sonnet 3/4 before and after: the English request to rewrite another description now passes, the UML question swings between runs; 4/4 on Opus), a fresh held-out set written and deferred to the next closing, and the `file_exists` lesson from `finalize-skill`'s I-12 in `references/testing.md`.
 - Version 0.7.3: the `scenarios` command, and the `Scenarios` workflow with it, fails when a call to `claude` fails, and the report gives the reason.
-- Version 0.8.0: runs without the author's setup (0 of 6 personal markers reach them, 6 of 6 before), model and version in every report, `--max-cost`, and evals required of every skill in the repository. Measured on Opus 5.6 and Sonnet 5.6: 15 of 15 scenarios with an expected answer, 24 of 24 trigger queries, the three execution cases at 1.0 with the plugin and from 0.0 to 0.33 without it, and a fresh held-out set at 12 of 12 on Opus and 9 of 12 on Sonnet (I-25, open).
+- Version 0.8.0: runs without the author's setup (0 of 6 personal markers reach them, 6 of 6 before), model and version in every report, `--max-cost`, and evals required of every skill in the repository. Measured on Opus 5.6 and Sonnet 5.6: 15 of 15 scenarios with an expected answer, 24 of 24 trigger queries, the three execution cases at 1.0 with the plugin and from 0.0 to 0.33 without it, and a fresh held-out set at 12 of 12 on Opus and 9 of 12 on Sonnet (I-25).
+- Version 0.8.1: a description that recognises a skill by its name when the user asks it to behave differently. On Sonnet it loads before the first edit in 6 of 6 runs of two tuning queries (1 of 6 before). With real activation, 33 tuning queries pass on Opus and 32 on Sonnet, and a fresh held-out set scores 12 of 12 and 10 of 12 (I-25, partly resolved). About 30 more tokens in every session.
 
 finalize-skill 0.5.0, forged with forge-skill: see [its README](skills/finalize-skill/README.md).
 
