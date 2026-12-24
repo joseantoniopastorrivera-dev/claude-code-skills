@@ -1,6 +1,6 @@
 ---
 name: styled-docs
-description: Turns a Markdown text into a PDF, DOCX and/or ODT (the user chooses) that follows a fixed set of rules for its document type - study guide or theory summary for an exam, assignment or practical work to hand in, or presentation of a topic - always with a clickable table of contents whose entries jump to their section. Use it when the user asks for a PDF, Word or ODT of notes, a study guide, an assignment or a topic, asks to "make a PDF with a linked index", or when another skill (such as exam-ready) needs a document generated.
+description: Turns notes or a Markdown text into a finished PDF, Word (DOCX) and/or ODT that follows the rules of its document type - study guide or theory summary for an exam, assignment or practical work to hand in, or presentation of a topic - always with a clickable table of contents and checked links. Use it whenever the user wants a PDF, Word or ODT made from notes, a .md file or text pasted in the chat ("pásalo a Word", "hazme un PDF con esto", "make a PDF of this summary"), has to hand in work written in Markdown, asks for an index that jumps to each section, or has edited the Markdown and wants the document generated again, and when another skill (such as exam-ready) needs a document, even if a single conversion command looks enough. Not for reading, merging, filling in or editing a PDF or Word file that already exists, nor for slides or CVs.
 ---
 
 # Styled documents
