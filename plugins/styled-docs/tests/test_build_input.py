@@ -32,3 +32,16 @@ def test_an_unreadable_file_is_an_input_error(tmp_path, capsys, content):
         md.write_bytes(content)
     assert build.main([str(md), "--type", "assignment"]) == 2
     assert capsys.readouterr().err.startswith("error: ")
+
+
+def test_emoji_cache_survives_a_build_that_finished_first(tmp_path, monkeypatch):
+    if not emoji_png.find_font():
+        pytest.skip("no colour emoji font")
+    monkeypatch.setattr(emoji_png, "CACHE", tmp_path)
+
+    def busy(part, out):
+        out.write_bytes(part.read_bytes())
+        raise PermissionError
+    monkeypatch.setattr(emoji_png.os, "replace", busy)
+    out = emoji_png.emoji_png("✅")
+    assert out.read_bytes().startswith(b"\x89PNG") and list(tmp_path.iterdir()) == [out]
