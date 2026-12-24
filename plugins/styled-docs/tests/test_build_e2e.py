@@ -98,3 +98,15 @@ def test_docx_index_has_the_pages_of_the_pdf(tmp_path):
     xml = zipfile.ZipFile(tmp_path / "doc.docx").read("word/document.xml").decode("utf-8")
     shown = re.findall(r'PAGEREF sd_h\d+ .*?"separate"/></w:r><w:r>.*?<w:t[^>]*>(\d+)</w:t>', xml)
     assert len(shown) == 3 and set(map(int, shown)) == {link["to_page"] for link in links if link["from_page"] == 1}
+
+
+def test_docx_alone_gets_page_numbers_and_a_link_check(tmp_path, capsys):
+    md = tmp_path / "doc.md"
+    md.write_text(DOC, encoding="utf-8")
+    out = tmp_path / "out"
+    assert build.main([str(md), "--type", "assignment", "--formats", "docx", "--out-dir", str(out)]) == 0
+    assert [p.name for p in out.iterdir()] == ["doc.docx"]
+    printed = capsys.readouterr().out
+    assert "link check:" in printed and "doc.pdf" not in printed
+    xml = zipfile.ZipFile(out / "doc.docx").read("word/document.xml").decode("utf-8")
+    assert re.search(r'fldCharType="separate"/></w:r><w:r><w:t>2</w:t>', xml)

@@ -17,6 +17,14 @@ def no_openoffice(monkeypatch):
     monkeypatch.setattr(build, "find_aoo_python", lambda: None)
 
 
+def test_docx_without_openoffice_says_what_is_missing(tmp_path, no_openoffice, capsys):
+    md = tmp_path / "doc.md"
+    md.write_text(TEXT, encoding="utf-8")
+    assert build.main([str(md), "--type", "study-guide", "--formats", "docx"]) == 0
+    assert "links are not checked" in capsys.readouterr().out
+    assert build.main([str(md), "--type", "study-guide", "--formats", "docx,pdf"]) == 3
+
+
 def test_a_bom_does_not_hide_the_front_matter(tmp_path, no_openoffice):
     md = tmp_path / "doc.md"
     md.write_text(TEXT, encoding="utf-8-sig")

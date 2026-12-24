@@ -16,6 +16,7 @@ import platform
 import re
 import subprocess
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -135,24 +136,32 @@ def main(argv=None):
 
     outs = [out_dir / f"{md_path.stem}.{ext}" for ext in ("odt", "pdf") if ext in formats]
     pages = {}
-    if outs:
+    pdf_data = None
+    # Every build makes a PDF, even an unwanted one: it gives the index its page numbers and
+    # is the only format whose links can be checked.
+    with tempfile.TemporaryDirectory() as tmp:
+        pdf = out_dir / f"{md_path.stem}.pdf" if "pdf" in formats else Path(tmp) / f"{md_path.stem}.pdf"
         try:
-            output = convert(docx, outs)
+            output = convert(docx, outs if pdf in outs else outs + [pdf])
+            print("\n".join(line for line in output.splitlines()
+                            if not line.startswith("pages: ") and tmp not in line))
+            pages = page_map(output)
+            pdf_data = pdf.read_bytes()
         except (RuntimeError, subprocess.TimeoutExpired) as exc:
-            print(f"error: {exc}", file=sys.stderr)
-            return 3
-        print("\n".join(line for line in output.splitlines() if not line.startswith("pages: ")))
-        pages = page_map(output)
+            if outs:
+                print(f"error: {exc}", file=sys.stderr)
+                return 3
+            print(f"warning: {str(exc).splitlines()[0]}; the DOCX is written, but its links are not checked "
+                  "and Word fills in the page numbers of the index when it opens the file")
     if "docx" in formats:
         patch_docx_pages(docx, pages)
     else:
         docx.unlink()
 
     result = 0
-    pdf = out_dir / f"{md_path.stem}.pdf"
-    if "pdf" in formats:
+    if pdf_data:
         expected = manifest["internal_links"]
-        report = check_pdf.analyze(pdf.read_bytes())
+        report = check_pdf.analyze(pdf_data)
         reached, wanted = report["destinations"], manifest["destinations"]
         # OpenOffice writes some links twice, so the count alone can hide a lost one.
         ok = not report["broken"] and report["internal_ok"] >= expected and reached >= wanted
