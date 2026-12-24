@@ -503,7 +503,12 @@ class Writer:
         footer_cfg = self.config["footer"]
         if not footer_cfg["enabled"]:
             return
+        # On the style, so the page number fields get it too.
+        style = self.doc.styles["Footer"]
+        style.font.size = Pt(9)
+        style.font.color.rgb = RGBColor(0x59, 0x59, 0x59)
         p = self.doc.sections[0].footer.paragraphs[0]
+        p.style = style
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         author = self.config["meta"].get("author", "")
         prefix = f"{author} · " if footer_cfg.get("with_author") and author else ""
@@ -515,9 +520,6 @@ class Writer:
                 add_simple_field(p, "NUMPAGES", "1")
             elif piece:
                 p.add_run(piece)
-        for r in p.runs:
-            r.font.size = Pt(9)
-            r.font.color.rgb = RGBColor(0x59, 0x59, 0x59)
 
 
 # ---------- XML helpers ----------
