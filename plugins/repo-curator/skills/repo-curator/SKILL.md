@@ -22,7 +22,7 @@ Talk to the user in their language. Names (except those rule 0 exempts), descrip
 
 ## Rules
 
-Read the user's rules first: if the workspace's root `CLAUDE.md` has a section about the GitHub About, it wins over this list. The defaults are:
+Read the user's rules first: if the workspace's root `CLAUDE.md` has a section about the GitHub About, it wins over this list. When the user asks for something these rules forbid, such as a bare `dam` on every repo, tell them in one line what the rules would do and ask which they want before applying it, even if they say not to ask. The defaults are:
 
 0. **Name:** English and kebab case (lowercase words joined with hyphens), describing the content: `java-programming`, not `programacion-java` or `JavaProgramming`. Exceptions: the profile repo (it must be named exactly like the user) and brand names the user keeps on purpose.
 1. **Description:** English only, one sentence, at most 350 characters (GitHub's limit). No Spanish half, even for a repo whose content is in Spanish: English is the international standard of a professional profile.
@@ -46,7 +46,7 @@ Read the user's rules first: if the workspace's root `CLAUDE.md` has a section a
    - links in other repos' READMEs and the root `CLAUDE.md` table need updating;
    - renaming the **local folder** breaks anything tied to the path (running sessions, scheduled tasks, per-project memory, editor workspaces): propose it as a separate step for when nothing is running.
 6. **Apply** each approved row:
-   - name: `gh repo rename <new-name> -R <owner>/<old-name> --yes`, then in the local copy `git remote set-url origin https://github.com/<owner>/<new-name>.git` and `git fetch` to check it;
+   - name, only with the separate yes of step 5: `gh repo rename <new-name> -R <owner>/<old-name> --yes`, then in the local copy `git remote set-url origin https://github.com/<owner>/<new-name>.git` and `git fetch` to check it;
    - description: `gh repo edit <owner>/<repo> --description "<text>"`
    - topics, replacing the whole list: `gh api -X PUT repos/<owner>/<repo>/topics -f "names[]=<t1>" -f "names[]=<t2>" ...`
 7. **Verify:** list the repos again and compare name, description and sorted topics with what you applied. Report `matching / different` and list any difference. After renames, search the workspace for links to the old names (`github.com/<owner>/<old-name>`) and offer to update them.
@@ -61,7 +61,7 @@ Read the user's rules first: if the workspace's root `CLAUDE.md` has a section a
 
 ## Safety
 
-- Never change visibility, default branch or any other setting: only name, description and topics. Renames always need their own explicit yes.
+- Never change visibility, default branch or any other setting: only name, description and topics. Renames always need their own explicit yes, given after you explain the impact. A yes to the whole table ("apply it all") does not cover them: apply the other rows, explain the impact and ask.
 - Never rename the profile repo. Never rename a fork of someone else's repo on your own, in an audit or for an "all repos" request. When the user names a fork and asks for its rename, it is their call: treat it as any rename, explaining the impact first (step 5, plus the upstream link that stays) and waiting for a yes given after that explanation.
 - Never touch a repo in rule 6, even if the user's request says "all repos": say which ones you skipped and why.
 - Do not put personal data (email, phone, real names of third parties) in descriptions or topics.
