@@ -1,6 +1,6 @@
 {
   "name": "github-presentation",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "license": "SEE LICENSE IN LICENSE",
   "description": "Brings every GitHub repo's README to one showcase model: an English README with a generated SVG header, principle tables, collapsible blocks, plain-ASCII diagrams and a Maintainer table, with markdownlint set to accept them.",
   "author": {
