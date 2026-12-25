@@ -88,7 +88,7 @@ python -m pytest tests        # the OpenOffice tests are skipped without it
 | --- | --- | --- |
 | Windows 11 | Laptop, with OpenOffice 4: all the tests and the PDFs seen by eye | Passes |
 | Linux (Ubuntu) | GitHub Actions, without OpenOffice: every test but the seven that need it | Passes |
-| macOS | Not run yet for this version | Not tested |
+| macOS | GitHub Actions, without OpenOffice: every test but the seven that need it | Passes |
 
 The DOCX has not been opened in Microsoft Word, and OpenOffice has only been used on Windows.
 
