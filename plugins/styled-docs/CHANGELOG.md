@@ -5,6 +5,7 @@
 Every build now checks its links, whichever format you ask for, and a mistake in a rule stops the build with a message that names it.
 
 - Asking only for a DOCX or an ODT also gives real page numbers in the index and a link check. Without OpenOffice you still get the DOCX, with a warning that nobody checked the links.
+- Asking only for a PDF or an ODT no longer overwrites and deletes a DOCX with the same name in that folder.
 - The link check fails when an entry of the index leads nowhere. Before, it could pass.
 - The page numbers in the DOCX index match the PDF, also when the text has emojis.
 - The ODT no longer prints a copy of a large picture over the first title.

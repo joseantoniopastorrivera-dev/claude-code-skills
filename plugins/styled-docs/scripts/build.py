@@ -129,17 +129,17 @@ def main(argv=None):
     out_dir = Path(args.out_dir).resolve() if args.out_dir else md_path.parent
     out_dir.mkdir(parents=True, exist_ok=True)
     formats = config["formats"]
-    docx = out_dir / (md_path.stem + ".docx")
-    manifest = write_docx(parsed, config, md_path.parent, docx)
-    for w in manifest["warnings"]:
-        print(f"warning: {w}")
-
     outs = [out_dir / f"{md_path.stem}.{ext}" for ext in ("odt", "pdf") if ext in formats]
     pages = {}
     pdf_data = None
     # Every build makes a PDF, even an unwanted one: it gives the index its page numbers and
-    # is the only format whose links can be checked.
+    # is the only format whose links can be checked. An unwanted DOCX is made aside too: the
+    # folder may hold one that the user edited.
     with tempfile.TemporaryDirectory() as tmp:
+        docx = (out_dir if "docx" in formats else Path(tmp)) / f"{md_path.stem}.docx"
+        manifest = write_docx(parsed, config, md_path.parent, docx)
+        for w in manifest["warnings"]:
+            print(f"warning: {w}")
         pdf = out_dir / f"{md_path.stem}.pdf" if "pdf" in formats else Path(tmp) / f"{md_path.stem}.pdf"
         try:
             output = convert(docx, outs if pdf in outs else outs + [pdf])
@@ -155,8 +155,6 @@ def main(argv=None):
                   "and Word fills in the page numbers of the index when it opens the file")
     if "docx" in formats:
         patch_docx_pages(docx, pages)
-    else:
-        docx.unlink()
 
     result = 0
     if pdf_data:
