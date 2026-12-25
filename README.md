@@ -64,7 +64,7 @@ Add this to the project's `.claude/settings.json` so the project uses the plugin
 
 | Plugin | Version | Skills | Purpose |
 | --- | --- | --- | --- |
-| [`music-library-organizer`](plugins/music-library-organizer/) | 2.0.1 | `music-library-organizer` | Checks a music library of any genre for duplicates, broken downloads and wasted space, in English, Spanish or Dutch. Read-only. |
+| [`music-library-organizer`](plugins/music-library-organizer/) | 2.1.0 | `music-library-organizer` | Checks a music library of any genre for duplicates, broken downloads and wasted space, in English, Spanish or Dutch. Read-only. |
 | [`phased-development`](plugins/phased-development/) | 2.1.0 | `phase-test-plan`, `prepare-phase` | Starts each phase of a project roadmap (branch, backup, test baseline and approved plan) and closes it with a printable test plan. |
 | [`organize-files`](plugins/organize-files/) | 2.1.1 | `classify-downloads`, `normalize-names` | Renames documents and folders in one or several git repos to lowercase with hyphens, with a dry run first, keeping history and updating the paths that mention them. Files downloaded class documents into the folder of their unit, inside the repo of each subject. |
 | [`job-applications`](plugins/job-applications/) | 1.0.1 | `analyze-job-offer`, `prepare-application`, `tailor-cv-and-cover-letter` | Analyzes job or internship offers, tailors the CV and cover letter to each role from a master profile, and leaves the application ready for the user to send. |
