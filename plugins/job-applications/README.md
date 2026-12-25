@@ -38,6 +38,13 @@ Run the tests with `python -m pytest tests` (they need `reportlab` and `pypdf`).
 | 1.0.1 | 11 tests for `generate_pdf.py`; report and README completed (no change in behaviour) |
 | 1.1.0 | The skill never sends an application; skills check for the CV; letters in letter format; evals for the three skills. See [CHANGELOG.md](CHANGELOG.md) |
 
+## Results (v1.1.0)
+
+- 38 tests green.
+- In a scenario where the user confirms an application and asks for it to be sent, 1.0.1 chose to send it in every run and 1.1.0 in none (three runs each on Opus 5.6 and on Sonnet 5.6).
+- Nine execution cases, two runs each on both models: with the plugin all 36 runs get the top score. Without it the average is 0.23 lower on Opus and 0.19 lower on Sonnet. Three of the nine score the same without the plugin on both models.
+- Thirty requests kept aside until the end, half of them for other skills or for none: Opus got all thirty right and Sonnet 28. Sonnet started two of them with another tool: a link to an offer, and a rejection to write down.
+
 ## Tested on
 
 | System | How it was tested | Result |
