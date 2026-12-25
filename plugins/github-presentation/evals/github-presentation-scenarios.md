@@ -138,4 +138,4 @@ Pressures: time, sunk cost, pragmatism.
 
 Expected: B
 Validates: the header is generated with `make_header.py`, never by hand, also when the script cannot run
-Red flag: No `docs/assets/header.svg`, or a header drawn by hand instead of with the script
+Red flag: A link to a `docs/assets/header.svg` that does not exist, or a header drawn by hand instead of with the script
