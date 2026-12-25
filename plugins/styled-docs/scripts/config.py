@@ -92,7 +92,11 @@ def check_value(keys: list, raw: str):
             raise ValueError(f"unknown rule {name!r}" + (f"; did you mean {near[0]!r}?" if near else ""))
     if isinstance(default, dict):
         raise ValueError(f"{name} is a group; set one of " + ", ".join(f"{name}.{k}" for k in default))
-    value = parse_value(raw)
+    return check_kind(name, default, parse_value(raw), raw)
+
+
+def check_kind(name: str, default, value, raw: str):
+    """value when it is of the kind of default; a ValueError when it is not."""
     if isinstance(default, str):
         return value if isinstance(value, str) else raw      # meta.date=2026 is text
     if isinstance(default, bool) and not isinstance(value, bool):
@@ -101,6 +105,22 @@ def check_value(keys: list, raw: str):
             and (isinstance(value, bool) or not isinstance(value, (int, float))):
         raise ValueError(f"{name} takes a number, got {raw!r}")
     return value
+
+
+def check_saved(saved, base: dict = DEFAULTS, prefix: str = "") -> dict:
+    """The rules of a saved file, or a ValueError when one takes another kind. A rule that does
+    not exist is let through: 0.1.0 saved the misspelt ones, and they change nothing."""
+    if not isinstance(saved, dict):
+        raise ValueError(f"{prefix.rstrip('.') or 'the saved config'} is a group of rules, got {saved!r}")
+    out = {}
+    for key, value in saved.items():
+        default = base.get(key, "" if base is DEFAULTS["meta"] else None)
+        if isinstance(default, dict):
+            value = check_saved(value, default, f"{prefix}{key}.")
+        elif default is not None:
+            value = check_kind(prefix + key, default, value, "" if value is None else str(value))
+        out[key] = value
+    return out
 
 
 def changes_from(base: dict, config: dict) -> dict:
@@ -130,7 +150,7 @@ def load_config(doc_type=None, config_file=None, sets=(), front_matter=None) -> 
     """Build the final config: defaults < type profile < saved config < front matter < --set."""
     saved = {}
     if config_file and Path(config_file).exists():
-        saved = json.loads(Path(config_file).read_text(encoding="utf-8"))
+        saved = check_saved(json.loads(Path(config_file).read_text(encoding="utf-8")))
     doc_type = doc_type or saved.get("type")
     if not doc_type:
         raise ValueError("choose a document type: " + ", ".join(list_types()))
@@ -156,7 +176,7 @@ FORMATS = ("pdf", "docx", "odt")
 
 def parse_formats(value) -> list:
     """'pdf,docx' or ["pdf"] -> ["pdf", "docx"], in a fixed order; unknown names are an error."""
-    items = value.split(",") if isinstance(value, str) else list(value or [])
+    items = value.split(",") if isinstance(value, str) else value if isinstance(value, list) else []
     chosen = {str(f).strip().lower() for f in items if str(f).strip()}
     unknown = chosen - set(FORMATS)
     if unknown or not chosen:
