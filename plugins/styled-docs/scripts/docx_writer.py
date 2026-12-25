@@ -13,6 +13,7 @@ from docx import Document as new_docx
 from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK, WD_TAB_ALIGNMENT, WD_TAB_LEADER
+from docx.image.exceptions import InvalidImageStreamError, UnexpectedEndOfFileError, UnrecognizedImageError
 from docx.opc.constants import RELATIONSHIP_TYPE as RT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
@@ -389,6 +390,10 @@ class Writer:
             run.add_picture(str(path), width=min(native, self.text_width))
         except ImportError:
             run.add_picture(str(path), width=self.text_width)
+        except (OSError, InvalidImageStreamError, UnexpectedEndOfFileError, UnrecognizedImageError):
+            self.warnings.append(f"image cannot be read (use PNG or JPEG): {src}")
+            run.text, run.italic = f"[{block.text or src}]", True
+            return
         if block.text:
             cap = container.add_paragraph()
             cap.alignment = WD_ALIGN_PARAGRAPH.CENTER

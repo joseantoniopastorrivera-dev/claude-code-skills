@@ -42,6 +42,17 @@ def test_an_unreadable_file_is_an_input_error(tmp_path, capsys, content):
     assert capsys.readouterr().err.startswith("error: ")
 
 
+@pytest.mark.parametrize("name, data", [("a.svg", b"<svg xmlns='http://www.w3.org/2000/svg'/>"), ("a.png", b"\x89PNG cut")])
+def test_a_picture_that_cannot_be_read_is_a_warning(tmp_path, no_openoffice, capsys, name, data):
+    (tmp_path / name).write_bytes(data)
+    md = tmp_path / "doc.md"
+    md.write_text(f"{TEXT}\n![Esquema]({name})\n", encoding="utf-8")
+    assert build.main([str(md), "--type", "study-guide", "--formats", "docx"]) == 0
+    assert f"image cannot be read (use PNG or JPEG): {name}" in capsys.readouterr().out
+    xml = zipfile.ZipFile(tmp_path / "doc.docx").read("word/document.xml").decode("utf-8")
+    assert ">[Esquema]<" in xml
+
+
 def test_emoji_cache_survives_a_build_that_finished_first(tmp_path, monkeypatch):
     if not emoji_png.find_font():
         pytest.skip("no colour emoji font")
