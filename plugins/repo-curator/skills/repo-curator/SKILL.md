@@ -34,9 +34,11 @@ Read the user's rules first: if the workspace's root `CLAUDE.md` has a section a
 
 ## Audit mode
 
-1. **List:** `gh repo list <owner> --limit 200 --json name,description,repositoryTopics,visibility,isArchived,isFork`.
+1. **List:** `gh repo list <owner> --limit 200 --json name,description,repositoryTopics,visibility,isArchived,isFork`. A repo without topics comes back with `repositoryTopics: null`: read it as an empty list, here and in step 7.
 2. **Classify** each repo: subject (with its year), personal, or left alone (rule 6).
-3. **Read** the README and file tree of each repo that needs work (local copy under the workspace if it exists; otherwise `gh api repos/<owner>/<repo>/readme`).
+3. **Read** the README and file tree of each repo that needs work, in the local copy under the workspace if there is one. Otherwise:
+   - README, as text: `gh api -H "Accept: application/vnd.github.raw" repos/<owner>/<repo>/readme`
+   - file tree: `gh api "repos/<owner>/<repo>/git/trees/HEAD?recursive=1" --jq ".tree[].path"`
 4. **Propose** one table: repo, new name (only if rule 0 fails), current description, new description, new topics. Mark what changes. Point out anything odd you notice (a repo renamed on GitHub but not in `CLAUDE.md`, a description that no longer matches the content). Descriptions written under an older rule, such as the old `<English> | <Spanish>` ones, go in the same table with their current-rule version.
 5. **Wait** for the user's approval or corrections. Changing a repo's About is visible on their public profile. Ask for **renames separately**, explaining the impact first:
    - GitHub redirects the old name (web links and `git` remotes keep working) only while no new repo takes the old name;
