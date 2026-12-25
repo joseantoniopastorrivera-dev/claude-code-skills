@@ -129,37 +129,34 @@ def main(argv=None):
     out_dir = Path(args.out_dir).resolve() if args.out_dir else md_path.parent
     out_dir.mkdir(parents=True, exist_ok=True)
     formats = config["formats"]
-    outs = [out_dir / f"{md_path.stem}.{ext}" for ext in ("odt", "pdf") if ext in formats]
     pages = {}
-    pdf_data = None
     # Every build makes a PDF, even an unwanted one: it gives the index its page numbers and
-    # is the only format whose links can be checked. An unwanted DOCX is made aside too: the
-    # folder may hold one that the user edited.
+    # is the only format whose links can be checked. Everything is made aside, so a build that
+    # fails, or a format nobody asked for, leaves the files of the folder as they were.
     with tempfile.TemporaryDirectory() as tmp:
-        docx = (out_dir if "docx" in formats else Path(tmp)) / f"{md_path.stem}.docx"
+        docx, odt, pdf = (Path(tmp) / f"{md_path.stem}.{ext}" for ext in ("docx", "odt", "pdf"))
         manifest = write_docx(parsed, config, md_path.parent, docx)
         for w in manifest["warnings"]:
             print(f"warning: {w}")
-        pdf = out_dir / f"{md_path.stem}.pdf" if "pdf" in formats else Path(tmp) / f"{md_path.stem}.pdf"
         try:
-            output = convert(docx, outs if pdf in outs else outs + [pdf])
+            output = convert(docx, [odt, pdf] if "odt" in formats else [pdf])
             print("\n".join(line for line in output.splitlines()
                             if not line.startswith("pages: ") and tmp not in line))
             pages = page_map(output)
-            pdf_data = pdf.read_bytes()
         except (RuntimeError, subprocess.TimeoutExpired) as exc:
-            if outs:
+            if formats != ["docx"]:
                 print(f"error: {exc}", file=sys.stderr)
                 return 3
             print(f"warning: {str(exc).splitlines()[0]}; the DOCX is written, but its links are not checked "
                   "and Word fills in the page numbers of the index when it opens the file")
-    if "docx" in formats:
+            pdf.unlink(missing_ok=True)          # it may be half written
         patch_docx_pages(docx, pages)
+        made = {f.suffix[1:]: f.read_bytes() for f in (docx, odt, pdf) if f.exists()}
 
     result = 0
-    if pdf_data:
+    if "pdf" in made:
         expected = manifest["internal_links"]
-        report = check_pdf.analyze(pdf_data)
+        report = check_pdf.analyze(made["pdf"])
         reached, wanted = report["destinations"], manifest["destinations"]
         # OpenOffice writes some links twice, so the count alone can hide a lost one.
         ok = not report["broken"] and report["internal_ok"] >= expected and reached >= wanted
@@ -172,9 +169,11 @@ def main(argv=None):
         if not ok:
             print("FAIL: the table of contents or the notes have links without destination")
             result = 1
-    for f in [docx] + outs:
-        if f.exists():
-            print(f"written {f}")
+    for ext in made:
+        if ext in formats:
+            out = out_dir / f"{md_path.stem}.{ext}"
+            out.write_bytes(made[ext])
+            print(f"written {out}")
     return result
 
 

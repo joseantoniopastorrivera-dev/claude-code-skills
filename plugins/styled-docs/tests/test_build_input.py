@@ -66,9 +66,10 @@ def test_emoji_cache_survives_a_build_that_finished_first(tmp_path, monkeypatch)
     assert out.read_bytes().startswith(b"\x89PNG") and list(tmp_path.iterdir()) == [out]
 
 
-def test_a_docx_nobody_asked_for_is_left_alone(tmp_path, no_openoffice):
+@pytest.mark.parametrize("formats", ["pdf", "docx,pdf"])
+def test_a_failed_build_leaves_the_docx_alone(tmp_path, no_openoffice, formats):
     md = tmp_path / "doc.md"
     md.write_text(TEXT, encoding="utf-8")
     (tmp_path / "doc.docx").write_bytes(b"edited by hand")
-    assert build.main([str(md), "--type", "study-guide", "--formats", "pdf"]) == 3
+    assert build.main([str(md), "--type", "study-guide", "--formats", formats]) == 3
     assert (tmp_path / "doc.docx").read_bytes() == b"edited by hand"
