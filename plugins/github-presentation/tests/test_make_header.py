@@ -89,3 +89,23 @@ def test_pill_is_wider_than_its_wide_letters(tmp_path):
     root, _ = make(tmp_path, "Title", "Subtitle", "WWWWWW,B")
     pill = next(r for r in root.iter(f"{SVG}rect") if r.get("rx") == "32")
     assert float(pill.get("width")) >= 6.32 * 30
+
+
+def test_blank_pills_are_left_out(tmp_path):
+    root, _ = make(tmp_path, "Title", "Subtitle", "A,B, ,")
+    assert len([r for r in root.iter(f"{SVG}rect") if r.get("rx") == "32"]) == 2
+
+
+@pytest.mark.parametrize("args", [["Title", "Subtitle"], ["Title", "Subtitle", " , "], []])
+def test_wrong_arguments_show_the_usage(tmp_path, args):
+    out = tmp_path / "header.svg"
+    done = subprocess.run([sys.executable, str(SCRIPT), str(out), *args], capture_output=True, text=True)
+    assert done.returncode == 2
+    assert "usage:" in done.stderr and "Traceback" not in done.stderr
+    assert not out.exists()
+
+
+def test_dark_is_an_option_in_any_position(tmp_path):
+    root, _ = make(tmp_path, "--dark", "Data Access", "Subtitle", "A,B")
+    assert root.find(f"{SVG}title").text == "Data Access"
+    assert root.find(f"{SVG}rect").get("fill") == "#0d1117"

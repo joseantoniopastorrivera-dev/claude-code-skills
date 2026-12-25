@@ -2,15 +2,23 @@
 
 Usage: python make_header.py out.svg "Title" "Subtitle" "Pill1,Pill2,..." [--arrows] [--dark]
 """
-import sys
+import argparse
 import unicodedata
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-out, title, subtitle, pills = sys.argv[1:5]
-arrows = "--arrows" in sys.argv
-dark = "--dark" in sys.argv
-pills = [p.strip() for p in pills.split(",")]
+parser = argparse.ArgumentParser(description="Generate a README header SVG: big title, subtitle and coloured pills.")
+parser.add_argument("out", help="SVG file to write")
+parser.add_argument("title")
+parser.add_argument("subtitle")
+parser.add_argument("pills", help='comma-separated, e.g. "Files,JDBC,Maven"')
+parser.add_argument("--arrows", action="store_true", help="draw arrows between the pills")
+parser.add_argument("--dark", action="store_true", help="dark background")
+args = parser.parse_args()
+out, title, subtitle, arrows, dark = args.out, args.title, args.subtitle, args.arrows, args.dark
+pills = [p.strip() for p in args.pills.split(",") if p.strip()]
+if not pills:
+    parser.error("give at least one pill")
 
 
 def text_width(text):
