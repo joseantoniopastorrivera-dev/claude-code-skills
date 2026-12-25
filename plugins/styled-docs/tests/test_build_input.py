@@ -25,6 +25,28 @@ def test_docx_without_openoffice_says_what_is_missing(tmp_path, no_openoffice, c
     assert build.main([str(md), "--type", "study-guide", "--formats", "docx,pdf"]) == 3
 
 
+@pytest.mark.parametrize("blocked", ["out", "out/doc.docx"])
+def test_a_file_that_cannot_be_written_is_not_a_broken_link(tmp_path, no_openoffice, capsys, blocked):
+    md = tmp_path / "doc.md"
+    md.write_text(TEXT, encoding="utf-8")
+    if blocked == "out":
+        (tmp_path / "out").write_text("a file, not a folder", encoding="utf-8")
+    else:
+        (tmp_path / "out" / "doc.docx").mkdir(parents=True)
+    args = [str(md), "--type", "study-guide", "--formats", "docx", "--out-dir", str(tmp_path / "out")]
+    assert build.main(args) == 2
+    assert capsys.readouterr().err.startswith("error: ")
+
+
+def test_an_openoffice_that_does_not_start_is_exit_3(tmp_path, monkeypatch, capsys):
+    (tmp_path / "python.exe").write_text("not a program", encoding="utf-8")
+    monkeypatch.setattr(build, "find_aoo_python", lambda: str(tmp_path / "python.exe"))
+    md = tmp_path / "doc.md"
+    md.write_text(TEXT, encoding="utf-8")
+    assert build.main([str(md), "--type", "study-guide", "--formats", "pdf"]) == 3
+    assert "OpenOffice did not start" in capsys.readouterr().err
+
+
 def test_a_bom_does_not_hide_the_front_matter(tmp_path, no_openoffice):
     md = tmp_path / "doc.md"
     md.write_text(TEXT, encoding="utf-8-sig")

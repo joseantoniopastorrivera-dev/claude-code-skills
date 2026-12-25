@@ -53,8 +53,11 @@ def convert(docx: Path, outs: list) -> str:
     env = dict(os.environ)
     env.pop("PYTHONHOME", None)
     env.pop("PYTHONPATH", None)
-    proc = subprocess.run([aoo, str(script), str(docx)] + [str(o) for o in outs],
-                          capture_output=True, text=True, errors="replace", env=env, timeout=300)
+    try:
+        proc = subprocess.run([aoo, str(script), str(docx)] + [str(o) for o in outs],
+                              capture_output=True, text=True, errors="replace", env=env, timeout=300)
+    except OSError as exc:
+        raise RuntimeError(f"OpenOffice did not start: {exc}") from exc
     if proc.returncode != 0 or not all(Path(o).exists() for o in outs):
         raise RuntimeError("OpenOffice conversion failed:\n" + proc.stdout + proc.stderr)
     return proc.stdout
@@ -87,6 +90,16 @@ def patch_docx_pages(docx: Path, pages: dict) -> None:
 
 
 def main(argv=None):
+    """Exit code of the build. A file that cannot be read or written is 2: 1 means broken links."""
+    try:
+        return run(argv)
+    except OSError as exc:
+        hint = " (is it open in another program?)" if isinstance(exc, PermissionError) else ""
+        print(f"error: {exc}{hint}", file=sys.stderr)
+        return 2
+
+
+def run(argv=None):
     ap = argparse.ArgumentParser(description="Markdown -> PDF/DOCX/ODT with per-type rules.")
     ap.add_argument("markdown", nargs="?")
     ap.add_argument("--type", help="document type: " + ", ".join(list_types()))
