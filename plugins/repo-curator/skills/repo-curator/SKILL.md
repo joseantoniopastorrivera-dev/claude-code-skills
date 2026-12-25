@@ -1,6 +1,6 @@
 ---
 name: repo-curator
-description: Gives the user's GitHub repos English kebab-case names and a consistent About - an English-only description and topics drawn from what each repo really contains, with course tags for school subjects - and changes nothing on GitHub without their yes. Use it whenever the user wants to review, tidy, rename or standardise repo names, descriptions or topics, says a repo's About is empty, ugly or half in Spanish ("revisa los About de mis repos", "ponle descripción y topics", "rename my repos in English"), or creates a new repo and needs its name, description and topics, even if they only say they want their GitHub profile to look professional for a recruiter or an interview.
+description: Sets GitHub repo names, descriptions and topics (the About). Use whenever the user wants to tidy, rename or create repos, or to review or standardise their names, descriptions or topics, when a repo's About is empty, ugly or half in Spanish ("revisa los About de mis repos", "ponle descripción y topics", "rename my repos in English"), or for the name, description and topics of a new repo, even if they only say they want their GitHub profile to look professional for a recruiter or an interview. Leaves English kebab-case names and an English-only description and topics drawn from what each repo really contains, with course tags for school subjects, and changes nothing on GitHub without their yes.
 ---
 
 # Repo curator
