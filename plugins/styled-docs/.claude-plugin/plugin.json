@@ -1,6 +1,6 @@
 {
   "name": "styled-docs",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "SEE LICENSE IN LICENSE",
   "description": "Turns Markdown into PDF, DOCX and ODT documents that follow a fixed set of rules per document type (study guide, assignment, topic presentation), always with a clickable table of contents.",
   "author": {
