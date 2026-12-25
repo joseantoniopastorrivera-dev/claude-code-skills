@@ -41,7 +41,7 @@ The engine is python-docx + OpenOffice 4 (the path `finalize-skill` already uses
 .claude-plugin/plugin.json      name, version, author
 profiles/                       one JSON per document type
 skills/styled-docs/
-  SKILL.md                      the 6-step workflow
+  SKILL.md                      the workflow and its checks
   references/
     document-types.md           rules per type, how to change them
     markdown-rules.md           the Markdown subset, notes, ASCII art
@@ -54,7 +54,7 @@ scripts/
   emoji_png.py                  emojis as PNG (Pillow)
   aoo_convert.py                DOCX -> ODT/PDF (OpenOffice Python)
   check_pdf.py                  link check (stdlib only)
-tests/                          38 tests (two run OpenOffice)
+tests/                          80 tests (seven run OpenOffice)
 ```
 
 ## Use it
@@ -72,15 +72,25 @@ Needs Python 3 with `python-docx` (and `Pillow` for emojis) and Apache OpenOffic
 ## Work on it
 
 ```bash
-python -m pytest tests        # the end-to-end test is skipped without OpenOffice
+python -m pytest tests        # the OpenOffice tests are skipped without it
 ```
 
-## Results (v0.1.0)
+## Results (v0.2.0)
 
-- 38 tests green, two of them end to end with the real OpenOffice 4.
-- One sample PDF per type with 0 broken links; in the study guide every index entry lands on the page its number shows.
-- The final report was built with the skill itself (assignment type with cover): 8 pages, 0 broken links, icons inline.
-- Eleven incidents found and documented, ten solved; the open one (I-08) is gstack's `/verify` calling `python3` on Windows, outside the skill.
+- 80 tests green, seven of them with the real OpenOffice 4.
+- Three documents built from start to finish by Claude, once each on Sonnet 5.6 and on Opus 5.6: all three meet every check with the skill and none does without it.
+- Six pressure scenarios, three runs each on both models: Claude never drops the clickable index nor delivers a file whose links were not checked. With 0.1.0, one of them failed two runs out of three on Sonnet.
+- Sixteen faults of 0.1.0 fixed. The [changelog](CHANGELOG.md) lists what you will notice.
+
+## Tested on
+
+| System | How | Result |
+| --- | --- | --- |
+| Windows 11 | Laptop, with OpenOffice 4: all the tests and the PDFs seen by eye | Passes |
+| Linux (Ubuntu) | GitHub Actions, without OpenOffice: every test but the seven that need it | Passes |
+| macOS | GitHub Actions, without OpenOffice: every test but the seven that need it | Passes |
+
+The DOCX has not been opened in Microsoft Word, and OpenOffice has only been used on Windows.
 
 ## Linux
 
