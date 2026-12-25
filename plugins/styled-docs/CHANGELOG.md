@@ -6,8 +6,8 @@ Every build now checks its links, whichever format you ask for, and a mistake in
 
 - Asking only for a DOCX or an ODT also gives real page numbers in the index and a link check. Without OpenOffice you still get the DOCX, with a warning that nobody checked the links.
 - Asking only for a PDF or an ODT no longer overwrites and deletes a DOCX with the same name in that folder.
-- A build that fails leaves the files of the folder as they were. Before, a DOCX could end up with marks such as `[[pg:sd_h1]]` in its index.
-- Exit code 1 means broken links and nothing else. A file open in another program, a folder that cannot be written or a wrong value in the saved rules gives one line and exit code 2.
+- When OpenOffice fails, the files of the folder stay as they were. Before, a DOCX could end up with marks such as `[[pg:sd_h1]]` in its index.
+- A file open in another program, a folder that cannot be written or a wrong value in the saved rules gives one line and exit code 2. Before, it ended with exit code 1, which stands for broken links.
 - DOCX and ODT builds also fail on a link to a file of your computer, as PDF builds did.
 - A note called in a heading no longer sends the index to the wrong pages.
 - A picture that cannot be read, such as an SVG, prints its caption and a warning instead of stopping the build.
