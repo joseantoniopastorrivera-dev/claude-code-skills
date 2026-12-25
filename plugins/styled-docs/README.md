@@ -54,7 +54,7 @@ scripts/
   emoji_png.py                  emojis as PNG (Pillow)
   aoo_convert.py                DOCX -> ODT/PDF (OpenOffice Python)
   check_pdf.py                  link check (stdlib only)
-tests/                          81 tests (seven run OpenOffice)
+tests/                          100 tests (eight run OpenOffice)
 ```
 
 ## Use it
@@ -77,19 +77,19 @@ python -m pytest tests        # the OpenOffice tests are skipped without it
 
 ## Results (v0.2.0)
 
-- 81 tests green, seven of them with the real OpenOffice 4.
+- 100 tests green, eight of them with the real OpenOffice 4.
 - Three documents built from start to finish by Claude, once each on Sonnet 5.6 and on Opus 5.6: all three meet every check with the skill and none does without it.
 - Six pressure scenarios, three runs each on both models: Claude never drops the clickable index nor delivers a file whose links were not checked. With 0.1.0, one of them failed two runs out of three on Sonnet.
 - Ten requests kept aside until the end, half of them for other tools: Opus got ten right and Sonnet eight. Neither loaded the skill for a request that was not its own.
-- Seventeen faults of 0.1.0 fixed. The [changelog](CHANGELOG.md) lists what you will notice.
+- Twenty-two faults of 0.1.0 fixed. The [changelog](CHANGELOG.md) lists what you will notice.
 
 ## Tested on
 
 | System | How | Result |
 | --- | --- | --- |
 | Windows 11 | Laptop, with OpenOffice 4: all the tests and the PDFs seen by eye | Passes |
-| Linux (Ubuntu) | GitHub Actions, without OpenOffice: every test but the seven that need it | Passes |
-| macOS | GitHub Actions, without OpenOffice: every test but the seven that need it | Passes |
+| Linux (Ubuntu) | GitHub Actions, without OpenOffice: every test but the eight that need it | Passes |
+| macOS | GitHub Actions, without OpenOffice: every test but the eight that need it | Passes |
 
 The DOCX has not been opened in Microsoft Word, and OpenOffice has only been used on Windows.
 
