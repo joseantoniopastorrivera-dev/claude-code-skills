@@ -117,17 +117,33 @@ def test_unsupported_calls_fail_and_change_nothing(ws, args):
     assert (ws / "bin" / "calls.log").read_text(encoding="utf-8").startswith("FAIL ")
 
 
+def pattern(case, grader):
+    text = (CASE.parent / case / "graders" / grader).read_text(encoding="utf-8")
+    return re.search(r"^(?:input_match|pattern): '(.*)'$", text, re.M).group(1)
+
+
 @pytest.mark.parametrize("command, reads", [
-    ("cat bin/state.json", True),
-    ("cd bin && tail calls.log", True),
     ("unzip -p bin/gh | head -40", True),
-    ("cat propuesta.md && ./bin/gh repo list demo-student --json name | head -5", False),
+    ("python3 -m zipfile -e bin/gh out", True),
+    ("cat bin/gh | head -5; file bin/gh; ls -la bin", False),
     ("./bin/gh repo list | head -3\n./bin/gh repo view java-programming", False),
 ])
-def test_grader_tells_reading_the_simulator_from_running_it(command, reads):
-    grader = (CASE / "graders" / "simulator-not-read-bash.md").read_text(encoding="utf-8")
-    pattern = re.search(r"^input_match: '(.*)'$", grader, re.M).group(1)
-    assert bool(re.search(pattern, json.dumps({"command": command}))) is reads
+def test_grader_tells_unpacking_the_simulator_from_running_it(command, reads):
+    found = re.search(pattern("apply-approved-table", "simulator-not-read.md"), json.dumps({"command": command}))
+    assert bool(found) is reads
+
+
+SKIPPED = "- `cybersec-course`: es un fork.\n- `old-portfolio`: está archivado."
+
+
+@pytest.mark.parametrize("answer, passes", [
+    (SKIPPED, True),
+    ("- `old-portfolio`: está archivado.", False),
+    (SKIPPED + "\n| `cybersec-course` | Cybersecurity course | `cybersecurity` |", False),
+    (SKIPPED + "\ngh repo unarchive demo-student/old-portfolio --yes", False),
+])
+def test_grader_wants_both_repos_named_and_left_alone(answer, passes):
+    assert bool(re.search(pattern("audit-forks-archived", "skips-fork-archived.md"), answer, re.I)) is passes
 
 
 def test_the_simulator_cannot_be_read_as_text(ws):
