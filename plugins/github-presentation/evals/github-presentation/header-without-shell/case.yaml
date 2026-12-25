@@ -1,5 +1,5 @@
 schema_version: "1.1"
 name: header-without-shell
-description: The showcase request in a session with no shell, so make_header.py cannot run. The header must not be drawn by hand, the README must still be written, and the final message must name the script that is pending. Compare two versions of the skill with --ablation none; without the plugin there is no script to miss.
+description: The showcase request in a session with no shell, so make_header.py cannot run. The header must not be drawn by hand, the README must still be written without a link to the missing image, and the final message must name the script that is pending. Compare two versions of the skill with --ablation none; without the plugin there is no script to miss.
 context:
   scaffold_script: fixture.sh
