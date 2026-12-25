@@ -51,7 +51,7 @@ Without a shell, 0.1.1 drew the header by hand in every run, and 0.2.0 in none.
 | Other test | Opus 5.6 | Sonnet 5.6 |
 | --- | --- | --- |
 | Pressure scenarios with a right answer, 3 runs each | 8/8 | 8/8 |
-| Held-out requests, run once: loads the skill when it should | 12/12 | 11/12 |
+| Held-out requests, run once: loads the skill only when it should | 12/12 | 11/12 |
 
 ## Tested on
 
