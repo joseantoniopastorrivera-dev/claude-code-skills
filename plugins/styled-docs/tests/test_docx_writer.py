@@ -155,6 +155,14 @@ def test_notes_called_from_any_block_reach_the_index(tmp_path, text):
     assert xml.count(">Notas<") == 2             # index entry and section
 
 
+def test_a_note_in_a_heading_opens_no_second_bookmark(tmp_path):
+    xml = build_xml(tmp_path, text="# T\n\n# A[^a]\n\nx[^b]\n\n[^a]: uno\n[^b]: dos\n")[1]
+    marks = re.findall(r"<w:bookmark(Start|End)", xml)
+    assert marks == ["Start", "End"] * (len(marks) // 2)      # OpenOffice loses a nested one
+    heading = re.search(r'w:name="(sd_h\d+)"', xml).group(1)
+    assert re.findall(r'w:anchor="(\w+)"', xml)[-2:] == [heading, "sd_r2"]
+
+
 def test_emoji_warning_prints_on_a_windows_pipe(tmp_path):
     md = tmp_path / "doc.md"
     md.write_text("# T\n\n# Uno ✅\n", encoding="utf-8")

@@ -78,6 +78,15 @@ def test_a_missing_bookmark_fails_the_link_check(tmp_path, monkeypatch, capsys, 
     assert "points at itself" in capsys.readouterr().out
 
 
+def test_notes_in_headings_keep_every_link_in_place(tmp_path):
+    md = tmp_path / "doc.md"
+    md.write_text("# T\n\n# [^1] A[^2]\n\nx\n\n# C\n\ny[^3]\n\n[^1]: a\n[^2]: b\n[^3]: c\n", encoding="utf-8")
+    assert build.main([str(md), "--type", "study-guide"]) == 0
+    links = check_pdf.analyze((tmp_path / "doc.pdf").read_bytes())["links"]
+    went = {(link["from_page"], link["to_page"]) for link in links}
+    assert went == {(1, 2), (1, 3), (1, 4), (2, 4), (3, 4), (4, 2), (4, 3)}
+
+
 def test_a_large_picture_appears_once_in_the_odt(tmp_path):
     image = pytest.importorskip("PIL.Image")
     image.new("RGB", (400, 200), "navy").save(tmp_path / "big.png")

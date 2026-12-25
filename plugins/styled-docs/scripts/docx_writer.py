@@ -42,6 +42,8 @@ class Writer:
         self.headings = []         # dicts: level, number, text, bookmark, compact
         self.note_order = []       # footnote ids in order of first call
         self.note_calls = set()
+        self.note_marks = []       # bookmark each note goes back to, in the order of note_order
+        self.open_heading = ""     # bookmark of the heading being written
         self.warnings = []
         self.internal_links = 0
         self.link_targets = set()  # bookmarks some link points to
@@ -289,7 +291,9 @@ class Writer:
         start = add_bookmark_start(p, block.attrs["bookmark"], self.next_id())
         if number:
             p.add_run(number + "  ")
+        self.open_heading = block.attrs["bookmark"]
         self.add_runs(p, block.text)
+        self.open_heading = ""
         add_bookmark_end(p, start)
         if compact:
             self.compact_level = block.level
@@ -469,7 +473,10 @@ class Writer:
             self.note_order.append(note_id)
             self.note_calls.add(note_id)
         n = self.note_order.index(note_id) + 1
-        start = add_bookmark_start(p, f"sd_r{n}", self.next_id()) if first else None
+        # OpenOffice loses a bookmark inside another one, so in a heading the note goes back to the heading.
+        start = add_bookmark_start(p, f"sd_r{n}", self.next_id()) if first and not self.open_heading else None
+        if first:
+            self.note_marks.append(self.open_heading or f"sd_r{n}")
         link = self.internal_link(p, f"sd_n{n}")
         r = p.add_run(f"({n})")
         r.font.superscript = True
@@ -499,7 +506,7 @@ class Writer:
             self.add_runs(p, self.parsed.footnotes[note_id], size=size)
             if self.config["notes"]["back_links"]:
                 p.add_run("  ")
-                link = self.internal_link(p, f"sd_r{n}")
+                link = self.internal_link(p, self.note_marks[n - 1])
                 r = p.add_run(self.text["back"])
                 r.font.size, r.font.color.rgb, r.font.underline = size, LINK_COLOR, True
                 link.append(r._r)
