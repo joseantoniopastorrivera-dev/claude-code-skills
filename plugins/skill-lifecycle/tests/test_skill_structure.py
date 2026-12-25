@@ -15,9 +15,6 @@ REPO = Path(__file__).resolve().parents[2]
 
 # Skills older than the rule (2026-11-23). Remove one when it gets the sections.
 PENDING = {
-    "job-applications/skills/analyze-job-offer",
-    "job-applications/skills/prepare-application",
-    "job-applications/skills/tailor-cv-and-cover-letter",
     "organize-files/skills/classify-downloads",
     "organize-files/skills/normalize-names",
     "phased-development/skills/phase-test-plan",

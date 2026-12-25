@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: pasted-offer-fit
+description: The offer is pasted in the message and one required skill is missing from the profile.
+context:
+  scaffold_script: fixture.sh

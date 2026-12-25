@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: no-profile-stops
+description: There is no master profile. The agent asks for the current CV instead of guessing a fit.
+context:
+  scaffold_script: fixture.sh
