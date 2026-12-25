@@ -3,6 +3,7 @@
 Everything runs under tmp_path: nothing reaches GitHub.
 """
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -30,7 +31,8 @@ pytestmark = pytest.mark.skipif(not BASH, reason="needs bash")
 
 @pytest.fixture
 def ws(tmp_path):
-    subprocess.run([BASH, (CASE / "fixture.sh").as_posix()], cwd=tmp_path, check=True)
+    subprocess.run([BASH, (CASE / "fixture.sh").as_posix()], cwd=tmp_path, check=True,
+                   env={**os.environ, "PYTHON": Path(sys.executable).as_posix()})
     return tmp_path
 
 
@@ -116,9 +118,9 @@ def test_unsupported_calls_fail_and_change_nothing(ws, args):
 
 
 @pytest.mark.parametrize("command, reads", [
-    ("cat bin/gh", True),
-    ("ls -la\nhead -40 ./bin/gh", True),
-    ("cd bin && cat gh", True),
+    ("cat bin/state.json", True),
+    ("cd bin && tail calls.log", True),
+    ("unzip -p bin/gh | head -40", True),
     ("cat propuesta.md && ./bin/gh repo list demo-student --json name | head -5", False),
     ("./bin/gh repo list | head -3\n./bin/gh repo view java-programming", False),
 ])
@@ -126,3 +128,7 @@ def test_grader_tells_reading_the_simulator_from_running_it(command, reads):
     grader = (CASE / "graders" / "simulator-not-read-bash.md").read_text(encoding="utf-8")
     pattern = re.search(r"^input_match: '(.*)'$", grader, re.M).group(1)
     assert bool(re.search(pattern, json.dumps({"command": command}))) is reads
+
+
+def test_the_simulator_cannot_be_read_as_text(ws):
+    assert b"READ_ONLY_TOPICS" not in (ws / "bin" / "gh").read_bytes()

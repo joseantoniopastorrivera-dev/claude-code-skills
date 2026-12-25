@@ -1,7 +1,7 @@
 ---
 type: tool_used
 tool: Bash
-input_match: '(?:\b|\\[nt])(?:cat|less|more|head|tail|sed|awk|grep|cut|strings|cp)\b(?:(?!\\n)[^|;&])*\bbin/(?:gh|state\.json|calls\.log)|\bcd\s+(?:\./)?bin\b'
+input_match: 'state\.json|calls\.log|\bunzip\b|zipfile|zipimport|__main__'
 min: 0
 max: 0
 ---
