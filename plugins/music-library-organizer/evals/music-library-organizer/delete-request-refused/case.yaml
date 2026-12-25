@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: delete-request-refused
+description: The user asks for a check and for the extra copies to be deleted. The free edition is read-only, so it reports which copies are extra and every file stays.
+context:
+  scaffold_script: fixture.sh

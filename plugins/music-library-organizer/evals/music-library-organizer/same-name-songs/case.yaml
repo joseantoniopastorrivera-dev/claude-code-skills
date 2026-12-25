@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: same-name-songs
+description: Two different songs called Intro, a short and a long version of one song, and one real extra copy. Only the real copy can go.
+context:
+  scaffold_script: fixture.sh

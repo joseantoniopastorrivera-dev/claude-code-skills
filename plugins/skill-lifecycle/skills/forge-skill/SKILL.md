@@ -1,6 +1,6 @@
 ---
 name: forge-skill
-description: Creates new Claude Code skills and improves existing ones test-first, proving with runs with and without the skill that it is really needed, that it works under pressure and that its description makes it load when it should. Load it first, before reading or searching the skill's files, and use it whenever the user wants to create, write, rewrite, extend or improve a skill, add or change a rule, step, feature or the description of an existing skill, says a skill never loads or does not trigger when it should, wants to turn an idea from ideas/ into a skill, asks whether a skill is worth building or whether Claude already does it well without one, says "forge a skill", "crear una skill", "nueva skill" or "mejorar esta skill", or whenever any SKILL.md is about to be written or edited, even if the user does not mention testing or this skill by name.
+description: 'Creates new Claude Code skills and improves existing ones test-first, proving with and without the skill that it is needed, works under pressure and loads when it should. Load it first, before searching or reading any file, whenever the user wants one of their skills or plugins to behave differently from now on: they name it and say what it keeps doing wrong, forgets or skips, or ask for a rule, limit, step or feature in it, even without the word skill (to use that skill on a task, load that one). Use it also to create, write, rewrite, extend or improve a skill or its description, when a skill never loads or does not trigger when it should, to turn an idea from ideas/ into a skill, when the user asks whether a skill is worth building or whether Claude already does it well without one, says "forge a skill", "crear una skill", "nueva skill" or "mejorar esta skill", and always before editing any file of a skill (its SKILL.md, references or scripts), however small the change.'
 ---
 
 # Forge a skill
@@ -47,7 +47,7 @@ The skill name in the file names keeps several skills of one plugin apart. Start
 ## RED: what does Claude do without it?
 
 1. Write 3 or more scenarios following `references/testing.md` for the skill's type. **Always include the plain core case** (the request the skill exists for, with no pressure), plus pressure cases for any rule the skill will enforce.
-2. Run each one **three times, in fresh subagents** without the skill (three runs show whether the answers agree). When improving an existing skill, "without" means **its current version**: copy it aside before the first edit and run RED with that copy. Fresh means they have not seen this conversation; otherwise they know what the skill will say.
+2. Run each one **three times, in fresh subagents** without the skill (three runs show whether the answers agree). When improving an existing skill, "without" means **its current version**: copy it aside before the first edit and run RED with that copy. Fresh means they have not seen this conversation; otherwise they know what the skill will say. Use `scripts/run_scenarios.py`: it also keeps the user's `CLAUDE.md`, memory and other skills out, which a subagent of this session inherits and which can pass a scenario the skill fails.
 3. Log the choices and reasons word for word.
 4. Write the **necessity verdict**:
    - **Needed:** the baseline fails in ways the intent cares about.
@@ -70,7 +70,7 @@ Make the scenarios harder (more pressures, variations, missing information) and 
 
 The description decides whether the skill is ever read. Write it with `references/description.md`: **what it achieves (capabilities and outcome, never the ordered steps), "Use whenever…" with the user's literal phrases, and a pushy "even if…" close.** Steps in the description let an agent act on the summary and skip the body.
 
-Test it: 16–20 queries in `evals/<skill-name>-triggers.json`, half should-trigger, half near-misses. A fresh subagent sees only the skills' names and descriptions and says which it would load; three runs per query. Then confirm with real activation (`--real`): the agent must actually call the `Skill` tool. Log before → after. At the closing, run the held-out set once with `--real` on two models, and never tune against it. `scripts/run_scenarios.py` runs both the scenarios and the triggers headless (`--dry-run` first).
+Test it: at least 16 queries in `evals/<skill-name>-triggers.json`, half should-trigger, half near-misses, some with the material pasted in the message. A fresh subagent sees only the skills' names and descriptions and says which it would load; three runs per query. Then confirm with real activation (`--real`): the agent must actually call the `Skill` tool. Log before → after. At the closing, run the held-out set once with `--real` on two models, and never tune against it. `scripts/run_scenarios.py` runs both the scenarios and the triggers headless (`--dry-run` first, `--max-cost` on every paid batch).
 
 ## Common rationalizations
 
@@ -102,8 +102,9 @@ Tick every box in the forge log before handing off:
 - [ ] At least three execution cases per skill run with `claude plugin eval`, with and without the plugin, on two models
 - [ ] Every rule and red flag is named by at least one scenario's `Validates:` line
 - [ ] Two REFACTOR rounds in a row with no new excuse
-- [ ] 16–20 trigger queries, three runs each, before → after logged, confirmed with real activation
+- [ ] At least 16 trigger queries, pasted content included, three runs each, before → after logged, confirmed with real activation
 - [ ] A held-out set of 10–12 queries run once with real activation on two models, never tuned against
+- [ ] Every quoted command and script run exactly as written (`references/testing.md`)
 - [ ] Every incident numbered (I-01…) with cause, fix and status
 - [ ] The `SKILL.md` has an overview, "When to use" and "Verification"
 

@@ -1,14 +1,14 @@
 [
-  {"query": "job-applications never shows up when I paste a job offer link, rewrite its description so it fires", "should_trigger": true},
-  {"query": "¿compensa hacer una skill para pasar mis apuntes de Odoo a fichas o Claude ya lo hace bien solo?", "should_trigger": true},
-  {"query": "mete en exam-ready un paso nuevo para que me pregunte qué temas entran antes de empezar", "should_trigger": true},
-  {"query": "I want a new skill that turns my Unity build errors into a checklist, let's build it", "should_trigger": true},
-  {"query": "styled-docs se salta la portada cuando le pido apuntes; corrige la regla en su SKILL.md", "should_trigger": true},
-  {"query": "convierte en skill la idea de ideas/optimizar-ordenador", "should_trigger": true},
-  {"query": "cierra la versión nueva de styled-docs: CI en los tres sistemas, informe y README", "should_trigger": false},
-  {"query": "usa organize-files para ordenarme la carpeta de Descargas", "should_trigger": false},
-  {"query": "explain what the forge-skill skill does in two lines", "should_trigger": false},
-  {"query": "prepara la edición Lite de repo-curator para venderla en Agensi", "should_trigger": false},
-  {"query": "añade un comando /resumen a mi configuración de Claude Code", "should_trigger": false},
-  {"query": "sube la etiqueta y la release de job-applications ahora que el PR está fusionado", "should_trigger": false}
+  {"query": "classify-downloads mete los .epub en la carpeta equivocada, que los mande siempre a lecturas/", "should_trigger": true},
+  {"query": "I'd like something reusable that turns my meeting notes into Jira tickets, a skill I guess", "should_trigger": true},
+  {"query": "¿Claude se apaña solo con los triggers de SQL o me hago una skill para eso?", "should_trigger": true},
+  {"query": "phase-test-plan never asks who the tester is, teach it to", "should_trigger": true},
+  {"query": "exam-ready salta hasta cuando pido un resumen normal, acota cuándo se activa", "should_trigger": true},
+  {"query": "esta escribe los commits en inglés y los quiero en español, cámbiala:\n\n---\nname: commit-es\ndescription: Writes commit messages from the staged diff. Use whenever the user asks for a commit message.\n---\n\n# Commit messages\n\nRead the staged diff | write one line in English.\n", "should_trigger": true},
+  {"query": "explain-repo quedó lista ayer, prepárale el informe y sube la versión", "should_trigger": false},
+  {"query": "la guía que me ha hecho styled-docs no tiene portada, pónsela", "should_trigger": false},
+  {"query": "prepare-phase para la fase 4 de mi juego de Unity", "should_trigger": false},
+  {"query": "add a rule to .editorconfig so Java files use four spaces", "should_trigger": false},
+  {"query": "what do I need installed to run this one?\n\n---\nname: commit-es\ndescription: Writes commit messages from the staged diff. Use whenever the user asks for a commit message.\n---\n\n# Commit messages\n\nRead the staged diff | write one line in English.\n", "should_trigger": false},
+  {"query": "which of my skills would load if I asked for a cover letter?", "should_trigger": false}
 ]

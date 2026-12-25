@@ -18,7 +18,7 @@ from mutagen import File as MutagenFile
 from mutagen.flac import FLAC
 from mutagen.mp4 import MP4
 
-from common import output_dir, parser
+from common import LOSSLESS, output_dir, parser
 from i18n import t
 
 AUDIO_EXTENSIONS = {".flac", ".wav", ".m4a", ".mp3", ".aiff", ".aif"}
@@ -79,7 +79,7 @@ def file_status(row: dict) -> str:
         return "BROKEN"
     real_kbps = row["size_bytes"] * 8 / duration / 1000
     row["real_kbps"] = round(real_kbps)
-    if row["codec"] in ("flac", "wav", "alac") and real_kbps < MIN_LOSSLESS_KBPS:
+    if row["codec"] in LOSSLESS and real_kbps < MIN_LOSSLESS_KBPS:
         return "TRUNCATED"
     return "OK"
 

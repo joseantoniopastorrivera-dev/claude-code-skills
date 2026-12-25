@@ -9,9 +9,16 @@ Turns an offer into a short sheet so the user can decide in a minute whether to 
 
 Talk to the user in their own language. The sheet is written in the user's language too.
 
+## When to use
+
+- The user shares an offer (link, pasted text or screenshot) and asks what it wants, whether they fit or whether to apply.
+- Another skill of this plugin needs the `offer.md` of an offer.
+
+**Not for:** writing the CV or the letter (`tailor-cv-and-cover-letter`), filling in the form (`prepare-application`), or translating, rewriting or formatting an offer.
+
 ## Working folder
 
-Everything lives in the user's applications folder: the one that contains `master-profile.md`. If you do not know which one it is, ask once. If there is no master profile, stop: ask the user for their current CV and create the profile from it before analyzing anything.
+Everything lives in the user's applications folder: the one that contains `master-profile.md`. If you do not know which one it is, ask once. If there is no master profile, stop: ask the user for their current CV and create the profile from it before analyzing anything. Give it a `## Skills` section, one skill per line with its level: `check_skills.py` compares the CV with it.
 
 Legacy names: if the folder uses the Spanish names from version 1 (`perfil-maestro.md`, `candidaturas/`, `oferta.md`), use those instead of the English ones.
 
@@ -32,4 +39,11 @@ Legacy names: if the folder uses the Spanish names from version 1 (`perfil-maest
 ## Rules
 
 - Do not overstate the fit. A requirement that is not in the master profile counts as missing.
+- A gap is for the user, not for the company. Name it in the sheet and in the chat, and never suggest wording for it in the letter or the CV ("I have not used it yet", "I want to learn it"). It goes in once the user has done something real with it and that is in `master-profile.md`.
 - Do not fill in or submit any form in this skill.
+
+## Verification
+
+- [ ] `offer.md` is saved, with the full text of the offer
+- [ ] Every requirement has its rating, and each one missing from `master-profile.md` is rated as missing
+- [ ] The answer gives the overall fit, the gaps, the warnings and one recommendation
