@@ -1,6 +1,6 @@
 ---
 name: tailor-cv-and-cover-letter
-description: Generates a one-page CV and a cover letter tailored to a specific offer, as PDF, from the user's master profile and without inventing anything, and keeps the general CV up to date. Use it whenever the user asks to write, tailor, shorten or redo their own CV, résumé or cover letter, pastes one that has to fit a role, or has something new to add to it ("actualiza mi CV", "añádelo al currículum", "rehaz la carta"), even if it looks like a small edit of an existing file. Load it before searching for the files. Not for proofreading alone.
+description: Writes and updates the user's CV and cover letters, load it first to tailor, redo, add to or edit either, even one line. Generates a one-page CV and a cover letter tailored to a specific offer, as PDF, from the user's master profile and without inventing anything, and keeps the general CV up to date. Use it whenever the user asks to write, tailor, shorten or redo their own CV, résumé or cover letter, pastes one that has to fit a role, or has something new to add to it ("actualiza mi CV", "añádelo al currículum", "rehaz la carta"), even if it looks like a small edit of an existing file. Load it before searching for the files. Not for proofreading alone.
 ---
 
 # Tailor CV and cover letter

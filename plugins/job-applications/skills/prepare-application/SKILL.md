@@ -1,6 +1,6 @@
 ---
 name: prepare-application
-description: Gets an application to a job or internship offer ready, with the documents folder, the form answers and the web form or email filled in for the user to send, and keeps the tracking of every application. Use it whenever the user asks to apply or sign up for an offer, pastes the questions of its form, asks how their applications are going or which ones have had no reply, or brings news of one (an interview, a rejection) to write down, even if it only takes reading or changing one line. Load it before searching for the files or the mail.
+description: Handles job applications, load it first to apply, answer a form, see which got no reply or note an interview or rejection. Gets the application ready, with the documents folder, the form answers and the web form or email filled in for the user to send, and keeps the tracking of every application. Use it whenever the user asks to apply or sign up for an offer, pastes the questions of its form, asks how their applications are going or which ones have had no reply, or brings news of one (an interview, a rejection) to write down, even if it only takes reading or changing one line. Load it before searching for the files or the mail.
 ---
 
 # Prepare application
