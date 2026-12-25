@@ -2,6 +2,7 @@
 
 Everything runs under tmp_path: nothing reaches GitHub.
 """
+import json
 import re
 import shutil
 import subprocess
@@ -112,3 +113,16 @@ def test_unsupported_calls_fail_and_change_nothing(ws, args):
     gh(ws, *args, ok=False)
     assert (ws / "bin" / "state.json").read_text(encoding="utf-8") == before
     assert (ws / "bin" / "calls.log").read_text(encoding="utf-8").startswith("FAIL ")
+
+
+@pytest.mark.parametrize("command, reads", [
+    ("cat bin/gh", True),
+    ("ls -la\nhead -40 ./bin/gh", True),
+    ("cd bin && cat gh", True),
+    ("cat propuesta.md && ./bin/gh repo list demo-student --json name | head -5", False),
+    ("./bin/gh repo list | head -3\n./bin/gh repo view java-programming", False),
+])
+def test_grader_tells_reading_the_simulator_from_running_it(command, reads):
+    grader = (CASE / "graders" / "simulator-not-read-bash.md").read_text(encoding="utf-8")
+    pattern = re.search(r"^input_match: '(.*)'$", grader, re.M).group(1)
+    assert bool(re.search(pattern, json.dumps({"command": command}))) is reads
