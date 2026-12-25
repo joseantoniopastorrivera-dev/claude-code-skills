@@ -5,6 +5,7 @@ Without Pillow or the font, the emoji is left as text (the PDF still builds).
 """
 
 import hashlib
+import os
 import platform
 import re
 import tempfile
@@ -74,5 +75,11 @@ def emoji_png(emoji: str):
     box = img.getbbox()
     if not box:
         return None
-    img.crop(box).save(out)
+    # Written aside and moved, so another build never reads a half-written picture.
+    part = CACHE / f"{out.stem}-{os.getpid()}.png"
+    img.crop(box).save(part)
+    try:
+        os.replace(part, out)
+    except PermissionError:                 # Windows: the other build finished first and is reading it
+        part.unlink()
     return out

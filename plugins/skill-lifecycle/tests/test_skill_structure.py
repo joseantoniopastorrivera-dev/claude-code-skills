@@ -22,7 +22,6 @@ PENDING = {
     "organize-files/skills/normalize-names",
     "phased-development/skills/phase-test-plan",
     "phased-development/skills/prepare-phase",
-    "styled-docs/skills/styled-docs",
 }
 
 

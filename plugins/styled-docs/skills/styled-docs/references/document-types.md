@@ -1,6 +1,8 @@
 # Document types and their rules
 
-Every build merges, in this order (later wins): common defaults (`scripts/config.py`) < type profile (`profiles/<type>.json`) < saved config (`<name>.styled-docs.json`) < front matter of the Markdown (`meta` only) < `--set` options.
+Every build merges, in this order (later wins): common defaults (`scripts/config.py`) < type profile (`profiles/<type>.json`) < saved config (`<name>.styled-docs.json`) < front matter of the Markdown (`meta` only) < `--set` options. When a document already built gets another `--type`, the new type brings its rules and only what the user had changed is kept.
+
+A `--set` with a rule that does not exist or a value of the wrong kind stops the build with exit code 2. `meta` takes any field.
 
 ## Rules per type
 
