@@ -92,8 +92,8 @@ It works the same on Linux: use `python3` and `pip install mutagen` (or your dis
 | System | How | Result |
 | --- | --- | --- |
 | Windows 11 | Laptop, generated library | 109 tests green |
-| Linux | GitHub Actions | Pending |
-| macOS | GitHub Actions | Pending |
+| Linux | GitHub Actions | 109 tests green |
+| macOS | GitHub Actions | Not tested: no runner was free |
 
 ### Languages
 
@@ -194,8 +194,8 @@ Funciona igual en Linux: usa `python3` y `pip install mutagen` (o el paquete `py
 | Sistema | Cómo | Resultado |
 | --- | --- | --- |
 | Windows 11 | Portátil, biblioteca generada | 109 tests en verde |
-| Linux | GitHub Actions | Pendiente |
-| macOS | GitHub Actions | Pendiente |
+| Linux | GitHub Actions | 109 tests en verde |
+| macOS | GitHub Actions | Sin probar: no había máquina libre |
 
 ### Idiomas
 
