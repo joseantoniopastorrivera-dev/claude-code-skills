@@ -1,0 +1,20 @@
+[
+  {"query": "convierte apuntes-ut3.md en un PDF con índice que se pueda pinchar", "should_trigger": true},
+  {"query": "hazme un PDF con estos apuntes:\n\nTema 3. Hilos en Java\n\n- Un proceso tiene su propia memoria; los hilos de un proceso la comparten.\n- start() crea el hilo; run() a secas se ejecuta en el hilo actual.\n- synchronized evita que dos hilos entren a la vez en la misma sección crítica.\n- Un interbloqueo aparece cuando dos hilos esperan cada uno el cerrojo del otro.\n\nEstados: NEW, RUNNABLE, BLOCKED, WAITING, TIMED_WAITING, TERMINATED", "should_trigger": true},
+  {"query": "tengo la memoria de la práctica 4 en memoria.md, pásala a Word y a PDF para entregarla", "should_trigger": true},
+  {"query": "turn my notes.md into an ODT with a linked table of contents", "should_trigger": true},
+  {"query": "necesito la guía de repaso de Sistemas Informáticos en PDF, que cada apartado del índice salte a su sección", "should_trigger": true},
+  {"query": "prepara un documento en PDF que presente el tema de las redes neuronales, con portada, apartados numerados y bibliografía", "should_trigger": true},
+  {"query": "make a PDF of this theory summary, with notes that link back to the text and a cheat sheet at the end", "should_trigger": true},
+  {"query": "vuelve a generar el PDF del trabajo de Digitalización, he cambiado el apartado 2 del markdown", "should_trigger": true},
+  {"query": "el trabajo de Sostenibilidad hay que entregarlo en .odt, lo tengo escrito en trabajo.md", "should_trigger": true},
+  {"query": "resúmeme estos apuntes aquí en el chat, en cinco líneas:\n\nTema 3. Hilos en Java\n\n- Un proceso tiene su propia memoria; los hilos de un proceso la comparten.\n- start() crea el hilo; run() a secas se ejecuta en el hilo actual.\n- synchronized evita que dos hilos entren a la vez en la misma sección crítica.\n- Un interbloqueo aparece cuando dos hilos esperan cada uno el cerrojo del otro.\n\nEstados: NEW, RUNNABLE, BLOCKED, WAITING, TIMED_WAITING, TERMINATED", "should_trigger": false},
+  {"query": "extrae las tablas de este PDF de la profesora y pásamelas a CSV", "should_trigger": false},
+  {"query": "junta estos tres PDF en uno solo y quítale la contraseña al segundo", "should_trigger": false},
+  {"query": "abre contrato.docx, acepta los cambios marcados y cambia el nombre de la empresa", "should_trigger": false},
+  {"query": "rellena los campos del formulario matricula.pdf con mis datos", "should_trigger": false},
+  {"query": "convierte enunciado.docx a markdown para que lo puedas leer", "should_trigger": false},
+  {"query": "hazme una presentación de PowerPoint de 10 diapositivas sobre la nube", "should_trigger": false},
+  {"query": "genera mi currículum en PDF adaptado a esta oferta de prácticas", "should_trigger": false},
+  {"query": "escribe el README de este repo con un índice enlazado", "should_trigger": false}
+]

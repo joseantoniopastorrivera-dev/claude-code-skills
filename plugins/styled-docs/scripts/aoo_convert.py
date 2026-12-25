@@ -104,8 +104,8 @@ def page_reference_fields(doc):
 
 def center_inline_images(doc):
     """Small inline pictures (the emoji PNGs) come in from the DOCX hanging above the line, and
-    OpenOffice also adds a stray page-anchored copy of each one. Centre the inline ones on the
-    text and drop the copies. Access by index: several pictures share a name (same emoji)."""
+    OpenOffice also adds a stray page-anchored copy of every picture, large ones included. Centre
+    the inline ones on the text and drop the copies. Access by index: several pictures share a name (same emoji)."""
     from com.sun.star.text.TextContentAnchorType import AS_CHARACTER, AT_PAGE
     # The stray copies live on the draw page, anchored to the page at (0, 0).
     page = doc.getDrawPage()
@@ -113,8 +113,7 @@ def center_inline_images(doc):
     for i in range(page.getCount()):
         shape = page.getByIndex(i)
         try:
-            if (shape.AnchorType == AT_PAGE and shape.getSize().Height < 1000      # 1/100 mm: under 1 cm
-                    and shape.getPosition().X == 0 and shape.getPosition().Y == 0):
+            if shape.AnchorType == AT_PAGE and shape.getPosition().X == 0 and shape.getPosition().Y == 0:
                 stray.append(shape)
         except Exception:
             continue
@@ -129,7 +128,9 @@ def center_inline_images(doc):
         g = graphics.getByIndex(i)
         try:
             if g.AnchorType == AS_CHARACTER and g.Height < 1000:
-                g.VertOrient = 5                                   # VertOrientation.CHAR_CENTER
+                g.TopMargin = g.BottomMargin = 0
+                g.VertOrient = 0                                   # NONE: an offset from the baseline
+                g.VertOrientPosition = -int(g.Height * 0.85)        # sink 15 %, level with the capitals
                 centred += 1
         except Exception:
             continue
@@ -168,8 +169,8 @@ def main():
             print("OpenOffice could not open " + src)
         else:
             restore_bookmark_names(src, doc)
+            center_inline_images(doc)          # before the page numbers: it moves lines
             page_reference_fields(doc)
-            center_inline_images(doc)
             doc.getTextFields().refresh()
             doc.refresh()
             filters = {".odt": "writer8", ".pdf": "writer_pdf_Export"}

@@ -1,6 +1,9 @@
 """The .docx written by docx_writer: every link has its bookmark, notes go and come back."""
 
+import os
 import re
+import subprocess
+import sys
 import zipfile
 
 import pytest
@@ -136,3 +139,66 @@ def test_patch_docx_pages_writes_numbers_or_asks_word(tmp_path):
 def test_page_map_reads_converter_output():
     assert build.page_map('bookmarks: 3\npages: {"sd_h1": "2"}\nwritten x') == {"sd_h1": "2"}
     assert build.page_map("written x") == {}
+
+
+@pytest.mark.parametrize("text", ["# A\n\ntexto\n\n[^z]: huérfana\n",
+                                  "# A\n\n```text\nHick[^h]\n\n[^h]: Hick 1952.\n```\n"])
+def test_index_lists_notes_only_when_one_is_called(tmp_path, text):
+    xml = build_xml(tmp_path, text=text)[1]
+    assert "Notas" not in xml
+    assert "[^h]: Hick 1952." in xml or "Hick" not in text
+
+
+@pytest.mark.parametrize("text", ["- item[^a]", "> cita[^a]", "| A |\n|---|\n| x[^a] |", "## B[^a]"])
+def test_notes_called_from_any_block_reach_the_index(tmp_path, text):
+    xml = build_xml(tmp_path, text=f"# T\n\n# A\n\n{text}\n\n[^a]: nota\n")[1]
+    assert xml.count(">Notas<") == 2             # index entry and section
+
+
+def test_a_note_in_a_heading_opens_no_second_bookmark(tmp_path):
+    xml = build_xml(tmp_path, text="# T\n\n# A[^a]\n\nx[^b]\n\n[^a]: uno\n[^b]: dos\n")[1]
+    marks = re.findall(r"<w:bookmark(Start|End)", xml)
+    assert marks == ["Start", "End"] * (len(marks) // 2)      # OpenOffice loses a nested one
+    heading = re.search(r'w:name="(sd_h\d+)"', xml).group(1)
+    assert re.findall(r'w:anchor="(\w+)"', xml)[-2:] == [heading, "sd_r2"]
+
+
+def test_emoji_warning_prints_on_a_windows_pipe(tmp_path):
+    md = tmp_path / "doc.md"
+    md.write_text("# T\n\n# Uno ✅\n", encoding="utf-8")
+    proc = subprocess.run([sys.executable, build.__file__, str(md), "--type", "study-guide", "--formats", "docx",
+                           "--set", "forbid_emojis=true"],
+                          capture_output=True, env={**os.environ, "PYTHONIOENCODING": "cp1252"})
+    assert proc.returncode == 0, proc.stderr
+    assert "✅" in proc.stdout.decode("utf-8")
+
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("1. a\n\n2. b\n\n3. c", ["1.", "2.", "3."]),
+    ("5. a\n6. b", ["5.", "6."]),
+    ("1. a\n1. b", ["1.", "2."]),
+    ("1. a\n   ```\n   x\n   ```\n2. b", ["1.", "2."]),
+    ("1. a\n   1. x\n   2. y\n2. b\n   1. z", ["1.", "1.", "2.", "2.", "1."]),
+])
+def test_numbered_lists_keep_their_numbers(tmp_path, text, expected):
+    xml = build_xml(tmp_path, text=f"# T\n\n# A\n\n{text}\n", sets=["toc.page_numbers=false"])[1]
+    assert re.findall(r">(\d+\.)<", xml) == expected
+
+
+def test_a_heading_inside_a_quote_is_text(tmp_path):
+    xml = build_xml(tmp_path, text="# T\n\n# A\n\n> ## Dentro\n>\n> texto\n")[1]
+    assert xml.count(">Dentro<") == 1            # in the callout, not in the index
+
+
+@pytest.mark.parametrize("text, target, warned", [
+    ("[v](#anexo)\n\n# A {#anexo}\n\n# B {#anexo}", "A", True),
+    ("[v](#anexo)\n\n# A {#anexo}\n\n# Anexo", "A", False),
+])
+def test_a_repeated_anchor_goes_to_the_first_section(tmp_path, text, target, warned):
+    manifest, xml, _ = build_xml(tmp_path, text=f"# T\n\n# Uno\n\n{text}\n")
+    body = xml[xml.index(">v<") - 600:]
+    link = re.findall(r'w:anchor="(\w+)"', body[:600])[-1]
+    section = xml[xml.index(f'w:name="{link}"'):]
+    assert re.search(r"<w:t[^>]*>([^<]+)", section).group(1) == target
+    assert any("two sections share" in w for w in manifest["warnings"]) == warned

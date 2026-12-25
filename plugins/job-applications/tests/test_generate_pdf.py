@@ -28,20 +28,13 @@ Proyecto final: aplicación de escritorio con Swing.
 """
 
 
-@pytest.fixture(autouse=True)
-def restore_styles():
-    """main(--letter) changes the shared paragraph style: put it back after each test."""
-    style = generate_pdf.STYLES["paragraph"]
-    saved = (style.fontSize, style.leading, style.spaceAfter)
-    yield
-    style.fontSize, style.leading, style.spaceAfter = saved
-
-
 @pytest.mark.parametrize("text, expected", [
     ("C# & .NET", "C# &amp; .NET"),
     ("a < b > c", "a &lt; b &gt; c"),
     ("**Java** y **SQL**", "<b>Java</b> y <b>SQL</b>"),
     ("[web](https://example.com)", '<link href="https://example.com" color="#1F3A5F">web</link>'),
+    ("[wiki](https://example.com/Java_(lenguaje))",
+     '<link href="https://example.com/Java_(lenguaje)" color="#1F3A5F">wiki</link>'),
 ])
 def test_inline_escapes_and_converts(text, expected):
     assert generate_pdf.inline(text) == expected
@@ -94,11 +87,74 @@ def test_main_writes_a_one_page_pdf_with_accents(tmp_path, monkeypatch, capsys):
     assert reader.metadata.title == "Ana Ejemplo Núñez"  # what ATS filters read
 
 
-def test_letter_uses_larger_paragraphs(tmp_path, monkeypatch):
-    source = tmp_path / "carta.md"
-    source.write_text("# Ana Ejemplo\nMadrid\n## Carta\nEstimada empresa:", encoding="utf-8")
-    assert run_main(monkeypatch, source, tmp_path / "carta.pdf", "--letter") == 0
-    assert generate_pdf.STYLES["paragraph"].fontSize == 11
+LETTER = """# Ana Ejemplo Núñez
+Madrid · [ana@example.com](mailto:ana@example.com)
+
+23 de diciembre de 2026
+
+Estimado equipo:
+
+En Biblioteca Ficticia escribí las pruebas.
+"""
+
+
+def paragraph_styles(blocks):
+    return [b.style.name for b in blocks if isinstance(b, Paragraph)]
+
+
+def test_letter_body_is_not_header():
+    """The letter the skill describes has no "## " section: a blank line ends its header."""
+    blocks = generate_pdf.build(LETTER, letter=True)
+    assert paragraph_styles(blocks) == ["name", "header", "letter", "letter", "letter"]
+    assert blocks[-1].style.fontSize == 11 and blocks[-1].style.alignment == 0
+
+
+def test_blank_line_after_the_name_keeps_the_contact_line_in_the_header():
+    blocks = generate_pdf.build("# Ana\n\nMadrid\n\nEstimado equipo:", letter=True)
+    assert paragraph_styles(blocks) == ["name", "header", "letter"]
+
+
+def test_a_letter_does_not_change_the_next_cv(tmp_path, monkeypatch):
+    source = tmp_path / "letter.md"
+    source.write_text(LETTER, encoding="utf-8")
+    assert run_main(monkeypatch, source, tmp_path / "letter.pdf", "--letter") == 0
+    assert generate_pdf.build("## Perfil\nTexto")[-1].style.fontSize == 9.5
+
+
+def test_asterisk_bullets():
+    blocks = generate_pdf.build("* Java\n**Git** a diario")
+    assert [b.style.name for b in blocks] == ["bullet", "paragraph"]
+
+
+def test_bom_keeps_the_name(tmp_path, monkeypatch):
+    pypdf = pytest.importorskip("pypdf")
+    source, target = tmp_path / "cv.md", tmp_path / "cv.pdf"
+    source.write_text(SAMPLE_CV, encoding="utf-8-sig")  # what Notepad and PowerShell write
+    assert run_main(monkeypatch, source, target) == 0
+    assert pypdf.PdfReader(str(target)).metadata.title == "Ana Ejemplo Núñez"
+
+
+def test_creates_the_output_folder(tmp_path, monkeypatch):
+    source, target = tmp_path / "cv.md", tmp_path / "nueva" / "cv.pdf"
+    source.write_text(SAMPLE_CV, encoding="utf-8")
+    assert run_main(monkeypatch, source, target) == 0
+    assert target.is_file()
+
+
+@pytest.mark.parametrize("extra, warning", [
+    ("- Una línea\n" * 90, "2 pages"),
+    ("Łódź", "Łź"),
+])
+def test_problems_are_reported_and_fail(tmp_path, monkeypatch, capsys, extra, warning):
+    source, target = tmp_path / "cv.md", tmp_path / "cv.pdf"
+    source.write_text(SAMPLE_CV + extra, encoding="utf-8")
+    assert run_main(monkeypatch, source, target) == 1
+    assert warning in capsys.readouterr().err
+    assert target.is_file()  # written anyway, to look at it
+
+
+def test_symbols_the_pdf_can_draw_are_not_reported():
+    assert generate_pdf.undrawable("Núñez → SQL ✓ € · «C#»") == ""
 
 
 def test_wrong_arguments_print_usage(monkeypatch, capsys):

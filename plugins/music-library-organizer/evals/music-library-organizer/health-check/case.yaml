@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: health-check
+description: A library with exact copies, the same audio under two names, an empty file and a half-finished download. The report gives the right figures and leaves the music alone.
+context:
+  scaffold_script: fixture.sh
