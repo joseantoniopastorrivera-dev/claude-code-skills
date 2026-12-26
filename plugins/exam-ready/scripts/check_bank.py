@@ -25,11 +25,14 @@ import re
 import sys
 from collections import Counter
 from pathlib import Path
+from typing import NamedTuple
 
 QUESTION = re.compile(r"^\*\*(\d+)\.\*\*\s+\S")
 OPTION = re.compile(r"^([a-z])\)\s+(\S.*)$")
 SOLUTION = re.compile(r"^\|\s*(\d+)\s*\|\s*\**([a-zA-Z])\**\s*\|(.*)\|\s*$")
 HEADING = re.compile(r"^#{1,6}\s")
+BLOCK = re.compile(r"^#{1,6}\s+(?:bloque|block)\b", re.IGNORECASE)
+NOT_OPTION_TEXT = re.compile(r"[>|]|([-*_])(\s*\1){2,}\s*$")  # a quote, a table or a rule under the options
 
 MAX_RUN = 4          # this many equal answers in a row looks like a pattern
 SHARE_SLACK = 0.15   # a letter may exceed its fair share (1/options) by this much
@@ -70,6 +73,84 @@ def parse(text: str) -> tuple[dict[int, list[tuple[str, str]]], dict[int, tuple[
         if current is not None and (m := OPTION.match(stripped)):
             questions[current].append((m.group(1), m.group(2).strip()))
     return questions, solutions, errors
+
+
+class Question(NamedTuple):
+    block: str                      # title of its "Bloque …" heading, or of the nearest one if there are none
+    start: int                      # line of **N.**
+    options: list[tuple[int, int]]  # first line and end (not included) of each option
+
+
+def option_end(lines: list[str], start: int, stop: int, last: bool) -> int:
+    """Where an option ends: its text can go on over more lines and hold code."""
+    if not last:
+        while not lines[stop - 1].strip():
+            stop -= 1
+        return stop
+    in_code = False
+    for i in range(start + 1, stop):
+        line = lines[i]
+        if line.strip().startswith("```"):
+            in_code = not in_code
+        elif in_code or line[:1].isspace() and line.strip():
+            continue
+        elif NOT_OPTION_TEXT.match(line):
+            return i
+        elif not line.strip():
+            after = next((x for x in lines[i:stop] if x.strip()), "")
+            if not (after[:1].isspace() or after.startswith("```")):
+                return i
+    return stop
+
+
+def layout(text: str) -> tuple[dict[int, Question], dict[int, int]]:
+    """Block and line ranges of each question, and the line of each solution row."""
+    lines = text.split("\n")
+    has_blocks = any(BLOCK.match(line.strip()) for line in lines)
+    questions: dict[int, Question] = {}
+    solutions: dict[int, int] = {}
+    current: Question | None = None
+    starts: list[int] = []
+    block, in_code, in_solutions = "", False, False
+
+    def close(stop: int) -> None:
+        if current:
+            for i, start in enumerate(starts):
+                last = i == len(starts) - 1
+                current.options.append((start, option_end(lines, start, stop if last else starts[i + 1], last)))
+        starts.clear()
+
+    for i, line in enumerate(lines):
+        s = line.strip()
+        if s.startswith("```"):
+            in_code = not in_code
+            continue
+        if in_code:
+            continue
+        if m := QUESTION.match(s):
+            close(i)
+            current = questions[int(m.group(1))] = Question(block, i, [])
+        elif in_solutions and (m := SOLUTION.match(s)):
+            close(i)
+            current = None
+            solutions[int(m.group(1))] = i
+        elif HEADING.match(s):
+            close(i)
+            current = None
+            in_solutions = "solu" in s.lower()
+            if BLOCK.match(s) or not has_blocks:
+                block = s.lstrip("#").strip()
+        elif current and OPTION.match(s):
+            starts.append(i)
+    close(len(lines))
+    return questions, solutions
+
+
+def full_options(text: str) -> dict[int, list[str]]:
+    """The whole text of each option in one line, without its letter."""
+    lines = text.split("\n")
+    return {number: [" ".join(" ".join(lines[a:b]).split())[2:].strip() for a, b in q.options]
+            for number, q in layout(text)[0].items()}
 
 
 def check(text: str, options: int) -> tuple[list[str], list[str], str]:
@@ -126,7 +207,7 @@ def main(argv: list[str] | None = None) -> int:
     sys.stdout.reconfigure(encoding="utf-8")  # Windows consoles default to cp1252
     if not args.guide.is_file():
         parser.error(f"file not found: {args.guide}")
-    errors, warnings, summary = check(args.guide.read_text(encoding="utf-8"), args.options)
+    errors, warnings, summary = check(args.guide.read_text(encoding="utf-8-sig"), args.options)
     print(summary)
     for e in errors:
         print(f"ERROR   {e}")

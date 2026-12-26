@@ -182,6 +182,40 @@ def test_shuffle_never_overwrites_input(tmp_path):
 
 
 # ---------- faults found in 0.3.0 ----------
+
+PLUGIN = Path(__file__).resolve().parents[1]
+
+
+def answers_by_text(text: str) -> dict[int, str]:
+    """The full text of the right option of each question, continuation lines included."""
+    questions, solutions, _ = cb.parse(text)
+    return {n: cb.full_options(text)[n][ord(solutions[n][0]) - 97] for n in questions}
+
+
+def test_shuffle_moves_the_whole_option():
+    text = bank("cccc")
+    for i in range(1, 5):
+        text = text.replace(f"c) option {i}-2\n", f"c) option {i}-2\n   goes on in {i}-2\n")
+    for seed in range(5):
+        out, _, _ = sb.shuffle(text, 4, seed)
+        assert answers_by_text(out) == {i: f"option {i}-2 goes on in {i}-2" for i in range(1, 5)}
+        assert len(out.split("\n")) == len(text.split("\n"))
+
+
+def test_shuffle_moves_the_code_of_an_option():
+    text = bank("bb").replace("b) option 1-1\n", "b) option 1-1\n```java\na) not an option\n```\n")
+    for seed in range(5):
+        out, _, _ = sb.shuffle(text, 4, seed)
+        assert answers_by_text(out)[1] == "option 1-1 ```java a) not an option ```"
+        assert cb.check(out, 4)[0] == []
+
+
+def test_shuffle_leaves_what_follows_the_options_in_place():
+    text = bank("ab").replace("d) option 1-3\n\n", "d) option 1-3\n\n> A note after question 1.\n\n")
+    out, _, _ = sb.shuffle(text, 4, seed=2)
+    assert "\n\n> A note after question 1.\n\n**2.**" in out
+
+
 @pytest.mark.parametrize("text", ["0.33333", "0,3333", "33.33%", "33,333 %", ".33"])
 def test_any_run_of_threes_is_one_third(text):
     assert bs.parse_number(text) == Fraction(1, 3)
@@ -191,3 +225,40 @@ def test_any_run_of_threes_is_one_third(text):
                                             ("0.333334", Fraction(333334, 10**6))])
 def test_other_numbers_stay_as_written(text, expected):
     assert bs.parse_number(text) == expected
+
+
+def reason_after_shuffle(reason: str) -> tuple[str, dict[str, str]]:
+    """The reason of question 1 after a shuffle that moves b, and where each letter went."""
+    text = bank("bbbb").replace("| reason 1 |", f"| {reason} |")
+    for seed in range(50):
+        out, _, _ = sb.shuffle(text, 4, seed)
+        questions, solutions, _ = cb.parse(out)
+        moved = {chr(97 + int(t[-1])): letter for letter, t in questions[1]}
+        if moved["a"] != "a" and moved["b"] != "b" and moved["b"] != "a":
+            return solutions[1][1], moved
+    raise AssertionError("no seed moved a and b")
+
+
+@pytest.mark.parametrize("reason", [
+    "la {b} es la buena", "la **{b}** es la buena; la {a}, no", "la opción {b} gana a la {c}", "option {b} is right",
+    "answer {a} is the trap", "la {b}) es la buena y {a}) no", "la `{b}` es la buena", "la {b} y {c} engañan", "la {a} o la {d}, da igual",
+])
+def test_letters_without_parenthesis_follow_their_option(reason):
+    same = {x: x for x in "abcd"}
+    got, moved = reason_after_shuffle(reason.format(**same))
+    assert got == reason.format(**moved)
+
+
+@pytest.mark.parametrize("reason", [
+    "la respuesta a la pregunta", "la opción a elegir", "the answer a student gives", "SELECT b FROM t",
+    "answer a question", "va a la cola", "la a tiene tilde en árbol", "the option a user picks",
+])
+def test_words_that_look_like_letters_stay(reason):
+    assert reason_after_shuffle(reason)[0] == reason
+
+
+def test_bom_does_not_hide_the_first_question(tmp_path, capsys):
+    guide = tmp_path / "bom.md"
+    guide.write_text(bank("abcd"), encoding="utf-8-sig")
+    assert cb.main([str(guide)]) == 0
+    assert sb.main([str(guide), "--out", str(tmp_path / "out.md")]) == 0
