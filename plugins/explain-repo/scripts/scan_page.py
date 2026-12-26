@@ -7,7 +7,7 @@ Exit codes:
     0  nothing found
     1  items to review by hand (emails, phones, ids, personal paths...)
     2  blocking items (keys, tokens, private keys...): remove them before publishing
-    3  usage error (file missing or unreadable)
+    3  the scan did not run (wrong arguments, or a file missing or not in UTF-8)
 
 Matches are printed masked, never in full.
 """
@@ -31,30 +31,43 @@ RULES: list[tuple[str, str, re.Pattern[str]]] = [
     (BLOCK, "GitHub token", re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{40,})")),
     (BLOCK, "Slack token", re.compile(r"\bxox[abprs]-[A-Za-z0-9\-]{10,}")),
     (BLOCK, "AWS access key", re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b")),
-    (BLOCK, "Telegram bot token", re.compile(r"\b\d{8,10}:[A-Za-z0-9_\-]{35}\b")),
+    (BLOCK, "Telegram bot token", re.compile(r"(?<!\d)\d{8,10}:[A-Za-z0-9_\-]{35}(?![A-Za-z0-9_\-])")),
     (BLOCK, "Private key", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
     (BLOCK, "JWT", re.compile(r"\beyJ[A-Za-z0-9_\-]{10,}\.eyJ[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,}")),
     (BLOCK, "IBAN", re.compile(r"\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){4,7}\b")),
     (BLOCK, "Hard-coded secret", re.compile(
-        r"(?i)(?<![a-z0-9])(?:\w*_)?(?:password|passwd|pwd|secret|token|api[_\-]?key)\b\s*[:=]\s*[\"']([^\"'\s<]{6,})[\"']")),
+        r"(?i)(?<![a-z0-9])(?:\w*_)?(?:(?:access|refresh|auth|client|bot)?(?:password|passwd|pwd|secret|token|api[_\-]?key)"
+        r"|contrase[ñn]a)\b[\"']?\s*[:=]\s*[\"']([^\"'\s<]{6,})[\"']")),
+    # "clave" also names a dictionary key, so only a value with a digit blocks.
+    (BLOCK, "Hard-coded secret", re.compile(r"(?i)\bclave[\"']?\s*[:=]\s*[\"'](?=[^\"'\s<]*\d)([^\"'\s<]{6,})[\"']")),
     (BLOCK, "Secret in .env style", re.compile(
-        r"\b[A-Z0-9_]*(?:PASSWORD|PASSWD|SECRET|TOKEN|API_KEY|APIKEY)[A-Z0-9_]*\s*=\s*([^\s\"'<,;]{6,})")),
+        r"\b[A-Z0-9_]*(?:PASSWORD|PASSWD|SECRET|TOKEN|API_KEY|APIKEY|CONTRASE[ÑN]A)[A-Z0-9_]*\s*=\s*([^\s\"'<,;]{6,})")),
     # Unquoted lowercase `password=value`: often a real secret, sometimes code (`password = form.data`).
     (REVIEW, "Possible secret", re.compile(
         r"(?<![A-Za-z0-9])(?:[a-z0-9]+_)?(?:password|passwd|pwd|secret|token|api_?key)\s*=\s*([^\s\"'<,;()]{6,})(?=[\s\"'<,;)]|$)")),
-    (REVIEW, "Email", re.compile(r"\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b")),
-    (REVIEW, "Phone number", re.compile(r"(?<![\w.])(?:\+\d{1,3}[\s\-]?)?[6789]\d{2}[\s\-]?\d{3}[\s\-]?\d{3}(?![\w.])")),
-    (REVIEW, "DNI/NIE", re.compile(r"\b[XYZ]?\d{7,8}[A-HJ-NP-TV-Z]\b")),
-    (REVIEW, "Long numeric id", re.compile(r"(?<![\w.#\-])\d{8,}(?![\w.\-])")),
-    (REVIEW, "Personal path", re.compile(r"(?i)(?:[A-Z]:\\Users\\|/home/|/Users/)(?!public\b|default\b)[A-Za-z0-9._\-]+")),
+    (REVIEW, "Email", re.compile(r"\b[\w.%+\-]+@[\w.\-]+\.[^\W\d_]{2,}\b")),
+    (REVIEW, "Phone number", re.compile(
+        r"(?<![\w.])(?:\+\d{1,3}[\s\-]?)?[6789]\d{2}"
+        r"(?:[\s.\-]?\d{3}[\s.\-]?\d{3}|(?P<gap>[\s.\-])\d{2}(?P=gap)\d{2}(?P=gap)\d{2}(?!(?P=gap)\d))(?!\w|\.\d)")),
+    (REVIEW, "DNI/NIE", re.compile(r"(?i)\b(?:[XYZ]?\d{7,8}|\d{1,2}\.\d{3}\.\d{3})-?[A-HJ-NP-TV-Z]\b")),
+    (REVIEW, "Long numeric id", re.compile(r"(?<![\w.#\-])-?\d{8,}(?![\w\-]|\.\d)")),
+    (REVIEW, "Personal path", re.compile(r"(?i)(?:[A-Z]:\\{1,2}Users\\{1,2}|/home/|/Users/)(?!public\b|default\b)[\w.\-]+")),
     (REVIEW, "Private IP address", re.compile(
         r"\b(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}\b")),
 ]
 
 # Values that are clearly placeholders, never real secrets.
-PLACEHOLDER = re.compile(r"(?i)^(?:x+|\*+|\.+|<.*>|your[_\-].*|changeme|example.*|dummy.*|test.*|fake.*|placeholder)$")
+# After "test", "fake"... only whole words may follow: "test_token_1" is a placeholder, "testaB3dE5" may be real.
+PLACEHOLDER = re.compile(
+    r"(?i)^(?:x+|\*+|\.+|<.*>|your[_\-].*|changeme|placeholder|string|password|contrase[ñn]a"
+    r"|(?:example|dummy|test|fake)(?:[_\-]?(?:password|token|secret|key|user|value)|[_\-](?-i:[a-z]+|[A-Z]+))*[_\-]?\d{0,3})$")
+CODE_VALUE = re.compile(r"^[A-Za-z_]+(?:\.[A-Za-z_]+)*[(\[]$")  # TOKEN = os.getenv("...")
+# Tags that style part of a word: a secret coloured as code is split by them.
+INLINE_TAG = re.compile(r"(?i)</?(?:a|abbr|b|code|em|font|i|kbd|mark|s|samp|small|span|strong|u|var|wbr)(?:\s[^<>]*)?/?>")
+TAG = re.compile(r"<[^<>]*>")
+SVG_NUMBERS = re.compile(r"(?i)\s(?:d|points|viewBox)=([\"'])[-+\d\s.,MLHVCSQTAZE]*\1")  # coordinates look like phones
 DATE_LIKE = re.compile(r"^(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])")  # 20261119, 20261119103000
-SAFE_EMAIL_DOMAINS =("example.com", "example.org", "users.noreply.github.com")
+SAFE_EMAIL = re.compile(r"[@.](?:example\.com|example\.org|users\.noreply\.github\.com)$", re.I)
 
 
 @dataclass
@@ -75,29 +88,42 @@ def mask(value: str, severity: str) -> str:
 def is_false_positive(label: str, match: re.Match[str]) -> bool:
     value = match.group(0)
     if label in ("Hard-coded secret", "Secret in .env style", "Possible secret"):
-        return bool(PLACEHOLDER.match(match.group(1)))
+        return bool(PLACEHOLDER.match(match.group(1)) or CODE_VALUE.match(match.group(1)))
     if label == "Long numeric id":
         return bool(DATE_LIKE.match(value))
     if label == "Email":
-        return value.lower().endswith(SAFE_EMAIL_DOMAINS)
+        return bool(SAFE_EMAIL.search(value))
     return False
 
 
 def scan(text: str, allowed: list[str]) -> list[Finding]:
     findings: list[Finding] = []
+    text = SVG_NUMBERS.sub(lambda m: "\n" * m.group(0).count("\n"), text)
     for number, raw_line in enumerate(text.splitlines(), start=1):
         line = html.unescape(raw_line)  # catch secrets written as HTML entities too
-        taken: list[tuple[int, int]] = []  # spans already reported, so one secret is reported once
-        for severity, label, pattern in RULES:
-            for match in pattern.finditer(line):
-                value = match.group(0)
-                start, end = match.span()
-                if any(start < e and s < end for s, e in taken):
+        # Second pass without tags, for secrets only: joined cells would turn numbers into phones.
+        untagged = html.unescape(TAG.sub(" ", INLINE_TAG.sub("", raw_line)))
+        found: list[tuple[str, str, str]] = []  # one secret is reported once
+        for part, secrets_only in ((line, False), (untagged, True)):
+            taken: list[tuple[int, int]] = []
+            for severity, label, pattern in RULES:
+                if secrets_only and severity == REVIEW and label != "Possible secret":
                     continue
-                if any(a in value or value in a for a in allowed) or is_false_positive(label, match):
-                    continue
-                taken.append((start, end))
-                findings.append(Finding(severity, label, number, mask(value, severity)))
+                for match in pattern.finditer(part):
+                    value = match.group(0)
+                    start, end = match.span()
+                    if any(start < e and s < end for s, e in taken):
+                        continue
+                    # A secret's own value may be allowed without its "KEY=" part.
+                    reviewed = {value, match.group(1)} if "secret" in label.lower() else {value}
+                    if any(v in a for v in reviewed for a in allowed) or is_false_positive(label, match):
+                        continue
+                    taken.append((start, end))
+                    if secrets_only and any(severity in (level, REVIEW) and (value in v or label == other and v in value)
+                                            for level, other, v in found):
+                        continue
+                    found.append((severity, label, value))
+                    findings.append(Finding(severity, label, number, mask(value, severity)))
     return findings
 
 
@@ -106,6 +132,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("page", type=Path, help="the HTML file to publish")
     parser.add_argument("--allow", action="append", default=[], metavar="TEXT",
                         help="a reviewed string that may stay on the page (repeatable)")
+    # argparse exits 2 ("blocking") and repeats the arguments.
+    parser.error = lambda message: parser.exit(
+        3, "Usage: scan_page.py page.html [--allow TEXT ...]; quote each value that has spaces\n")
     args = parser.parse_args(argv)
     # A Windows console may not encode every character of a masked preview; never crash on it.
     if hasattr(sys.stdout, "reconfigure"):
@@ -114,7 +143,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         text = args.page.read_text(encoding="utf-8")
     except OSError as error:
-        print(f"Cannot read {args.page}: {error}", file=sys.stderr)
+        print(f"Cannot read the page: {error.strerror}", file=sys.stderr)
+        return 3
+    except UnicodeError:
+        print("Cannot read the page: it is not UTF-8", file=sys.stderr)
         return 3
 
     findings = scan(text, args.allow)
