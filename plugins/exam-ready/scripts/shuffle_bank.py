@@ -102,6 +102,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.out.resolve() == args.guide.resolve():
         parser.error("--out must be a different file: the input is never overwritten")
     try:
+        if args.out.exists():
+            raise ValueError(f"{args.out} already exists: choose another --out")
         result, before, after = shuffle(args.guide.read_text(encoding="utf-8-sig"), args.options, args.seed)
     except ValueError as exc:
         print(f"ERROR   {exc}")

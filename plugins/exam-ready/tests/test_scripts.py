@@ -192,6 +192,15 @@ def answers_by_text(text: str) -> dict[int, str]:
     return {n: cb.full_options(text)[n][ord(solutions[n][0]) - 97] for n in questions}
 
 
+def test_shuffle_never_overwrites_another_file(tmp_path, capsys):
+    guide, notes = tmp_path / "guide.md", tmp_path / "notes.md"
+    guide.write_text(bank(["b"] * 4), encoding="utf-8")
+    notes.write_text("my notes", encoding="utf-8")
+    assert sb.main([str(guide), "--out", str(notes)]) == 2
+    assert notes.read_text(encoding="utf-8") == "my notes"
+    assert "already exists" in capsys.readouterr().out
+
+
 def test_shuffle_moves_the_whole_option():
     text = bank("cccc")
     for i in range(1, 5):
