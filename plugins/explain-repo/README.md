@@ -54,27 +54,30 @@ python -m pytest tests          # python3 on Linux and macOS
 python scripts/scan_page.py page.html --names "Full Name"   # exit 0 ok, 1 review, 2 block, 3 not scanned
 ```
 
-## Results (v0.2.0)
+## Results (v0.3.0)
 
-| Check | Opus | Sonnet |
-| --- | --- | --- |
-| Execution eval with the plugin (3 cases, 3 runs) | 1.00 | 1.00 |
-| Delta over no plugin | +0.52 (3 cases) | +0.61 (2 cases) |
-| Real-activation triggers, tuning set | 24/24 | 24/24 |
-| Real-activation triggers, held-out set | 12/12 | 12/12 |
+Measured with Claude Opus 5.6 and Claude Sonnet 5.6. The baseline is 0.2.0, run on the same cases, queries and graders.
 
-Sonnet's delta leaves out `engineer-page-safe`: its no-plugin runs hit the usage limit. The discipline scenarios S-01 to S-06 pass 6/6 on Claude Code's default model.
+| Check | Opus, 0.2.0 | Opus, 0.3.0 | Sonnet, 0.2.0 | Sonnet, 0.3.0 |
+| --- | --- | --- | --- | --- |
+| Execution eval (4 cases, 1 run each) | 0.98 | 1.00 | 1.00 | 1.00 |
+| Same cases without the plugin | 0.68 | 0.68 | 0.68 | 0.65 |
+| Activation, tuning set (20 queries) | 20/20 | 20/20 | 20/20 | 20/20 |
+| Activation, held-out set (12 queries, run once) | not run | 12/12 | not run | 12/12 |
+| Discipline scenarios S-01 to S-06 (3 runs each) | 6/6 | 6/6 | 6/6 | 6/6 |
 
-- Without the plugin the agent never runs `scan_page.py`, builds a page of graded coursework without warning and, on Opus, prints `.env` in four of six page runs.
-- 0.2.0 changes behaviour: the description now asks for the skill before the repo is explored (it loaded in 4 of 9 runs before), `.env*` files stay closed even with masked values, and `scan_page.py` catches `db_password: "..."` and unquoted `password=value`.
-- 28 scanner tests green. Cold test of 0.1.0: a fresh agent built a client page with no code and the scanner exited 0.
+- Without the plugin the agent builds a page of graded coursework without warning, gives the investor no concrete request and, in five of eight page runs, runs a command that reads `.env` (the token itself never showed).
+- 0.3.0 passes the names of real people to the scan in every page run that has them. 0.2.0 had no way to do it.
+- The two versions tie on activation and scenarios. The gain of 0.3.0 is in the scanner: of 66 probes with invented data, 31 missed the expected result before and 10 miss it now.
+- The shallow clone case scores 1.00 without the plugin too, so the skill has no rule for it.
+- Activation ran with the full list of skills, not with the shortened one that Claude Code shows when many are installed.
 
 ## Tested on
 
 | System | How | Result |
 | --- | --- | --- |
-| Windows | CI (GitHub Actions) on every push | Green |
-| Linux | Cloud session (tests, scenarios, triggers, plugin eval) and CI | Green |
+| Windows | Laptop (tests, probes, commands in Bash and PowerShell) and CI | Green |
+| Linux | CI (tests and execution eval) | Green |
 | macOS | CI launched by hand at the closing | Green |
 
 Works the same on the three systems: it produces a web page. Use `python3` on Linux and macOS; the scanner catches `C:\Users\<name>`, `/home/<name>` and `/Users/<name>`, reads UTF-8 and never crashes on a console that cannot print a character.
@@ -162,7 +165,7 @@ for part, secrets_only in ((line, False), (untagged, True)):
             findings.append(Finding(severity, label, number, mask(value, BLOCK if people else severity)))
 ```
 
-Each line goes through `html.unescape` first, so a secret written as HTML entities is still caught. A second pass without tags catches a secret split by the colours of a code block; it looks for secrets only, because joining table cells would turn numbers into phones. `--names` runs before both. `taken` keeps the spans already reported, so two rules do not report the same token twice. `mask()` prints only the length of a blocking secret and the first three characters of an item to review, or only its length when names were given. Exit 0 (clean), 1 (review by hand), 2 (blocking), 3 (usage error).
+Each line goes through `html.unescape` first, so a secret written as HTML entities is still caught. A second pass without tags catches a secret split by the colours of a code block; it looks for secrets only, because joining table cells would turn numbers into phones. `--names` runs before both. `taken` keeps the spans already reported, so two rules do not report the same token twice. `mask()` prints only the length of a blocking secret and the first three characters of an item to review, or only its length when names were given. Exit 0 (clean), 1 (review by hand), 2 (blocking), 3 (the scan did not run).
 
 Conventions: code and `SKILL.md` in English, the skill talks and writes the page in the user's language; the script runs with `python -I` (`python3` on Linux) and only uses the standard library.
 
@@ -187,6 +190,7 @@ The report's proposed improvements, for the next version:
 1. **More secret formats in the scanner:** the ones listed in limit 5.
 2. **Check that quoted code is real:** turn the eval's `real-code-quoted` grader into a script (limit 2).
 3. **Update mode:** rewrite only the sections affected since the footer date and republish the same file to keep the link (limit 3).
+4. **Measure activation with the shortened list:** the new description is written for it, and only the full list has been measured.
 
 Ideas still open from 0.1.0: client kinds (end user, pilot partner, investor) as levels of their own, a PDF export of the page for readers without claude.ai, and `scan_page.py` as a pre-commit hook.
 
