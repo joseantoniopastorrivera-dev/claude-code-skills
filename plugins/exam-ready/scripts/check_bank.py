@@ -14,6 +14,8 @@ Expected format (see references/study-guide.md):
     | 12 | b | why b is right and the others are not |
 
 Exit codes: 0 all good, 1 only warnings, 2 errors (fix before handing out).
+Warnings about letters go away with shuffle_bank.py; warnings about clues (the
+right option is the longest, or the only hedged one) need the options rewritten.
 
 Usage:
     python check_bank.py guide.md --options 4
@@ -37,6 +39,10 @@ NOT_OPTION_TEXT = re.compile(r"[>|]|([-*_])(\s*\1){2,}\s*$")  # a quote, a table
 MAX_RUN = 4          # this many equal answers in a row looks like a pattern
 SHARE_SLACK = 0.15   # a letter may exceed its fair share (1/options) by this much
 MIN_FOR_SHARE = 12   # too few questions make the share check meaningless
+MIN_FOR_LENGTH = 20  # with 12, chance alone would warn in about 1 of 6 banks; with 20, in 1 of 25
+MIN_FOR_HEDGE = 5    # questions where a single option is hedged; not calibrated on a real bank
+HEDGE = re.compile(r"\b(normalmente|generalmente|habitualmente|por lo general|suelen?|a veces|a menudo"
+                   r"|usually|generally|normally|typically|often|sometimes)\b", re.IGNORECASE)
 
 
 def parse(text: str) -> tuple[dict[int, list[tuple[str, str]]], dict[int, tuple[str, str]], list[str]]:
@@ -153,6 +159,32 @@ def full_options(text: str) -> dict[int, list[str]]:
             for number, q in layout(text)[0].items()}
 
 
+def clues(text: str, options: int, solutions: dict[int, tuple[str, str]]) -> list[str]:
+    """Warnings about options that give the right answer away without knowing it."""
+    warnings = []
+    longest, hedged, lone_hedges = [], [], 0
+    full = {n: opts for n, opts in full_options(text).items() if n in solutions}
+    for number, opts in sorted(full.items()):
+        right = ord(solutions[number][0]) - ord("a")
+        sizes = [len(t) for t in opts]
+        if sizes.count(max(sizes)) == 1 and sizes.index(max(sizes)) == right:
+            longest.append(number)
+        hedges = [i for i, t in enumerate(opts) if HEDGE.search(t)]
+        if len(hedges) == 1:
+            lone_hedges += 1
+            if hedges[0] == right:
+                hedged.append(number)
+    listed = lambda numbers: ", ".join(map(str, numbers))  # noqa: E731
+    if len(full) >= MIN_FOR_LENGTH and len(longest) / len(full) > 1 / options + SHARE_SLACK:
+        warnings.append(f"the right option is the longest in {len(longest)} of {len(full)} questions "
+                        f"({len(longest) / len(full):.0%}): rewrite options, shuffling does not fix it "
+                        f"(questions {listed(longest)})")
+    if lone_hedges >= MIN_FOR_HEDGE and len(hedged) / lone_hedges > 1 / 2:
+        warnings.append(f"the only option with a word such as 'usually' is right in {len(hedged)} of {lone_hedges} "
+                        f"questions: rewrite options, shuffling does not fix it (questions {listed(hedged)})")
+    return warnings
+
+
 def check(text: str, options: int) -> tuple[list[str], list[str], str]:
     questions, solutions, errors = parse(text)
     warnings: list[str] = []
@@ -193,6 +225,8 @@ def check(text: str, options: int) -> tuple[list[str], list[str], str]:
         run_letter = letter
         if run == MAX_RUN:
             warnings.append(f"{MAX_RUN} answers '{letter}' in a row ending at question {n}")
+    if not errors:
+        warnings += clues(text, options, solutions)
 
     summary = f"{len(questions)} questions, {len(solutions)} solutions; answers: " + ", ".join(
         f"{letter}={counts[letter]}" for letter in letters)
