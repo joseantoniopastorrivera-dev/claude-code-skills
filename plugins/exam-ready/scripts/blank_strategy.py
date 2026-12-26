@@ -11,6 +11,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from fractions import Fraction
 
@@ -43,7 +44,7 @@ TEXT = {
 
 
 def parse_number(text: str) -> Fraction:
-    """Accept 0.33, 0,33, 1/3 or 33%. 0.33 and 0,33 are read as 1/3 (how teachers write it)."""
+    """Accept 0.33, 0,33, 1/3 or 33%. 0.33, 0.3333 or 33.3% are read as 1/3 (how teachers write it)."""
     raw = text.strip().replace(",", ".")
     try:
         if raw.endswith("%"):
@@ -54,7 +55,7 @@ def parse_number(text: str) -> Fraction:
         raise argparse.ArgumentTypeError(f"not a number: {text!r} (use 0.33, 1/3 or 33%)")
     if value < 0:
         raise argparse.ArgumentTypeError(f"must be zero or positive: {text!r}")
-    if raw in {"0.33", "0.333", "33%", "33.3%"}:
+    if re.fullmatch(r"0?\.33+|33(\.3+)?\s*%", raw):
         value = Fraction(1, 3)
     return value
 

@@ -179,3 +179,15 @@ def test_shuffle_never_overwrites_input(tmp_path):
     guide.write_text(bank("abcd"), encoding="utf-8")
     with pytest.raises(SystemExit):
         sb.main([str(guide), "--out", str(guide)])
+
+
+# ---------- faults found in 0.3.0 ----------
+@pytest.mark.parametrize("text", ["0.33333", "0,3333", "33.33%", "33,333 %", ".33"])
+def test_any_run_of_threes_is_one_third(text):
+    assert bs.parse_number(text) == Fraction(1, 3)
+
+
+@pytest.mark.parametrize("text, expected", [("0.3", Fraction(3, 10)), ("3%", Fraction(3, 100)),
+                                            ("0.333334", Fraction(333334, 10**6))])
+def test_other_numbers_stay_as_written(text, expected):
+    assert bs.parse_number(text) == expected
