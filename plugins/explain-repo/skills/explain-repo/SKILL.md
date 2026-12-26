@@ -38,13 +38,13 @@ Read in this order and stop when you can tell the story: README, CLAUDE.md, `doc
 Follow `references/page-structure.md` (the seven sections, the HTML conventions and an outline per reader).
 
 - Engineer and colleague: quote **real code** copied from the files, trimmed with `# ...`, never rewritten from memory. Client: no code at all.
-- **Check every number** you print. Count tests without writing into the repo, with the project's own interpreter (for Python: `PYTHONDONTWRITEBYTECODE=1 <venv python> -m pytest --collect-only -q -p no:cacheprovider`). If you cannot check a number, leave it out.
+- **Check every number** you print. Count tests without writing into the repo, with the project's own interpreter (for Python: `<venv python> -B -m pytest --collect-only -q -p no:cacheprovider`). If you cannot check a number, leave it out.
 - Limits are told frankly. If the repo has no tests, say so.
 - Footer: the author's name from `author.name` in this plugin's `.claude-plugin/plugin.json`, then the repo, the branch you read and the month.
 
 ## 5. Build the page
 
-Run the Artifact `quickstart` with intent `other` (it brings the `artifact-design` guidance) before writing the HTML. Write the file to the scratchpad directory, not inside the repo being explained.
+Before writing the HTML, read the page guidance that the session's Artifact tool offers (for example its `guide`, with intent `other`), if there is one. Write the file to the scratchpad directory, not inside the repo being explained.
 
 ## 6. Safety check (mandatory, before publishing)
 
