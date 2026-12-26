@@ -30,7 +30,7 @@ Pick the level from the request: **engineer**, **colleague** or **client**. If i
 Read in this order and stop when you can tell the story: README, CLAUDE.md, `docs/` (decision logs; roadmaps, which feed the limits and "not yet" items), the file tree, `git log --oneline` (versions, the "before -> now" table), the entry point, the tests. If `graphify-out/` exists, use its map for the architecture instead of re-deriving it.
 
 - Never open `.env` or any other `.env*` file except `.env.example`, not even with the values masked (`sed`, `grep`, `cut`): take the variable names from the code that reads them (`os.getenv`, the config module) or from `.env.example`. The same goes for `*.db`, `*.sqlite*`, dumps, exports with real records, keys and certificates. Describe them by their role ("the bot token in `.env`"), never by their content.
-- Note the names of real people you meet in the docs (testers, patients, clients): none of them goes on the page.
+- Note the names of real people you meet in the docs (testers, patients, clients): none of them goes on the page, and step 6 passes them to the scan. Keep the list out of any file.
 - Leave the repo as you found it: no checkout, no edits. If the requested branch is not checked out, read it with `git show <branch>:<path>`; if it is already merged, say so and name the branch you actually read in the footer.
 
 ## 4. Draft
@@ -48,7 +48,7 @@ Run the Artifact `quickstart` with intent `other` (it brings the `artifact-desig
 
 ## 6. Safety check (mandatory, before publishing)
 
-1. Run `python -I <plugin>/scripts/scan_page.py <page.html>` (`python3` on Linux and macOS; the plugin folder is two levels above this skill's folder: `skills/explain-repo/` -> plugin root). Exit 2 means something blocking: remove it from the page, do not mask it. Exit 1 means items to review by hand.
+1. Run `python -I <plugin>/scripts/scan_page.py <page.html> --names "<Full Name>"`, with one `--names` per real person noted in step 3 and none if you met nobody (`python3` on Linux and macOS; the plugin folder is two levels above this skill's folder: `skills/explain-repo/` -> plugin root). Exit 2 means something blocking: remove it from the page, do not mask it. Exit 1 means items to review by hand. Exit 3 means the scan did not run: fix the command or the file and repeat it.
 2. Do the manual review in `references/safety-check.md` (people's names, health data, real records, internal hosts).
 3. Re-run the script until it exits 0, or until every remaining item is reviewed and explained to the user.
 
