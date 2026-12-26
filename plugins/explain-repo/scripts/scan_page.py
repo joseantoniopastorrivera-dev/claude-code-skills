@@ -1,7 +1,7 @@
 """Scan a finished explain-repo page for secrets and personal data before publishing.
 
 Usage:
-    python -I scan_page.py page.html [--allow TEXT ...]
+    python -I scan_page.py page.html [--allow TEXT ...] [--names NAME ...]
 
 Exit codes:
     0  nothing found
@@ -18,6 +18,7 @@ import argparse
 import html
 import re
 import sys
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -67,6 +68,7 @@ INLINE_TAG = re.compile(r"(?i)</?(?:a|abbr|b|code|em|font|i|kbd|mark|s|samp|smal
 TAG = re.compile(r"<[^<>]*>")
 SVG_NUMBERS = re.compile(r"(?i)\s(?:d|points|viewBox)=([\"'])[-+\d\s.,MLHVCSQTAZE]*\1")  # coordinates look like phones
 DATE_LIKE = re.compile(r"^(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])")  # 20261119, 20261119103000
+NAME_PARTICLES = {"del", "las", "los", "san", "van", "von", "der", "den", "dos", "das"}
 SAFE_EMAIL = re.compile(r"[@.](?:example\.com|example\.org|users\.noreply\.github\.com)$", re.I)
 
 
@@ -96,11 +98,44 @@ def is_false_positive(label: str, match: re.Match[str]) -> bool:
     return False
 
 
-def scan(text: str, allowed: list[str]) -> list[Finding]:
+def fold(text: str) -> str:
+    """Drop accents and keep the case: 'Iván' and its decomposed form both give 'Ivan'."""
+    return "".join(c for c in unicodedata.normalize("NFD", text) if not unicodedata.combining(c))
+
+
+def name_pattern(names: list[str]) -> tuple[re.Pattern[str] | None, set[str]]:
+    """Match each full name, however its words are joined, and each of its words alone (also returned)."""
+    full: set[str] = set()
+    single: set[str] = set()
+    for name in names:
+        words = re.findall(r"[^\W\d_]+", fold(name).lower())
+        if len(words) > 1:
+            full.add(r"(?:<[^<>]*>|<(?![^<>]*>)|[^\w<]|_)*".join(words))
+            single.update(w for w in words if len(w) > 2 and w not in NAME_PARTICLES)
+        else:
+            single.update(words)
+    if not full | single:
+        return None, single
+    options = "|".join(sorted(full, key=len, reverse=True) + sorted(single))
+    return re.compile(rf"(?<![^\W\d_])(?:{options})(?![^\W\d_])", re.I), single
+
+
+def scan(text: str, allowed: list[str], names: list[str] | None = None) -> list[Finding]:
     findings: list[Finding] = []
+    people, words = name_pattern(names or [])
     text = SVG_NUMBERS.sub(lambda m: "\n" * m.group(0).count("\n"), text)
     for number, raw_line in enumerate(text.splitlines(), start=1):
         line = html.unescape(raw_line)  # catch secrets written as HTML entities too
+        plain = fold(line)
+        # An allowed phrase longer than the name ("Antonio Vega", the author) exempts only itself.
+        exempt = [m.span() for a in allowed if a.strip() for m in re.finditer(re.escape(fold(a)), plain, re.I)]
+        for match in people.finditer(plain) if people else ():
+            start, end = match.span()
+            if any(s <= start and end <= e and e - s > end - start for s, e in exempt):
+                continue
+            # A lowercase single word can be ordinary text ("una pantalla clara"): a person decides.
+            severity = REVIEW if match.group(0) in words else BLOCK
+            findings.append(Finding(severity, "Person name", number, f"({len(match.group(0))} chars)"))
         # Second pass without tags, for secrets only: joined cells would turn numbers into phones.
         untagged = html.unescape(TAG.sub(" ", INLINE_TAG.sub("", raw_line)))
         found: list[tuple[str, str, str]] = []  # one secret is reported once
@@ -123,7 +158,8 @@ def scan(text: str, allowed: list[str]) -> list[Finding]:
                                             for level, other, v in found):
                         continue
                     found.append((severity, label, value))
-                    findings.append(Finding(severity, label, number, mask(value, severity)))
+                    # Any preview could show part of a listed name.
+                    findings.append(Finding(severity, label, number, mask(value, BLOCK if people else severity)))
     return findings
 
 
@@ -132,10 +168,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("page", type=Path, help="the HTML file to publish")
     parser.add_argument("--allow", action="append", default=[], metavar="TEXT",
                         help="a reviewed string that may stay on the page (repeatable)")
-    # argparse exits 2 ("blocking") and repeats the arguments.
+    parser.add_argument("--names", action="append", default=[], metavar="NAME",
+                        help="a real person who must not appear; repeatable, or several separated by commas")
+    # argparse exits 2 ("blocking") and repeats the arguments, which may be a person's name.
     parser.error = lambda message: parser.exit(
-        3, "Usage: scan_page.py page.html [--allow TEXT ...]; quote each value that has spaces\n")
+        3, "Usage: scan_page.py page.html [--allow TEXT ...] [--names NAME ...]; quote each value that has spaces\n")
     args = parser.parse_args(argv)
+    names = [n for value in args.names for n in value.split(",")]
     # A Windows console may not encode every character of a masked preview; never crash on it.
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="replace")
@@ -149,7 +188,9 @@ def main(argv: list[str] | None = None) -> int:
         print("Cannot read the page: it is not UTF-8", file=sys.stderr)
         return 3
 
-    findings = scan(text, args.allow)
+    findings = scan(text, args.allow, names)
+    if not name_pattern(names)[0]:
+        print("Note: no --names given, so people's names were not checked.")
     if not findings:
         print("OK: no secrets or personal data patterns found.")
         return 0

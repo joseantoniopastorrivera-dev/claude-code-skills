@@ -5,6 +5,7 @@ a string that looks like a real key and push protection on GitHub never flags it
 """
 
 import sys
+import unicodedata
 from pathlib import Path
 
 import pytest
@@ -171,7 +172,7 @@ def test_a_page_that_is_not_utf8_is_a_usage_error(tmp_path):
     assert scan_page.main([str(page)]) == 3
 
 
-@pytest.mark.parametrize("args", [[], ["page.html", "Clara", "Montes"]])
+@pytest.mark.parametrize("args", [[], ["page.html", "--names", "Clara", "Montes"], ["--names", "Clara", "Montes"]])
 def test_a_wrong_command_line_exits_3_and_never_prints_a_name(capsys, args):
     try:
         code = scan_page.main(args)
@@ -180,3 +181,95 @@ def test_a_wrong_command_line_exits_3_and_never_prints_a_name(capsys, args):
     assert code == 3
     captured = capsys.readouterr()
     assert not {"clara", "montes"} & set((captured.out + captured.err).lower().replace(":", " ").split())
+
+
+NAMES = ["Clara Montes", "Iván Peñalba del Río"]
+
+
+def severities(text, names=NAMES, allowed=()):
+    return {f.severity for f in scan_page.scan(text, list(allowed), names) if f.label == "Person name"}
+
+
+@pytest.mark.parametrize("text", [
+    "Clara Montes", "clara montes", "CLARA MONTES", "Clara avisó del fallo", "la Sra. Montes",
+    "Ivan Penalba", "IVÁN", "Iv&aacute;n", unicodedata.normalize("NFD", "Iván"), "PEÑALBA",
+    "Clara</b> <b>Montes", "Clara&nbsp;Montes", "clara_montes", "claramontes", "@clara.montes92",
+    '<img alt="Clara">', "<!-- Clara -->", "Clara's report",
+])
+def test_a_name_blocks(text):
+    assert "BLOCK" in severities(text)
+
+
+@pytest.mark.parametrize("text", ["una pantalla clara", "los montes de León", "usuario: clara"])
+def test_a_lowercase_word_is_left_to_review(text):
+    assert severities(text) == {"REVIEW"}
+
+
+@pytest.mark.parametrize("text", ["Declara el fallo", "Claramente", "Montesinos", "del", "un tester avisó"])
+def test_other_words_are_not_names(text):
+    assert severities(text) == set()
+
+
+def test_a_name_split_across_lines_still_blocks():
+    assert len([f for f in scan_page.scan("Clara\nMontes", [], NAMES) if f.severity == "BLOCK"]) == 2
+
+
+def test_a_full_name_split_by_tags_blocks_in_lowercase():
+    assert "BLOCK" in severities("clara</b> <b>montes")
+
+
+def test_a_name_of_two_short_words_does_not_match_everything():
+    assert severities("<p>clean</p>", ["Li Wu"]) == set()
+    assert severities("Li Wu", ["Li Wu"]) == {"BLOCK"}
+
+
+def test_a_letter_whose_casefold_grows_is_matched():
+    assert severities("Weiß", ["Weiß"]) == {"BLOCK"}
+
+
+def test_an_allowed_longer_phrase_exempts_only_itself():
+    author = ["Antonio Vega"]
+    assert severities("Autor: Antonio Vega", ["Antonio Gil"], author) == set()
+    assert severities("Antonio avisó", ["Antonio Gil"], author) == {"BLOCK"}
+    assert severities("Antonio Vega y Antonio Gil", ["Antonio Gil"], author) == {"BLOCK"}
+
+
+def test_allow_never_silences_a_name():
+    assert severities("Clara", allowed=["Clara", "Clara y sencilla"]) == {"BLOCK"}
+
+
+def test_short_single_name_is_matched_whole():
+    assert severities("Li lo probó", ["Li"]) == {"BLOCK"}
+    assert severities("Lista", ["Li"]) == set()
+
+
+@pytest.mark.parametrize("names", [[], [""], [" , "]])
+def test_empty_names_match_nothing(names):
+    assert severities("Clara Montes", names) == set()
+
+
+@pytest.mark.parametrize("args", [["--names", "Clara Montes"], ["--names", "Iván, Clara Montes"],
+                                  ["--names", "Iván", "--names", "Clara Montes"]])
+def test_command_line_blocks_and_never_prints_the_name(tmp_path, capsys, args):
+    page = tmp_path / "page.html"
+    page.write_text("<p>clara montes</p>", encoding="utf-8")
+    assert scan_page.main([str(page), *args]) == 2
+    assert "clara" not in capsys.readouterr().out.lower()
+
+
+def test_says_when_names_were_not_checked(tmp_path, capsys):
+    page = tmp_path / "page.html"
+    page.write_text("<p>clean</p>", encoding="utf-8")
+    assert scan_page.main([str(page)]) == 0
+    assert "names were not checked" in capsys.readouterr().out
+
+
+def test_a_preview_never_shows_part_of_a_name(tmp_path, capsys):
+    page = tmp_path / "page.html"
+    page.write_text("<p>anagil@correo.es</p>", encoding="utf-8")
+    scan_page.main([str(page), "--names", "Ana Gil"])
+    assert "ana" not in capsys.readouterr().out.lower()
+
+
+def test_many_tags_after_a_name_do_not_hang_the_scan():
+    assert severities("Clara" + "<>" * 2000 + "x") == {"BLOCK"}
