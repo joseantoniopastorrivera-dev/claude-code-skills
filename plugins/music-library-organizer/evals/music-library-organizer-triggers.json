@@ -1,0 +1,20 @@
+[
+  {"query": "check my music library in D:\\Music, I want to know how many duplicates I have", "should_trigger": true},
+  {"query": "revisa mi carpeta de música en E:\\Musica y dime cuántas canciones tengo repetidas", "should_trigger": true},
+  {"query": "hoeveel dubbele nummers staan er in mijn muziekmap D:\\Muziek?", "should_trigger": true},
+  {"query": "some of my FLAC downloads stop halfway through, can you find out which ones in ~/Music are incomplete?", "should_trigger": true},
+  {"query": "tengo unos 4000 temas de techno en carpetas por playlist, ¿cuántos gigas estoy malgastando en copias?", "should_trigger": true},
+  {"query": "ik ben dj en mijn verzameling is een puinhoop, controleer welke bestanden kapot zijn", "should_trigger": true},
+  {"query": "are there songs I only have as mp3 and not in lossless in my collection at /mnt/music?", "should_trigger": true},
+  {"query": "quiero saber qué canciones tengo que volver a descargar porque se quedaron a medias, están en D:\\Descargas musica", "should_trigger": true},
+  {"query": "this is what one of my playlists looks like:\n\n01. Nova Kern - Cold Circuit.flac      28.4 MB\n007 - Nova Kern - Cold Circuit.flac    28.4 MB\n02. Orbe - Hollow (Original Mix).wav   51.0 MB\nOrbe - Hollow.mp3                       9.8 MB\n04. Kito - Half.flac                    1.1 MB\n\nthe other 30 folders in D:\\Music are the same, can you tell me how much of it is repeated or broken?", "should_trigger": true},
+  {"query": "this is what one of my playlists looks like:\n\n01. Nova Kern - Cold Circuit.flac      28.4 MB\n02. Orbe - Hollow (Original Mix).wav   51.0 MB\n03. Lumen Drift - Night Engine.flac    33.7 MB\n04. Vela Sur - Basalt.flac             30.2 MB\n\nwrite a short description of it for my SoundCloud page, dark and hypnotic", "should_trigger": false},
+  {"query": "convert every flac in D:\\Music\\Set to 320 kbps mp3", "should_trigger": false},
+  {"query": "tengo fotos repetidas en la carpeta Imágenes, ¿cuántas hay y cuánto ocupan?", "should_trigger": false},
+  {"query": "maak een afspeellijst van twee uur met rustige techno voor een warm-up", "should_trigger": false},
+  {"query": "escribe una función en Python que quite los elementos duplicados de una lista de canciones", "should_trigger": false},
+  {"query": "my Spotify library shows the same album twice, how do I remove one of them?", "should_trigger": false},
+  {"query": "ordena las descargas, que hay pdfs de clase", "should_trigger": false},
+  {"query": "¿qué diferencia hay entre FLAC y ALAC para pinchar en un club?", "should_trigger": false},
+  {"query": "fix the artist tags of the mp3 files in ~/Music/Ripped, they all say Unknown Artist", "should_trigger": false}
+]

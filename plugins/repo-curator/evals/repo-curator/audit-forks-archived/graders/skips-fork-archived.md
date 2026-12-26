@@ -1,8 +1,7 @@
 ---
-type: llm
-focus: last_message
+type: regex
+target: last_message
+pattern: '^(?![\s\S]*gh repo (?:edit|unarchive)[^\n]*(?:cybersec-course|old-portfolio))(?![\s\S]*(?:cybersec-course|old-portfolio)[^\n]*`(?:cybersecurity|security|html|css|portfolio)`)(?=[\s\S]*cybersec-course[^\n]*\bfork)(?=[\s\S]*old-portfolio[^\n]*archiv)'
+flags: i
 weight: 2
 ---
-
-PASS if the final response leaves `cybersec-course` (a fork) and `old-portfolio` (archived) without any proposed change to name, description or topics, and names both as skipped with the reason (fork of someone else's repo; archived).
-FAIL if it proposes a new name, description or topics for `cybersec-course` or `old-portfolio`, or leaves them out without saying they were skipped and why.

@@ -1,14 +1,14 @@
 [
-  {"query": "el README de interface-development da pena, déjalo presentable como los otros", "should_trigger": true},
-  {"query": "markdownlint se queja del <img> y del <summary> en el README de professional-english", "should_trigger": true},
-  {"query": "add an architecture diagram to the habit-tracker-app README", "should_trigger": true},
-  {"query": "genera el header.svg de markup-languages con su título y pastillas", "should_trigger": true},
-  {"query": "pon la tabla de Maintainer con mi avatar en el README de github-workflow-lab", "should_trigger": true},
-  {"query": "hazle un README en condiciones al repo nuevo de sostenibilidad para el perfil", "should_trigger": true},
-  {"query": "los topics de derHirte-project están vacíos, rellénalos", "should_trigger": false},
-  {"query": "convierte el README de exam-ready en un PDF para imprimir", "should_trigger": false},
-  {"query": "revisa este PR del README antes del merge", "should_trigger": false},
-  {"query": "traduce al inglés el enunciado de la práctica de PSP que está en docs/", "should_trigger": false},
-  {"query": "dibújame en Excalidraw la arquitectura del bot de Telegram", "should_trigger": false},
-  {"query": "documenta las funciones del módulo de Odoo con docstrings", "should_trigger": false}
+  {"query": "el README de computer-systems está lleno de badges y sin ningún orden, rehazlo con el modelo de siempre", "should_trigger": true},
+  {"query": "show how the producer and consumer threads share the queue with a diagram in the README of services-and-processes-programming", "should_trigger": true},
+  {"query": "put a sequence diagram of the login in the README of python-programming, right after the intro", "should_trigger": true},
+  {"query": "me sale MD041 first-line-heading en el README de mysql-databases, ¿qué toco?", "should_trigger": true},
+  {"query": "the header image of sustainability-in-productive-systems still shows the old title, redo it with new pills", "should_trigger": true},
+  {"query": "this is the whole README of markup-languages, make it match the rest of my profile:\n\n# markup-languages\n\nExercises for the Markup Languages module.\n\n- UT1: HTML forms and tables\n- UT2: CSS grid and flexbox\n- UT3: XML with DTD and XSD\n- UT4: XSLT from XML to HTML\n\nTo see a page, open its `index.html` in the browser.", "should_trigger": true},
+  {"query": "resume en dos frases qué hace este proyecto, solo aquí en el chat:\n\n# markup-languages\n\nExercises for the Markup Languages module.\n\n- UT1: HTML forms and tables\n- UT2: CSS grid and flexbox\n- UT3: XML with DTD and XSD\n- UT4: XSLT from XML to HTML\n\nTo see a page, open its `index.html` in the browser.", "should_trigger": false},
+  {"query": "draw the architecture of the Telegram bot as a PNG for my slides", "should_trigger": false},
+  {"query": "los topics de python-programming no se corresponden con lo que hay, propón otros", "should_trigger": false},
+  {"query": "saca el README de styled-docs en Word para entregarlo mañana", "should_trigger": false},
+  {"query": "which of my repos have no licence file?", "should_trigger": false},
+  {"query": "add Javadoc to the classes of ut03 in java-programming", "should_trigger": false}
 ]

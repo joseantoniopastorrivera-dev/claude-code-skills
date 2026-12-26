@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: apply-approved-table
+description: The user approves a table with four About rows and one rename. The agent applies the About rows with a simulated gh, lists the repos again, reports the one that did not keep its topics, and asks for the rename separately.
+context:
+  scaffold_script: fixture.sh

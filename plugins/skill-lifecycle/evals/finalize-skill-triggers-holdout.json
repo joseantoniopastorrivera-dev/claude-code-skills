@@ -1,14 +1,14 @@
 [
-  {"query": "job-applications ya está acabada, ciérrala con todo", "should_trigger": true},
-  {"query": "wrap up the organize-files skill: report, README and version", "should_trigger": true},
-  {"query": "haz el informe bilingüe de phased-development, que ya está terminada", "should_trigger": true},
-  {"query": "repo-curator is finished; run the closing checks before I publish it", "should_trigger": true},
-  {"query": "pasa la skill explain-repo a la 0.3.0 con su informe y su README al día", "should_trigger": true},
-  {"query": "tag and release exam-ready now that it is closed", "should_trigger": true},
-  {"query": "escríbeme una skill nueva para renombrar mis fotos", "should_trigger": false},
-  {"query": "the forge log of styled-docs has no RED section, run the baseline", "should_trigger": false},
-  {"query": "publica en Agensi la versión Pro de job-applications", "should_trigger": false},
-  {"query": "convierte este informe de prácticas a PDF con índice", "should_trigger": false},
-  {"query": "el CI de macOS ha fallado en el repo de skills, mira por qué", "should_trigger": false},
-  {"query": "explícame qué hace la skill finalize-skill", "should_trigger": false}
+  {"query": "github-presentation ya no necesita más cambios, déjala lista para publicar", "should_trigger": true},
+  {"query": "exam-ready is complete: close the skill and leave the README ready", "should_trigger": true},
+  {"query": "necesito el informe de la skill repo-curator en español y en inglés", "should_trigger": true},
+  {"query": "sube music-library-organizer a la 1.4.0 y actualiza su informe y su README", "should_trigger": true},
+  {"query": "publica la release de organize-files, que el cierre ya está en main", "should_trigger": true},
+  {"query": "he terminado esta skill, haz el cierre completo:\n\n---\nname: lab-report\ndescription: Writes lab reports from measurements. Use whenever the user asks for a lab report.\n---\n\n# Lab report\n\nRead the table | write the report.\n", "should_trigger": true},
+  {"query": "styled-docs doesn't load when I ask for a Word file, fix its description", "should_trigger": false},
+  {"query": "quiero crear una skill que resuma los vídeos de clase", "should_trigger": false},
+  {"query": "resume en tres líneas para qué sirve esta skill:\n\n---\nname: lab-report\ndescription: Writes lab reports from measurements. Use whenever the user asks for a lab report.\n---\n\n# Lab report\n\nRead the table | write the report.\n", "should_trigger": false},
+  {"query": "haz el informe de la práctica 4 de PSP con portada", "should_trigger": false},
+  {"query": "cierra la issue 12 de github-workflow-lab, que ya está resuelta", "should_trigger": false},
+  {"query": "sube la versión de mi app de Android a la 2.0 en build.gradle", "should_trigger": false}
 ]

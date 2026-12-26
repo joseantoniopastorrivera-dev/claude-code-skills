@@ -5,6 +5,7 @@ overrides are merged on top, so every build of the same document applies the sam
 """
 
 import copy
+import difflib
 import json
 from pathlib import Path
 
@@ -72,32 +73,101 @@ def apply_set(config: dict, assignment: str) -> dict:
         raise ValueError(f"--set needs key=value, got {assignment!r}")
     dotted, raw = assignment.split("=", 1)
     keys = dotted.strip().split(".")
-    patch = parse_value(raw)
+    patch = check_value(keys, raw)
     for key in reversed(keys):
         patch = {key: patch}
     return deep_merge(config, patch)
+
+
+def check_value(keys: list, raw: str):
+    """The value of a --set, or a ValueError when the rule does not exist or takes another kind."""
+    name, default = ".".join(keys), DEFAULTS
+    for key in keys:
+        if keys[0] == "meta" and len(keys) == 2 and default is DEFAULTS["meta"]:
+            default = ""                     # the user may add their own meta fields
+        elif isinstance(default, dict) and key in default:
+            default = default[key]
+        else:
+            near = difflib.get_close_matches(key, default if isinstance(default, dict) else [], n=1)
+            raise ValueError(f"unknown rule {name!r}" + (f"; did you mean {near[0]!r}?" if near else ""))
+    if isinstance(default, dict):
+        raise ValueError(f"{name} is a group; set one of " + ", ".join(f"{name}.{k}" for k in default))
+    return check_kind(name, default, parse_value(raw), raw)
+
+
+def check_kind(name: str, default, value, raw: str):
+    """value when it is of the kind of default; a ValueError when it is not."""
+    if isinstance(default, str):
+        return value if isinstance(value, str) else raw      # meta.date=2026 is text
+    if isinstance(default, bool) and not isinstance(value, bool):
+        raise ValueError(f"{name} takes true or false, got {raw!r}")
+    if isinstance(default, (int, float)) and not isinstance(default, bool) \
+            and (isinstance(value, bool) or not isinstance(value, (int, float))):
+        raise ValueError(f"{name} takes a number, got {raw!r}")
+    return value
+
+
+def check_saved(saved, base: dict = DEFAULTS, prefix: str = "") -> dict:
+    """The rules of a saved file, or a ValueError when one takes another kind. A rule that does
+    not exist is let through: 0.1.0 saved the misspelt ones, and they change nothing."""
+    if not isinstance(saved, dict):
+        raise ValueError(f"{prefix.rstrip('.') or 'the saved config'} is a group of rules, got {saved!r}")
+    out = {}
+    for key, value in saved.items():
+        default = base.get(key, "" if base is DEFAULTS["meta"] else None)
+        if isinstance(default, dict):
+            value = check_saved(value, default, f"{prefix}{key}.")
+        elif default is not None:
+            value = check_kind(prefix + key, default, value, "" if value is None else str(value))
+        out[key] = value
+    return out
+
+
+def changes_from(base: dict, config: dict) -> dict:
+    """The part of config that differs from base, key by key."""
+    out = {}
+    for key, value in config.items():
+        if isinstance(value, dict) and isinstance(base.get(key), dict):
+            value = changes_from(base[key], value)
+            if value:
+                out[key] = value
+        elif key not in base or base[key] != value:
+            out[key] = value
+    return out
+
+
+def profile_config(doc_type: str) -> dict:
+    """Defaults plus the rules of one document type."""
+    path = PROFILES_DIR / f"{doc_type}.json"
+    if not path.exists():
+        raise ValueError(f"unknown type {doc_type!r}; known: " + ", ".join(list_types()))
+    profile = json.loads(path.read_text(encoding="utf-8"))
+    profile.pop("label", None)
+    return deep_merge(DEFAULTS, profile)
 
 
 def load_config(doc_type=None, config_file=None, sets=(), front_matter=None) -> dict:
     """Build the final config: defaults < type profile < saved config < front matter < --set."""
     saved = {}
     if config_file and Path(config_file).exists():
-        saved = json.loads(Path(config_file).read_text(encoding="utf-8"))
+        saved = check_saved(json.loads(Path(config_file).read_text(encoding="utf-8")))
     doc_type = doc_type or saved.get("type")
     if not doc_type:
         raise ValueError("choose a document type: " + ", ".join(list_types()))
-    profile_path = PROFILES_DIR / f"{doc_type}.json"
-    if not profile_path.exists():
-        raise ValueError(f"unknown type {doc_type!r}; known: " + ", ".join(list_types()))
-    profile = json.loads(profile_path.read_text(encoding="utf-8"))
-    profile.pop("label", None)
-    config = deep_merge(DEFAULTS, profile)
+    config = profile_config(doc_type)
+    old_type = saved.get("type")
+    if old_type and old_type != doc_type and old_type in list_types():
+        # The saved file holds every rule of its type; keep only what the user changed in it.
+        saved = changes_from(profile_config(old_type), saved)
     config = deep_merge(config, saved)
     config["type"] = doc_type
     if front_matter:
         config = deep_merge(config, {"meta": front_matter})
     for assignment in sets:
         config = apply_set(config, assignment)
+    depth = config["toc"]["depth"] if isinstance(config["toc"], dict) else None
+    if depth not in range(1, 7) or isinstance(depth, bool):
+        raise ValueError("toc.depth goes from 1 to 6: the table of contents is always on")
     return config
 
 
@@ -106,7 +176,7 @@ FORMATS = ("pdf", "docx", "odt")
 
 def parse_formats(value) -> list:
     """'pdf,docx' or ["pdf"] -> ["pdf", "docx"], in a fixed order; unknown names are an error."""
-    items = value.split(",") if isinstance(value, str) else list(value or [])
+    items = value.split(",") if isinstance(value, str) else value if isinstance(value, list) else []
     chosen = {str(f).strip().lower() for f in items if str(f).strip()}
     unknown = chosen - set(FORMATS)
     if unknown or not chosen:
