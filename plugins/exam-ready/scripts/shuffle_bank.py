@@ -2,8 +2,9 @@
 
 Reads a study guide in the format of check_bank.py, reorders each question's
 options so every letter is right about equally often with no long runs, and
-rewrites the solutions table to match: the answer letter and every "x)"
-mentioned in the reason. Options such as "all of the above" or "todas las
+rewrites the solutions table to match: the answer letter and every "x)" or
+"la x", "option x"… mentioned in the reason. An option moves whole, with its
+extra lines and code. Options such as "all of the above" or "todas las
 anteriores" keep their place. Writes a NEW file; the input is never touched.
 
 Usage:
@@ -23,35 +24,12 @@ import check_bank as cb  # noqa: E402
 
 FIXED = re.compile(r"\b(todas|ninguna|ambas|all|none|both)\b.*\b(anteriores|above|correctas|correct)\b"
                    r"|^(todas|ninguna|ambas) (son|las)|^(all|none|both) of", re.IGNORECASE)
-LETTER_REF = re.compile(r"\b([a-z])\)")
+# "a", "e" and "o" are also words: alone they only count before punctuation or a few verbs
+LETTER = r"[*`\"'«“]*(?:[b-df-np-z]\b|[aeo]\b(?=[*`\"'»”]*\s*(?:[.,;:)!?]|$|(?:es|era|no|is|was|y|o|and|or)\b)))[*`\"'»”]*"
+LETTER_REF = re.compile(r"\b[a-z]\)|\b(?i:la|opción|letra|respuesta|option|letter|answer)\s+"
+                        rf"{LETTER}(?:(?:,\s*|\s+(?:y|o|and|or)\s+){LETTER})*")
 SOLUTION_CELL = re.compile(r"^(\s*\|\s*\d+\s*\|\s*\**)([a-zA-Z])")
 MAX_RUN = 2  # never put the same right letter more than twice in a row
-
-
-def locate(lines: list[str]) -> tuple[dict[int, list[int]], dict[int, int]]:
-    """Line indexes of each question's options and of each solution row."""
-    options: dict[int, list[int]] = {}
-    solutions: dict[int, int] = {}
-    current, in_code, in_solutions = None, False, False
-    for i, line in enumerate(lines):
-        s = line.strip()
-        if s.startswith("```"):
-            in_code = not in_code
-            continue
-        if in_code:
-            continue
-        if m := cb.QUESTION.match(s):
-            current = int(m.group(1))
-            options[current] = []
-        elif in_solutions and (m := cb.SOLUTION.match(s)):
-            solutions[int(m.group(1))] = i
-            current = None
-        elif cb.HEADING.match(s):
-            current = None
-            in_solutions = "solu" in s.lower()
-        elif current is not None and cb.OPTION.match(s):
-            options[current].append(i)
-    return options, solutions
 
 
 def pick_target(allowed: list[int], counts: Counter, recent: list[int], rng: random.Random) -> int:
@@ -66,14 +44,14 @@ def shuffle(text: str, n_options: int, seed: int) -> tuple[str, Counter, Counter
     if errors:
         raise ValueError("the bank has errors; fix them first:\n" + "\n".join(errors))
     lines = text.split("\n")
-    options, solutions = locate(lines)
+    questions, solutions = cb.layout(text)
     rng = random.Random(seed)
     letters = [chr(97 + i) for i in range(n_options)]
     before, after, recent = Counter(), Counter(), []
 
-    for number in sorted(options):
-        idx = options[number]
-        texts = [cb.OPTION.match(lines[i].strip()).group(2) for i in idx]
+    for number in sorted(questions):
+        spans = questions[number].options
+        texts = [cb.OPTION.match(lines[a].strip()).group(2) for a, _ in spans]
         sol_line = lines[solutions[number]]
         right = letters.index(cb.SOLUTION.match(sol_line.strip()).group(2).lower())
         before[right] += 1
@@ -94,14 +72,19 @@ def shuffle(text: str, n_options: int, seed: int) -> tuple[str, Counter, Counter
         after[target] += 1
         recent.append(target)
 
-        for new_pos, line_i in enumerate(idx):
-            indent = lines[line_i][: len(lines[line_i]) - len(lines[line_i].lstrip())]
-            lines[line_i] = f"{indent}{letters[new_pos]}) {texts[order[new_pos]]}"
+        moved: list[str] = []
+        for new_pos, (start, end) in enumerate(spans):
+            old_start, old_end = spans[order[new_pos]]
+            indent = lines[start][: len(lines[start]) - len(lines[start].lstrip())]
+            gap_end = spans[new_pos + 1][0] if new_pos + 1 < len(spans) else end
+            moved += [f"{indent}{letters[new_pos]}) {texts[order[new_pos]]}", *lines[old_start + 1:old_end],
+                      *lines[end:gap_end]]
+        lines[spans[0][0]:spans[-1][1]] = moved  # same number of lines, so the other ranges still hold
         new_letter = {letters[old]: letters[new] for new, old in enumerate(order)}
         row = SOLUTION_CELL.sub(lambda m: m.group(1) + letters[target], sol_line, count=1)
         cells = row.split("|")
-        # cells: ['', ' N ', ' x ', ' reason ', ''] -> remap "x)" only inside the reason
-        cells[3] = LETTER_REF.sub(lambda m: new_letter.get(m.group(1), m.group(1)) + ")", cells[3])
+        # cells: ['', ' N ', ' x ', ' reason ', ''] -> remap the letters only inside the reason
+        cells[3] = LETTER_REF.sub(lambda ref: re.sub(r"\b[a-z]\b", lambda m: new_letter.get(m[0], m[0]), ref[0]), cells[3])
         lines[solutions[number]] = "|".join(cells)
     return "\n".join(lines), before, after
 
@@ -119,7 +102,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.out.resolve() == args.guide.resolve():
         parser.error("--out must be a different file: the input is never overwritten")
     try:
-        result, before, after = shuffle(args.guide.read_text(encoding="utf-8"), args.options, args.seed)
+        if args.out.exists():
+            raise ValueError(f"{args.out} already exists: choose another --out")
+        result, before, after = shuffle(args.guide.read_text(encoding="utf-8-sig"), args.options, args.seed)
     except ValueError as exc:
         print(f"ERROR   {exc}")
         return 2
