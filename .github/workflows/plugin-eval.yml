@@ -49,6 +49,14 @@ jobs:
           node-version: "24"
       - run: npm install -g @anthropic-ai/claude-code
 
+      # The plugins' scripts run inside the cases and need their Python packages.
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: python -m pip install -r requirements-dev.txt
+
       # The Bash sandbox: bubblewrap and socat, and Ubuntu's AppArmor restriction on
       # user namespaces lifted so bubblewrap can start (code.claude.com/docs/en/sandboxing).
       # The sysctl alone lets bwrap start but not the nested user namespace that Claude
@@ -69,6 +77,10 @@ jobs:
           PROFILE
           sudo apparmor_parser -r /etc/apparmor.d/bwrap
           bwrap --unshare-user --dev-bind / / -- unshare --user --map-root-user true
+          # The agent may call either name, and sees only what bubblewrap lets through.
+          for py in python python3; do
+            bwrap --unshare-user --ro-bind / / --dev /dev -- "$py" -c 'import docx, PIL, mutagen'
+          done
 
       - name: Run the eval suite
         env:

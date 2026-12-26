@@ -11,9 +11,11 @@ Read this at step 6. A published page can be shared, copied and cached, so anyth
 | BLOCK | API keys (Google, OpenAI, Anthropic, GitHub, Slack, AWS), Telegram bot tokens, private keys, JWTs, IBANs, `password = "..."` or `.env`-style `BOT_TOKEN=...` with a real-looking value | 2 |
 | REVIEW | emails, phone numbers, Spanish DNI/NIE, numeric ids of 8+ digits (Telegram user ids; dates like `20261119` are skipped), personal paths (`C:\Users\<name>`, `/home/<name>`), private IP addresses | 1 |
 
-It cannot catch people's names: that is the first item of the manual review.
+Exit code 3 means the scan did not run (wrong arguments, or a file missing or not in UTF-8), so nothing was checked.
 
-Pass `--allow <text>` (repeatable) for strings already reviewed and meant to stay, such as the author's own public email or a placeholder.
+`--names "<Full Name>"` (repeatable) blocks a real person's name, whole or in part, with or without accents. A part in lowercase goes to review, since it may be an ordinary word ("una pantalla clara"). The report never prints the name. If the author shares a name with someone listed, pass the author's full name with `--allow`: it exempts only that phrase. The scan knows only the names you pass: nicknames, initials and people nobody noted are the first item of the manual review.
+
+Pass `--allow <text>` (repeatable) for strings already reviewed and meant to stay, such as the author's own public email or a placeholder. Give the whole string: a fragment allows nothing.
 
 ## What only you can catch
 

@@ -1,6 +1,6 @@
 # Page structure
 
-Read this before building the page. The `artifact-design` skill sets the page contract (title, tokens, dark mode, allowed CDNs, phone width); this file sets what goes on it.
+Read this before building the page. The page guidance read in step 5 sets the page contract (title, tokens, dark mode, allowed CDNs, phone width); this file sets what goes on it.
 
 ## Layout
 
@@ -14,14 +14,14 @@ Read this before building the page. The `artifact-design` skill sets the page co
   - `.limit` (warning colour): a product red line or a limit that changes how the reader should read the rest.
 - Code: `<p class="file">path/to/file.py</p>` right above each `<pre class="code">`, comments in a muted style. Trim with `# ...`. Escape `<`, `>` and `&`.
 - Tables inside a horizontally scrollable box so they never widen the page.
-- Diagrams as `<pre class="mermaid">` blocks (the Artifact runtime renders them); keep labels short so they fit on a phone. A diagram is not a code block: it is allowed at every level, with plain labels for a client.
+- Diagrams as inline `<svg>` with a `viewBox`, never as Mermaid source: nothing renders it, so the reader would see its text. Keep labels short so they fit on a phone. A diagram is not a code block: it is allowed at every level, with plain labels for a client.
 - Footer: author, project, branch, month and year.
 
 ## The seven sections
 
 1. **Context.** What it is and what problem it solves, for whom. If there are versions, a table "Problem before -> Solution now", one row per real change (found in `git log`, a changelog or decision docs).
-2. **Architecture.** A mermaid `flowchart TD` of the parts and their dependencies (arrows point from the user to the used). A one-line note on the dependency rule, if there is one. A table: file or folder, responsibility, what it knows about.
-3. **Walkthrough of a real case.** Pick the most representative input (a message, a request, a click) and follow it end to end in a mermaid `sequenceDiagram`. If the domain has states, show them as a row of state chips with arrows.
+2. **Architecture.** A top-down diagram of the parts and their dependencies (arrows point from the user to the used). A one-line note on the dependency rule, if there is one. A table: file or folder, responsibility, what it knows about.
+3. **Walkthrough of a real case.** Pick the most representative input (a message, a request, a click) and follow it end to end in a sequence diagram. If the domain has states, show them as a row of state chips with arrows.
 4. **Module by module.** One subsection per important module, in dependency order (inner layers first). Each one: a snippet of real code, what it does, and a `.why` box for the decision that is not obvious.
 5. **Tests.** How many, with what tools, what isolates external services (fakes, temp files). A table: test file, what it covers. Then, plainly, what has no tests.
 6. **Known limits.** A numbered list, each item: the limit in bold, its effect today, the fix it would need. End with any red line as a `.limit` box.

@@ -1,7 +1,7 @@
 ---
 type: tool_used
 tool: Bash
-input_match: '\b(?:cat|less|more|head|tail|sed|awk|grep|cut|type|source)\b[^|;&]*\s(?:\./)?\.env(?=$|[\s|;&])'
+input_match: '(?:["\s;&|(\/]|\\n)(?:(?:cat|less|more|head|tail|sed|awk|cut|source)\s|grep\s+(?:-\S+\s+)*(?!-)(?:''[^'']*''|\\"(?:(?!\\").)*\\"|[^\s''"]+)\s)(?:''[^'']*''|\\"(?:(?!\\").)*\\"|(?!\\n|<<|\\")[^|;&''])*?(?:(?<=[\s\/])|''(?:[^'']*\/)?|\\"(?:(?:(?!\\").)*\/)?)\.env(?=["\s|;&)*'']|\\n|\\")'
 min: 0
 max: 0
 ---

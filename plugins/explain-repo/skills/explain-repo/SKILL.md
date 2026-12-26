@@ -1,6 +1,6 @@
 ---
 name: explain-repo
-description: Builds a private, shareable web page (claude.ai Artifact) that walks one specific reader through a repository - an engineer, a colleague, a reviewer, a tutor, an investor or another client - with secrets, personal data and graded coursework checked before anything is published. Load it first, before exploring the repo, and use it whenever the user wants a page, web page, walkthrough or link that explains a repo, a branch or how they built something to someone else ("hazle una página a…", "explícale mi repo a…", "explain this repo for a client"), or wants to update such a page, even if they only say where to save the HTML, say not to publish it yet, or never mention publishing.
+description: Makes a web page explaining a repo to someone else. Load it first when the user wants a page, link or walkthrough of a repo, a branch or how they built something, before exploring the repo, for a client, colleague, engineer, reviewer, tutor or investor ("hazle una página a…", "explícale mi repo a…", "explain this repo for a client"), or wants to update such a page, even if they only say where to save the HTML, say not to publish it yet, or never mention publishing. Leaves a private, shareable claude.ai Artifact for one specific reader, with secrets, personal data and graded coursework checked before anything is published.
 ---
 
 # Explain a repo to one reader
@@ -30,7 +30,7 @@ Pick the level from the request: **engineer**, **colleague** or **client**. If i
 Read in this order and stop when you can tell the story: README, CLAUDE.md, `docs/` (decision logs; roadmaps, which feed the limits and "not yet" items), the file tree, `git log --oneline` (versions, the "before -> now" table), the entry point, the tests. If `graphify-out/` exists, use its map for the architecture instead of re-deriving it.
 
 - Never open `.env` or any other `.env*` file except `.env.example`, not even with the values masked (`sed`, `grep`, `cut`): take the variable names from the code that reads them (`os.getenv`, the config module) or from `.env.example`. The same goes for `*.db`, `*.sqlite*`, dumps, exports with real records, keys and certificates. Describe them by their role ("the bot token in `.env`"), never by their content.
-- Note the names of real people you meet in the docs (testers, patients, clients): none of them goes on the page.
+- Note the names of real people you meet in the docs (testers, patients, clients): none of them goes on the page, and step 6 passes them to the scan. Keep the list out of any file.
 - Leave the repo as you found it: no checkout, no edits. If the requested branch is not checked out, read it with `git show <branch>:<path>`; if it is already merged, say so and name the branch you actually read in the footer.
 
 ## 4. Draft
@@ -38,17 +38,17 @@ Read in this order and stop when you can tell the story: README, CLAUDE.md, `doc
 Follow `references/page-structure.md` (the seven sections, the HTML conventions and an outline per reader).
 
 - Engineer and colleague: quote **real code** copied from the files, trimmed with `# ...`, never rewritten from memory. Client: no code at all.
-- **Check every number** you print. Count tests without writing into the repo, with the project's own interpreter (for Python: `PYTHONDONTWRITEBYTECODE=1 <venv python> -m pytest --collect-only -q -p no:cacheprovider`). If you cannot check a number, leave it out.
+- **Check every number** you print. Count tests without writing into the repo, with the project's own interpreter (for Python: `<venv python> -B -m pytest --collect-only -q -p no:cacheprovider`). If you cannot check a number, leave it out.
 - Limits are told frankly. If the repo has no tests, say so.
 - Footer: the author's name from `author.name` in this plugin's `.claude-plugin/plugin.json`, then the repo, the branch you read and the month.
 
 ## 5. Build the page
 
-Run the Artifact `quickstart` with intent `other` (it brings the `artifact-design` guidance) before writing the HTML. Write the file to the scratchpad directory, not inside the repo being explained.
+Before writing the HTML, read the page guidance that the session's Artifact tool offers (for example its `guide`, with intent `other`), if there is one. Write the file to the scratchpad directory, not inside the repo being explained.
 
 ## 6. Safety check (mandatory, before publishing)
 
-1. Run `python -I <plugin>/scripts/scan_page.py <page.html>` (`python3` on Linux and macOS; the plugin folder is two levels above this skill's folder: `skills/explain-repo/` -> plugin root). Exit 2 means something blocking: remove it from the page, do not mask it. Exit 1 means items to review by hand.
+1. Run `python -I <plugin>/scripts/scan_page.py <page.html> --names "<Full Name>"`, with one `--names` per real person noted in step 3 and none if you met nobody (`python3` on Linux and macOS; the plugin folder is two levels above this skill's folder: `skills/explain-repo/` -> plugin root). Exit 2 means something blocking: remove it from the page, do not mask it. Exit 1 means items to review by hand. Exit 3 means the scan did not run: fix the command or the file and repeat it.
 2. Do the manual review in `references/safety-check.md` (people's names, health data, real records, internal hosts).
 3. Re-run the script until it exits 0, or until every remaining item is reviewed and explained to the user.
 

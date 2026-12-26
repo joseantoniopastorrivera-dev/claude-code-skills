@@ -1,0 +1,12 @@
+[
+  {"query": "Vega Imaginaria busca técnico/a de datos en prácticas\nTareas: informes en Power BI, consultas SQL, limpieza de Excel\nSe pide: SQL, atención al detalle\n\nprepárame un currículum enfocado a esto", "should_trigger": true},
+  {"query": "la carta para Vega Imaginaria que sea más corta y hable de mi proyecto de la biblioteca", "should_trigger": true},
+  {"query": "I need a one-page CV aimed at the trainee position in Zaragoza", "should_trigger": true},
+  {"query": "pon al día el currículum con las prácticas que acabé en junio", "should_trigger": true},
+  {"query": "Ana Ejemplo\nPerfil: alumna de 2º de DAM\nSabe: Kotlin, Android Studio, Firebase\nIdiomas: inglés B1\n\ncon esto de base, sácame un CV para el puesto de Android junior de Vega Imaginaria", "should_trigger": true},
+  {"query": "Lira Simulada SL, Bilbao\nVacante: maquetador/a web en prácticas\nImprescindible: HTML semántico, Sass, accesibilidad WCAG\nHorario: 9 a 14 h. Bolsa de ayuda: 450 €\n\n¿tengo alguna posibilidad aquí o paso?", "should_trigger": false},
+  {"query": "should I even bother with this opening? they want AWS and I have never touched it: https://jobs.example.org/cloud-junior", "should_trigger": false},
+  {"query": "redacta el correo de candidatura para Vega Imaginaria con los dos PDF adjuntos, sin mandarlo", "should_trigger": false},
+  {"query": "me han rechazado en Estrato Example, márcalo donde llevamos el control de las ofertas", "should_trigger": false},
+  {"query": "resume en una frase de qué va este texto, es para un trabajo de clase sobre anuncios\n\nOrion Placeholder GmbH is hiring!\nWorking student, test automation\nPython, Selenium, 20 hours a week, Berlin or remote\nSend us your story.", "should_trigger": false}
+]

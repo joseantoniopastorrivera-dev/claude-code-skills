@@ -1,0 +1,12 @@
+[
+  {"query": "Lira Simulada SL, Bilbao\nVacante: maquetador/a web en prácticas\nImprescindible: HTML semántico, Sass, accesibilidad WCAG\nHorario: 9 a 14 h. Bolsa de ayuda: 450 €\n\n¿tengo alguna posibilidad aquí o paso?", "should_trigger": true},
+  {"query": "Backend trainee, Vega Imaginaria (Zaragoza)\nStack: Kotlin, PostgreSQL, CI/CD\nWe expect: first experience with any JVM language, team spirit\nDuration: 3 months, paid\n\nwhat am I missing for this?", "should_trigger": true},
+  {"query": "mi tutor me ha mandado este enlace de una empresa para la FCT, ¿qué tal me va? https://practicas.example.net/vega-imaginaria", "should_trigger": true},
+  {"query": "compara lo que pide esta vacante con lo que sé hacer: https://trabajo.example.net/v/7731", "should_trigger": true},
+  {"query": "should I even bother with this opening? they want AWS and I have never touched it: https://jobs.example.org/cloud-junior", "should_trigger": true},
+  {"query": "Vega Imaginaria busca técnico/a de datos en prácticas\nTareas: informes en Power BI, consultas SQL, limpieza de Excel\nSe pide: SQL, atención al detalle\n\nprepárame un currículum enfocado a esto", "should_trigger": false},
+  {"query": "pon al día el currículum con las prácticas que acabé en junio", "should_trigger": false},
+  {"query": "Vega Imaginaria me pide en su web:\n- Nombre y correo\n- Motivación (máx. 500 caracteres)\n- Portfolio\n- Turno preferido\nya tenemos los pdf, déjamelo relleno y yo le doy a enviar", "should_trigger": false},
+  {"query": "resume en una frase de qué va este texto, es para un trabajo de clase sobre anuncios\n\nOrion Placeholder GmbH is hiring!\nWorking student, test automation\nPython, Selenium, 20 hours a week, Berlin or remote\nSend us your story.", "should_trigger": false},
+  {"query": "escribe una oferta de empleo ficticia para practicar expresiones regulares", "should_trigger": false}
+]

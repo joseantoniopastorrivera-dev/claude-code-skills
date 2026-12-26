@@ -13,6 +13,7 @@ from docx import Document as new_docx
 from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK, WD_TAB_ALIGNMENT, WD_TAB_LEADER
+from docx.image.exceptions import InvalidImageStreamError, UnexpectedEndOfFileError, UnrecognizedImageError
 from docx.opc.constants import RELATIONSHIP_TYPE as RT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
@@ -41,8 +42,11 @@ class Writer:
         self.headings = []         # dicts: level, number, text, bookmark, compact
         self.note_order = []       # footnote ids in order of first call
         self.note_calls = set()
+        self.note_marks = []       # bookmark each note goes back to, in the order of note_order
+        self.open_heading = ""     # bookmark of the heading being written
         self.warnings = []
         self.internal_links = 0
+        self.link_targets = set()  # bookmarks some link points to
         self.compact_level = 0     # >0 while inside a .compact section
         self.title_from_h1 = False
         self.forbidden_emojis = []  # emojis found while forbid_emojis is on, in order
@@ -117,6 +121,7 @@ class Writer:
             blocks.pop(0)
         counters = [0] * 7
         seen = {}
+        explicit = set()           # {#id} anchors: they win over the automatic ones
         for block in blocks:
             if block.kind != "heading":
                 continue
@@ -136,9 +141,14 @@ class Writer:
                 slug = f"{slug}-{seen[slug]}"
             else:
                 seen[slug] = 0
-            self.anchors[slug] = name
-            if block.attrs.get("id"):
-                self.anchors[block.attrs["id"]] = name
+            if slug not in explicit:
+                self.anchors[slug] = name
+            own_id = block.attrs.get("id")
+            if own_id in explicit:
+                self.warnings.append(f"two sections share {{#{own_id}}}: links go to the first one")
+            elif own_id:
+                explicit.add(own_id)
+                self.anchors[own_id] = name
             block.attrs["bookmark"] = name
             block.attrs["number"] = number
             self.headings.append({"level": block.level, "number": number, "text": text, "bookmark": name})
@@ -216,7 +226,7 @@ class Writer:
     def write_toc(self):
         depth = self.config["toc"]["depth"]
         entries = [h for h in self.headings if h["level"] <= depth]
-        if self.parsed.footnotes and self.config["notes"]["enabled"]:
+        if self.config["notes"]["enabled"] and called_notes(self.parsed):
             self.notes_bookmark = self.new_bookmark_name("h")
             entries.append({"level": 1, "number": "", "text": self.text["notes"], "bookmark": self.notes_bookmark})
         self.toc_entries = len(entries)
@@ -227,9 +237,8 @@ class Writer:
             level = min(entry["level"] - top + 1, 4)
             p = self.doc.add_paragraph(style=f"SD TOC {level}")
             label = f"{entry['number']}  {entry['text']}" if entry["number"] else entry["text"]
-            link = add_internal_link(p, entry["bookmark"])
+            link = self.internal_link(p, entry["bookmark"])
             self.emit_text(p, label, target=link, link_look=False)
-            self.internal_links += 1
             if self.config["toc"]["page_numbers"]:
                 p.add_run("\t")
                 # The field result is a token: aoo_convert.py swaps it for a live page-number
@@ -247,8 +256,10 @@ class Writer:
 
     def write_block(self, container, block):
         kind = block.kind
-        if kind == "heading":
+        if kind == "heading" and "bookmark" in block.attrs:
             self.write_heading(block)
+        elif kind == "heading":                  # inside a quote: bold text, not a section
+            self.add_runs(container.add_paragraph(), block.text, size=self.body_size(), bold=True)
         elif kind == "para":
             p = container.add_paragraph()
             self.add_runs(p, block.text, size=self.body_size())
@@ -280,15 +291,18 @@ class Writer:
         start = add_bookmark_start(p, block.attrs["bookmark"], self.next_id())
         if number:
             p.add_run(number + "  ")
+        self.open_heading = block.attrs["bookmark"]
         self.add_runs(p, block.text)
+        self.open_heading = ""
         add_bookmark_end(p, start)
         if compact:
             self.compact_level = block.level
 
     def write_list(self, container, block):
         counters = [0, 0]
-        for depth, ordered, text in block.items:
-            counters[depth] += 1
+        for depth, ordered, text, number in block.items:
+            # A list starts at the number written in the Markdown; bullets in between restart it.
+            counters[depth] = (counters[depth] + 1 if counters[depth] else number) if ordered else 0
             if depth == 0:
                 counters[1] = 0
             marker = f"{counters[depth]}." if ordered else ("•" if depth == 0 else "◦")
@@ -380,6 +394,10 @@ class Writer:
             run.add_picture(str(path), width=min(native, self.text_width))
         except ImportError:
             run.add_picture(str(path), width=self.text_width)
+        except (OSError, InvalidImageStreamError, UnexpectedEndOfFileError, UnrecognizedImageError):
+            self.warnings.append(f"image cannot be read (use PNG or JPEG): {src}")
+            run.text, run.italic = f"[{block.text or src}]", True
+            return
         if block.text:
             cap = container.add_paragraph()
             cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -387,6 +405,11 @@ class Writer:
             r.italic, r.font.size = True, Pt(9)
 
     # ---------- inline ----------
+
+    def internal_link(self, p, bookmark):
+        self.internal_links += 1
+        self.link_targets.add(bookmark)
+        return add_internal_link(p, bookmark)
 
     def next_id(self):
         self.bookmark_id += 1
@@ -402,8 +425,7 @@ class Writer:
                 if run.link.startswith("#"):
                     name = self.anchors.get(run.link[1:]) or self.anchors.get(slugify(run.link[1:]))
                     if name:
-                        target = add_internal_link(p, name)
-                        self.internal_links += 1
+                        target = self.internal_link(p, name)
                     else:
                         self.warnings.append(f"internal link to a missing section: {run.link}")
                 else:
@@ -451,9 +473,11 @@ class Writer:
             self.note_order.append(note_id)
             self.note_calls.add(note_id)
         n = self.note_order.index(note_id) + 1
-        start = add_bookmark_start(p, f"sd_r{n}", self.next_id()) if first else None
-        link = add_internal_link(p, f"sd_n{n}")
-        self.internal_links += 1
+        # OpenOffice loses a bookmark inside another one, so in a heading the note goes back to the heading.
+        start = add_bookmark_start(p, f"sd_r{n}", self.next_id()) if first and not self.open_heading else None
+        if first:
+            self.note_marks.append(self.open_heading or f"sd_r{n}")
+        link = self.internal_link(p, f"sd_n{n}")
         r = p.add_run(f"({n})")
         r.font.superscript = True
         r.font.color.rgb = LINK_COLOR
@@ -463,8 +487,6 @@ class Writer:
 
     def write_notes(self):
         if not self.note_order:
-            if getattr(self, "notes_bookmark", None):
-                self.warnings.append("the document defines notes but never calls them")
             return
         p = self.doc.add_paragraph(style="SD Heading 1")
         if self.config["chapter_breaks"]:
@@ -484,8 +506,7 @@ class Writer:
             self.add_runs(p, self.parsed.footnotes[note_id], size=size)
             if self.config["notes"]["back_links"]:
                 p.add_run("  ")
-                link = add_internal_link(p, f"sd_r{n}")
-                self.internal_links += 1
+                link = self.internal_link(p, self.note_marks[n - 1])
                 r = p.add_run(self.text["back"])
                 r.font.size, r.font.color.rgb, r.font.underline = size, LINK_COLOR, True
                 link.append(r._r)
@@ -494,7 +515,12 @@ class Writer:
         footer_cfg = self.config["footer"]
         if not footer_cfg["enabled"]:
             return
+        # On the style, so the page number fields get it too.
+        style = self.doc.styles["Footer"]
+        style.font.size = Pt(9)
+        style.font.color.rgb = RGBColor(0x59, 0x59, 0x59)
         p = self.doc.sections[0].footer.paragraphs[0]
+        p.style = style
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         author = self.config["meta"].get("author", "")
         prefix = f"{author} · " if footer_cfg.get("with_author") and author else ""
@@ -506,15 +532,27 @@ class Writer:
                 add_simple_field(p, "NUMPAGES", "1")
             elif piece:
                 p.add_run(piece)
-        for r in p.runs:
-            r.font.size = Pt(9)
-            r.font.color.rgb = RGBColor(0x59, 0x59, 0x59)
 
 
 # ---------- XML helpers ----------
 
 def page_token(bookmark):
     return f"[[pg:{bookmark}]]"
+
+
+def called_notes(parsed):
+    """Ids of the defined notes that the text calls, so the index lists Notes only when it exists."""
+    def texts(blocks):
+        for b in blocks:
+            if b.kind in ("heading", "para"):
+                yield b.text
+            elif b.kind == "list":
+                yield from (item[2] for item in b.items)
+            elif b.kind == "table":
+                yield from (cell for row in b.items for cell in row)
+            yield from texts(b.children)
+    return {run.note for text in texts(parsed.blocks) for run in parse_inline(text) if run.note} \
+        & parsed.footnotes.keys()
 
 
 def is_bibliography(text):
@@ -682,5 +720,6 @@ def write_docx(parsed, config, base_dir, out_path):
         "toc_entries": writer.toc_entries,
         "notes": len(writer.note_order),
         "internal_links": writer.internal_links,
+        "destinations": len(writer.link_targets),
         "warnings": writer.warnings,
     }

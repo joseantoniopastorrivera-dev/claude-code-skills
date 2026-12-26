@@ -2,21 +2,40 @@
 
 Usage: python make_header.py out.svg "Title" "Subtitle" "Pill1,Pill2,..." [--arrows] [--dark]
 """
-import sys
+import argparse
+import unicodedata
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-out, title, subtitle, pills = sys.argv[1:5]
-arrows = "--arrows" in sys.argv
-dark = "--dark" in sys.argv
-pills = [p.strip() for p in pills.split(",")]
+parser = argparse.ArgumentParser(description="Generate a README header SVG: big title, subtitle and coloured pills.")
+parser.add_argument("out", help="SVG file to write")
+parser.add_argument("title")
+parser.add_argument("subtitle")
+parser.add_argument("pills", help='comma-separated, e.g. "Files,JDBC,Maven"')
+parser.add_argument("--arrows", action="store_true", help="draw arrows between the pills")
+parser.add_argument("--dark", action="store_true", help="dark background")
+args = parser.parse_args()
+out, title, subtitle, arrows, dark = args.out, args.title, args.subtitle, args.arrows, args.dark
+pills = [p.strip() for p in args.pills.split(",") if p.strip()]
+if not pills:
+    parser.error("give at least one pill")
+
+
+def text_width(text):
+    """Estimated width in em, a little above the bold Segoe UI."""
+    return sum(1.05 if c in "MWmw@%—…ÆŒæœЖМШЩЮЫФжмшщюыф" or unicodedata.east_asian_width(c) in "WF"
+               else 0.36 if c in " iIjl.,:;'|!"
+               else 0.45 if c in "frt()[]/-"
+               else 0.80 if c.isupper()
+               else 0.63 for c in text)
+
 
 COLOURS = ["#4285F4", "#EA4335", "#FBBC04", "#34A853", "#A142F4", "#F06292"]
 bg, fg, sub = ("#0d1117", "#f0f6fc", "#9198a1") if dark else ("#fbfbfd", "#1f2328", "#59636e")
 
 pill_font, char_w, pad, gap = 30, 16.5, 36, 28
 arrow_w = 52 if arrows else 0
-widths = [len(p) * char_w + 2 * pad for p in pills]
+widths = [max(len(p) * char_w + 2 * pad, text_width(p) * pill_font + 32) for p in pills]
 total = sum(widths) + (len(pills) - 1) * (gap + arrow_w)
 scale = min(1.0, 1152 / total)  # keep the row inside 64..1216
 if scale < 1:
@@ -38,6 +57,8 @@ for i, (p, w) in enumerate(zip(pills, widths)):
         x += gap + arrow_w
 
 title_size = 92 if len(title) <= 20 else max(60, int(92 * 20 / len(title)))
+title_size = min(title_size, int((1076 + 2 * len(title)) / max(1, text_width(title))))  # end at 1140, before the dots
+subtitle_size = min(30, int(1148 / max(1, text_width(subtitle))))  # end at 1216
 svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="400" viewBox="0 0 1280 400" role="img" aria-labelledby="t d">
   <title id="t">{escape(title)}</title>
   <desc id="d">Header: {escape(title)}, {escape(subtitle)}. Pills: {escape(", ".join(pills))}.</desc>
@@ -50,7 +71,7 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="400" view
   <circle cx="1170" cy="112" r="16" fill="#FBBC04"/>
   <circle cx="1212" cy="112" r="16" fill="#34A853"/>
   <text x="64" y="150" class="f" font-size="{title_size}" font-weight="800" fill="{fg}" letter-spacing="-2">{escape(title)}</text>
-  <text x="68" y="205" class="f" font-size="30" font-weight="500" fill="{sub}">{escape(subtitle)}</text>
+  <text x="68" y="205" class="f" font-size="{subtitle_size}" font-weight="500" fill="{sub}">{escape(subtitle)}</text>
   <g class="f" text-anchor="middle">
 {chr(10).join(parts)}
   </g>

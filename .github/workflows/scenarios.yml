@@ -34,6 +34,10 @@ on:
         description: "Model (empty = Claude Code's default)"
         required: false
         default: ""
+      max_cost:
+        description: "Cost ceiling in USD: no new run starts past it"
+        required: false
+        default: "10"
 
 permissions:
   contents: read
@@ -63,6 +67,7 @@ jobs:
           ONLY: ${{ inputs.only }}
           RUNS: ${{ inputs.runs }}
           MODEL: ${{ inputs.model }}
+          MAX_COST: ${{ inputs.max_cost }}
         run: |
           if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ] && [ -z "$ANTHROPIC_API_KEY" ]; then
             echo "::error::Set the CLAUDE_CODE_OAUTH_TOKEN (or ANTHROPIC_API_KEY) repository secret first."
@@ -70,7 +75,7 @@ jobs:
           fi
           [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ] && unset CLAUDE_CODE_OAUTH_TOKEN
           [ -z "$ANTHROPIC_API_KEY" ] && unset ANTHROPIC_API_KEY
-          args=(scenarios --file "$FILE" --label "$LABEL" --runs "$RUNS" --log scenarios-report.md)
+          args=(scenarios --file "$FILE" --label "$LABEL" --runs "$RUNS" --max-cost "$MAX_COST" --log scenarios-report.md)
           [ -n "$SKILL" ] && args+=(--skill "$SKILL")
           [ -n "$ONLY" ] && args+=(--only "$ONLY")
           [ -n "$MODEL" ] && args+=(--model "$MODEL")
