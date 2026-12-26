@@ -257,6 +257,14 @@ def test_words_that_look_like_letters_stay(reason):
     assert reason_after_shuffle(reason)[0] == reason
 
 
+def test_skill_header_is_strict_yaml():
+    header = (PLUGIN / "skills/exam-ready/SKILL.md").read_text(encoding="utf-8").split("---")[1]
+    line = next(x for x in header.splitlines() if x.startswith("description: "))
+    value = line.removeprefix("description: ")
+    quoted = value[0] == value[-1] == "'" and "'" not in value[1:-1].replace("''", "")
+    assert quoted or (": " not in value and " #" not in value)
+
+
 def test_the_example_bank_passes_its_own_check():
     guide = (PLUGIN / "skills/exam-ready/references/study-guide.md").read_text(encoding="utf-8")
     blocks = [b.split("```")[0] for b in guide.split("```text\n")[1:]]

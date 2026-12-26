@@ -1,6 +1,6 @@
 ---
 name: exam-ready
-description: Gets a student ready for one exam or subject for the best mark in the time left: a plan fitted to the real exam format and its penalty, a study guide built from their own course material with a checked question bank, and tutoring with scored quizzes, guided practice and a timed mock exam. Use it whenever the user wants to prepare, study or revise for an exam, "aprobar", a recuperación or parcial, a mock test or quiz on a subject, a study plan before a date, or asks when to leave a penalised test answer blank, even if they only name the subject and the day, or give a folder of notes and past exams without saying what to do with it.
+description: 'Gets a student ready for an exam: plan, study guide, quizzes, mock test. Use it to prepare, study, revise or "aprobar" any exam, recuperación or parcial, to be quizzed on a subject, to be guided while they practise for it, to plan the study before a date, or to know when to leave a penalised test answer blank, even if the user only names the subject and the day, or gives a folder of notes and past exams without saying what to do with it. Leaves a plan fitted to the real exam format and its penalty, a guide built from their own course material with a checked question bank, and tutoring that guides the practical part, scores each round, brings the missed questions back and ends with a timed mock exam.'
 ---
 
 # Get ready for an exam
