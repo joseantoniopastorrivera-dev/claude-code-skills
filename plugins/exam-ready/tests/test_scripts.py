@@ -257,6 +257,13 @@ def test_words_that_look_like_letters_stay(reason):
     assert reason_after_shuffle(reason)[0] == reason
 
 
+def test_the_example_bank_passes_its_own_check():
+    guide = (PLUGIN / "skills/exam-ready/references/study-guide.md").read_text(encoding="utf-8")
+    blocks = [b.split("```")[0] for b in guide.split("```text\n")[1:]]
+    errors, _, summary = cb.check("\n".join(blocks), 4)
+    assert errors == [] and summary.startswith("1 questions, 1 solutions")
+
+
 def test_bom_does_not_hide_the_first_question(tmp_path, capsys):
     guide = tmp_path / "bom.md"
     guide.write_text(bank("abcd"), encoding="utf-8-sig")

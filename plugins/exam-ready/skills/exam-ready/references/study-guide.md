@@ -27,15 +27,17 @@ Format (this is what `check_bank.py` reads):
 ### Bloque A. <topics>
 
 **1.** Question text?
-a) option
-b) option
-c) option
-d) option
+a) first option
+b) second option
+c) third option
+d) fourth option
 ```
 
 - Blocks by topic; about 10 to 15 questions per main topic; more where past exams put more weight.
 - Distractors are plausible: the swapped word, the neighbouring list, the other author. No "all of the above" unless the real exam uses them.
 - Spread the right answers evenly across letters and avoid runs of the same letter.
+- Write the options of a question with a similar length and tone: a right one that is always the longest, or the only one with "usually", gives itself away.
+- In the reasons, name an option as `b)`: `shuffle_bank.py` updates that form.
 - Questions from past exams may be reused in the bank, mixed with new ones: they show style, not what will come.
 - Solutions in one table at the end of the bank, under a heading that contains "Soluciones" or "Solutions" (the scripts only read rows there), each with the reason and why the tempting wrong option is wrong:
 
