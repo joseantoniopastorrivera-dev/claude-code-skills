@@ -1,6 +1,6 @@
 ---
 name: explain-repo
-description: Builds a private, shareable web page (claude.ai Artifact) that walks one specific reader through a repository - an engineer, a colleague, a reviewer, a tutor, an investor or another client - with secrets, personal data and graded coursework checked before anything is published. Load it first, before exploring the repo, and use it whenever the user wants a page, web page, walkthrough or link that explains a repo, a branch or how they built something to someone else ("hazle una página a…", "explícale mi repo a…", "explain this repo for a client"), or wants to update such a page, even if they only say where to save the HTML, say not to publish it yet, or never mention publishing.
+description: Makes a web page explaining a repo to someone else. Load it first when the user wants a page, link or walkthrough of a repo, a branch or how they built something, before exploring the repo, for a client, colleague, engineer, reviewer, tutor or investor ("hazle una página a…", "explícale mi repo a…", "explain this repo for a client"), or wants to update such a page, even if they only say where to save the HTML, say not to publish it yet, or never mention publishing. Leaves a private, shareable claude.ai Artifact for one specific reader, with secrets, personal data and graded coursework checked before anything is published.
 ---
 
 # Explain a repo to one reader
