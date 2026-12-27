@@ -1,6 +1,6 @@
 ---
 name: classify-downloads
-description: Moves downloaded class documents (PDF, Word, OpenDocument, PowerPoint, Excel) from Downloads to the folder of their unit in the subject's repo, with a lowercase hyphenated name, and offers to extract .zip and .rar archives of class material so their contents are filed too. Use it whenever the user asks to tidy, classify or store downloads or class notes, says "ordena las descargas" or "guarda los apuntes", or has a unit's .zip or .rar in Downloads to unzip and file, even if they only ask to extract it.
+description: Files downloaded class documents in their subject's repo. Use to tidy Downloads, store class notes or unzip a unit. Moves each PDF, Word, OpenDocument, PowerPoint or Excel file to the folder of its unit, with a lowercase hyphenated name, and offers to extract .zip and .rar archives of class material so their contents are filed too. Use it whenever the user asks to tidy, classify or store downloads or class notes, says "ordena las descargas" or "guarda los apuntes", or has a unit's .zip or .rar in Downloads to unzip and file, even if they only ask to extract it.
 ---
 
 # Classify downloads

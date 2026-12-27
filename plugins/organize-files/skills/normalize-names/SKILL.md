@@ -1,6 +1,6 @@
 ---
 name: normalize-names
-description: Renames documents (PDF, Word, OpenDocument, PowerPoint, Excel…) and folders in one or several git repos to lowercase with hyphens and no accents, keeping history and updating the paths that mention them. Use it when the user asks to tidy up, clean or normalize file or folder names.
+description: Renames documents and folders in git repos to lowercase with hyphens. Use to tidy, clean or normalize file or folder names. Covers PDF, Word, OpenDocument, PowerPoint and Excel in one or several repos, removes accents, keeps the history and updates the paths that mention them. Use it when the user asks to tidy up, clean or normalize file or folder names.
 ---
 
 # Normalize file and folder names
