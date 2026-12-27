@@ -1,162 +1,162 @@
 # optimize-computer
 
-> **En construcción.** Este plugin todavía no se puede instalar. Este README explica lo que será.
+> **Under construction.** This plugin cannot be installed yet. This README explains what it will be.
 
-Plugin para Claude Code que ayuda a **recuperar espacio y mantener ordenado un ordenador**. Primero mira sin tocar nada, enseña cifras y propone un plan; solo actúa con tu permiso y de forma que se pueda deshacer.
-
----
-
-## Índice
-
-1. [Por qué existe](#por-qué-existe)
-2. [Cómo trabaja (siempre igual)](#cómo-trabaja-siempre-igual)
-3. [Las seis skills](#las-seis-skills)
-4. [Ejemplo de informe](#ejemplo-de-informe)
-5. [Lo que nunca hará](#lo-que-nunca-hará)
-6. [Plataformas](#plataformas)
-7. [Ediciones](#ediciones)
-8. [Hoja de ruta](#hoja-de-ruta)
-9. [Preguntas frecuentes](#preguntas-frecuentes)
+A Claude Code plugin that helps you **recover space and keep a computer tidy**. It first looks without touching anything, shows figures and proposes a plan; it acts only with your permission and in a way that can be undone.
 
 ---
 
-## Por qué existe
+## Contents
 
-Un día el disco del sistema se queda con **67 MB libres** y no hay forma de saber qué lo ha llenado. Las herramientas de siempre te enseñan carpetas enormes, pero no te dicen:
-
-- **qué es** cada cosa;
-- si **se puede tocar** sin romper nada;
-- si es mejor **moverla** que borrarla;
-- cómo evitar que **vuelva a pasar**.
-
-Este plugin responde a esas preguntas y propone un plan.
+1. [Why it exists](#why-it-exists)
+2. [How it works (always the same way)](#how-it-works-always-the-same-way)
+3. [The six skills](#the-six-skills)
+4. [Sample report](#sample-report)
+5. [What it will never do](#what-it-will-never-do)
+6. [Platforms](#platforms)
+7. [Editions](#editions)
+8. [Roadmap](#roadmap)
+9. [FAQ](#faq)
 
 ---
 
-## Cómo trabaja (siempre igual)
+## Why it exists
+
+One day the system disk is down to **67 MB free** and there is no way to tell what filled it. The usual tools show you huge folders, but they do not tell you:
+
+- **what** each thing is;
+- whether it **can be touched** without breaking anything;
+- whether **moving** it is better than deleting it;
+- how to stop it from **happening again**.
+
+This plugin answers those questions and proposes a plan.
+
+---
+
+## How it works (always the same way)
 
 ```text
-  ① 👀 Solo lectura          ② 📊 Informe con cifras
+  ① 👀 Read-only             ② 📊 Report with figures
   ┌──────────────────┐       ┌──────────────────────┐
-  │ analiza sin tocar│ ───▶  │ qué ocupa, qué es,   │
-  │ nada             │       │ si se puede tocar    │
+  │ scans and changes│ ───▶  │ what it is, its size,│
+  │ nothing          │       │ if it can be touched │
   └──────────────────┘       └──────────┬───────────┘
                                         │
-  ④ 🛟 Actúa con red          ③ ✅ Plan por bloques
+  ④ 🛟 Acts with a net        ③ ✅ Plan in blocks
   ┌──────────────────┐       ┌──────────▼───────────┐
-  │ Papelera o       │ ◀───  │ tú apruebas cada     │
-  │ cuarentena + log │       │ bloque, uno a uno    │
-  │ para deshacer ↩️  │       └──────────────────────┘
+  │ Recycle Bin or   │ ◀───  │ you approve each     │
+  │ quarantine + log │       │ block, one by one    │
+  │ to undo it ↩️     │       └──────────────────────┘
   └──────────────────┘
 ```
 
 ---
 
-## Las seis skills
+## The six skills
 
-| Skill | Qué hace |
+| Skill | What it does |
 | --- | --- |
-| `analizar-espacio` | Los archivos y carpetas que más ocupan, explicando qué es cada cosa. Distingue el tamaño **aparente** del **real** en disco. |
-| `buscar-duplicados` | Encuentra copias exactas comparando el contenido (hash) y propone cuál conservar. |
-| `sugerir-nombres` | Detecta nombres confusos (`documento (1).pdf`, `final_v2_DEFINITIVO`) y propone uno nuevo a partir del contenido. |
-| `sugerir-formatos` | Propone formatos que ocupan menos (WAV → FLAC, BMP → PNG…) y avisa de cuáles pierden calidad. |
-| `limpieza-periodica` | Prepara una limpieza programada de temporales y cachés que se ejecuta **sin Claude** (no gasta tokens). |
-| `revisar-programas` | Lista los programas con su tamaño y su último uso, los desinstala con su desinstalador oficial y busca restos. |
+| `analyze-space` | Lists the files and folders that take up the most space and explains what each one is. Tells **apparent** size from **real** size on disk. |
+| `find-duplicates` | Finds exact copies by comparing content (hash) and proposes which one to keep. |
+| `suggest-names` | Detects confusing names (`document (1).pdf`, `final_v2_DEFINITIVE`) and proposes a new one based on the content. |
+| `suggest-formats` | Proposes formats that take up less space (WAV → FLAC, BMP → PNG…) and warns which ones lose quality. |
+| `periodic-cleanup` | Sets up a scheduled cleanup of temporary files and caches that runs **without Claude** (it spends no tokens). |
+| `review-programs` | Lists programs with their size and last use, uninstalls them with their official uninstaller and looks for leftovers. |
 
 ```text
                     ┌──────────────────────┐
-                    │  📊 analizar-espacio  │  ◀── se empieza por aquí
+                    │  📊 analyze-space     │  ◀── start here
                     └──────────┬───────────┘
         ┌──────────────┬───────┴──────┬──────────────┐
         ▼              ▼              ▼              ▼
-  👯 duplicados   🏷️ nombres     🗜️ formatos    📦 programas
+  👯 duplicates   🏷️ names       🗜️ formats     📦 programs
         └──────────────┴───────┬──────┴──────────────┘
                                ▼
-                    🗓️ limpieza-periodica
-                     (para que no vuelva)
+                    🗓️ periodic-cleanup
+                     (so it stays clean)
 ```
 
 ---
 
-## Ejemplo de informe
+## Sample report
 
 ```text
-  Disco C:  ██████████████████████████████████████░  99,9 % lleno
+  Disk C:  ██████████████████████████████████████░  99.9% full
 
-  Top carpetas                        Tamaño   ¿Se puede tocar?
+  Top folders                         Size     Can it be touched?
   ─────────────────────────────────── ──────── ──────────────────
-  📁 dev\…\node_modules (x14)         18,2 GB  ✅ se regenera
-  🎮 userdata.img                     512 GB*  ⚠️ *aparente: 4 GB reales
-  🗂️  Descargas (sin tocar en 1 año)   9,7 GB  🤔 revisar
-  💤 hiberfil.sys                      6,4 GB  ⚙️ ajuste de Windows
+  📁 dev\…\node_modules (x14)         18.2 GB  ✅ regenerates
+  🎮 userdata.img                     512 GB*  ⚠️ *apparent: 4 GB real
+  🗂️  Downloads (untouched for 1 year) 9.7 GB  🤔 review
+  💤 hiberfil.sys                      6.4 GB  ⚙️ Windows setting
 
-  Propuesta: mover dev\ a otro disco con una unión → +31 GB
+  Proposal: move dev\ to another disk with a junction → +31 GB
 ```
 
-*Cifras de ejemplo.*
+*Sample figures.*
 
 ---
 
-## Lo que nunca hará
+## What it will never do
 
-- Borrar directamente: siempre Papelera o cuarentena, con un registro para deshacer.
-- Tocar ficheros del sistema, credenciales, `.env` ni tokens.
-- "Limpiar el registro" de Windows: arriesga mucho a cambio de casi nada.
-- Bajar la calidad de fotos, audio o vídeo en bloque sin una prueba previa que tú veas.
-- Mover una carpeta sin comprobar antes que ningún programa depende de esa ruta.
-
----
-
-## Plataformas
-
-- **Windows**: primero.
-- **Linux** y **macOS**: en estudio (cambian las rutas, las cachés y el programador de tareas).
+- Delete directly: it always uses the Recycle Bin or quarantine, with a log to undo.
+- Touch system files, credentials, `.env` files or tokens.
+- "Clean the registry" on Windows: it risks a lot for almost nothing.
+- Lower the quality of photos, audio or video in bulk without a prior test that you see.
+- Move a folder without first checking that no program depends on that path.
 
 ---
 
-## Ediciones
+## Platforms
+
+- **Windows**: first.
+- **Linux** and **macOS**: under study (paths, caches and the task scheduler differ).
+
+---
+
+## Editions
 
 ```text
   ┌──────────────────────── Pro ─────────────────────────┐
   │  ┌──────── Lite ─────────┐                           │
-  │  │ 📊 analizar-espacio   │  👯 duplicados  🏷️ nombres │
-  │  │ (informe de solo      │  🗜️ formatos   📦 programas│
-  │  │  lectura)             │  🗓️ limpieza periódica    │
-  │  └───────────────────────┘  ↩️ deshacer               │
+  │  │ 📊 analyze-space      │  👯 duplicates  🏷️ names   │
+  │  │ (read-only report)    │  🗜️ formats    📦 programs │
+  │  │                       │  🗓️ periodic cleanup      │
+  │  └───────────────────────┘  ↩️ undo                   │
   └──────────────────────────────────────────────────────┘
 ```
 
-- **Lite** (gratis): el informe de solo lectura.
-- **Pro** (de pago): las seis skills, con cuarentena y deshacer.
+- **Lite** (free): the read-only report.
+- **Pro** (paid): all six skills, with quarantine and undo.
 
 ---
 
-## Hoja de ruta
+## Roadmap
 
-- [x] Idea y reglas comunes
-- [ ] `analizar-espacio`
-- [ ] `buscar-duplicados`
-- [ ] `sugerir-nombres`
-- [ ] `sugerir-formatos`
-- [ ] `limpieza-periodica`
-- [ ] `revisar-programas`
-- [ ] Ediciones Lite y Pro publicadas
-
----
-
-## Preguntas frecuentes
-
-**¿Borra cosas sin preguntar?**
-Nunca. Todo pasa por un plan que apruebas por bloques, y lo que se quita va a la Papelera o a una cuarentena.
-
-**¿Por qué no limpia a diario?**
-Las cachés existen para que todo vaya más rápido: si se borran cada día, se vuelven a llenar enseguida. Lo razonable es cada semana o cada mes, y cuando el disco baje de un umbral.
-
-**¿Sustituye al Sensor de almacenamiento de Windows?**
-No: lo configura y añade solo lo que este no cubre.
+- [x] Idea and common rules
+- [ ] `analyze-space`
+- [ ] `find-duplicates`
+- [ ] `suggest-names`
+- [ ] `suggest-formats`
+- [ ] `periodic-cleanup`
+- [ ] `review-programs`
+- [ ] Lite and Pro editions published
 
 ---
 
-*Plugin en construcción. Todavía no forma parte del marketplace.*
+## FAQ
 
-**Autor:** José Antonio Pastor Rivera
+**Does it delete things without asking?**
+Never. Everything goes through a plan that you approve block by block, and whatever is removed goes to the Recycle Bin or to quarantine.
+
+**Why does it not clean every day?**
+Caches exist to make everything faster: if you delete them every day, they soon fill up again. Every week or every month is reasonable, and also when free disk space drops below a threshold.
+
+**Does it replace Windows Storage Sense?**
+No: it configures it and adds only what Storage Sense does not cover.
+
+---
+
+*Plugin under construction. Not yet part of the marketplace.*
+
+**Author:** José Antonio Pastor Rivera
