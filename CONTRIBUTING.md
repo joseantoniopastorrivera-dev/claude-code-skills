@@ -30,4 +30,4 @@ For anything else, open a blank issue.
 
 ## License
 
-The skills are free to install and use, and may not be redistributed: see [LICENSE](LICENSE). Paid editions (`<skill>-pro`) have their own licence and stay out of this repository. By contributing, you allow the author to publish and license your contribution as part of these skills.
+The skills are free to install and use, and may not be redistributed: see [LICENSE](LICENSE). The only paid edition, `music-library-organizer-pro`, has its own licence and stays out of this repository. By contributing, you allow the author to publish and license your contribution as part of these skills.

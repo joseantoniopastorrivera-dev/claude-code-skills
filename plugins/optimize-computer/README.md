@@ -14,9 +14,8 @@ A Claude Code plugin that helps you **recover space and keep a computer tidy**. 
 4. [Sample report](#sample-report)
 5. [What it will never do](#what-it-will-never-do)
 6. [Platforms](#platforms)
-7. [Editions](#editions)
-8. [Roadmap](#roadmap)
-9. [FAQ](#faq)
+7. [Roadmap](#roadmap)
+8. [FAQ](#faq)
 
 ---
 
@@ -114,23 +113,6 @@ This plugin answers those questions and proposes a plan.
 
 ---
 
-## Editions
-
-```text
-  ┌──────────────────────── Pro ─────────────────────────┐
-  │  ┌──────── Lite ─────────┐                           │
-  │  │ 📊 analyze-space      │  👯 duplicates  🏷️ names   │
-  │  │ (read-only report)    │  🗜️ formats    📦 programs │
-  │  │                       │  🗓️ periodic cleanup      │
-  │  └───────────────────────┘  ↩️ undo                   │
-  └──────────────────────────────────────────────────────┘
-```
-
-- **Lite** (free): the read-only report.
-- **Pro** (paid): all six skills, with quarantine and undo.
-
----
-
 ## Roadmap
 
 - [x] Idea and common rules
@@ -140,7 +122,7 @@ This plugin answers those questions and proposes a plan.
 - [ ] `suggest-formats`
 - [ ] `periodic-cleanup`
 - [ ] `review-programs`
-- [ ] Lite and Pro editions published
+- [ ] Published in the marketplace
 
 ---
 
