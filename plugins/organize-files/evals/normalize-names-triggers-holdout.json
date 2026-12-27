@@ -1,0 +1,14 @@
+[
+  {"query": "quita espacios, tildes y mayúsculas de los nombres de las carpetas y documentos de computer-systems", "should_trigger": true},
+  {"query": "mis tres repos de primero tienen los pdf con nombres como 'Tema 3 FINAL (1).pdf', arréglalos", "should_trigger": true},
+  {"query": "tidy up the folder names in my sustainability repo, half are in capitals and some have accents", "should_trigger": true},
+  {"query": "haz que todos los docx y pptx de este repo sigan el formato ut1-tema-del-documento", "should_trigger": true},
+  {"query": "the README links break on GitHub because my PDF names have spaces and accents, rename them and update the links", "should_trigger": true},
+  {"query": "mira cómo tengo el repo de PSP:\n\napuntes\n├── Tema 1 - Procesos.pdf\n├── Tema 2 - HILOS.pdf\n└── Exámenes Años Anteriores\n    └── Examen 2025 (2ª conv).pdf\n\nunifica esos nombres en minúsculas y con guiones", "should_trigger": true},
+  {"query": "he bajado cinco pdf de Moodle, mételos en el repo de cada asignatura", "should_trigger": false},
+  {"query": "cambia el nombre del repo BBDD-MySQL en GitHub por mysql-databases", "should_trigger": false},
+  {"query": "renombra el paquete Modelo a modelo en la Calculadora y comprueba que compila", "should_trigger": false},
+  {"query": "normaliza el volumen de los audios del podcast a -16 LUFS", "should_trigger": false},
+  {"query": "borra del repo los pdf que estén repetidos y dime cuáles eran", "should_trigger": false},
+  {"query": "mira cómo tengo el repo de PSP:\n\napuntes\n├── Tema 1 - Procesos.pdf\n├── Tema 2 - HILOS.pdf\n└── Exámenes Años Anteriores\n    └── Examen 2025 (2ª conv).pdf\n\n¿qué me falta por estudiar para el examen?", "should_trigger": false}
+]

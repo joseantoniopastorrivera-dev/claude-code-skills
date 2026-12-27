@@ -8,6 +8,7 @@
   {"query": "classify my downloads: there's Tema 3 Hilos PSP.pdf and a rar I got from moodle", "should_trigger": true},
   {"query": "la profe ha subido la unidad 5 de inglés en un .rar y ya está en descargas, ¿lo descomprimes y lo metes en professional-english?", "should_trigger": true},
   {"query": "mueve los pdf de descargas a mis repos de clase con el nombre bien puesto", "should_trigger": true},
+  {"query": "esto es lo que tengo en Descargas:\n\nTema 4 Sockets PSP.pdf        1.204 KB\nUT2 Odoo SGE (1).pdf            880 KB\nUnit 3 Reading INGLES.docx       95 KB\npractica-jdbc.zip             3.410 KB\n\nllévalo todo a la unidad que toque de cada repo", "should_trigger": true},
   {"query": "comprime la carpeta ut3-hilos de services-and-processes-programming en un zip para entregarla", "should_trigger": false},
   {"query": "renombra los pdf de data-access a minúsculas con guiones, que están todos con mayúsculas y espacios", "should_trigger": false},
   {"query": "extrae el texto de este PDF de apuntes de SGE y hazme un resumen", "should_trigger": false},
@@ -16,5 +17,6 @@
   {"query": "prepárame el examen de PSP con los apuntes de la carpeta ut3-hilos", "should_trigger": false},
   {"query": "convierte el docx del enunciado de SGE a markdown para leerlo", "should_trigger": false},
   {"query": "añade *.zip y *.rar al .gitignore de multimedia-and-mobile-programming", "should_trigger": false},
-  {"query": "mi carpeta de descargas ocupa 40 GB, ¿qué programa me recomiendas para ver qué ocupa más?", "should_trigger": false}
+  {"query": "mi carpeta de descargas ocupa 40 GB, ¿qué programa me recomiendas para ver qué ocupa más?", "should_trigger": false},
+  {"query": "esto es lo que tengo en Descargas:\n\nTema 4 Sockets PSP.pdf        1.204 KB\nUT2 Odoo SGE (1).pdf            880 KB\nUnit 3 Reading INGLES.docx       95 KB\npractica-jdbc.zip             3.410 KB\n\n¿cuánto ocupa en total y cabe en un correo de Gmail?", "should_trigger": false}
 ]

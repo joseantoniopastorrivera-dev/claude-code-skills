@@ -42,7 +42,7 @@ import sys
 
 # With python -I the script folder is not on sys.path: add it to import normalize.py
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from normalize import DOCUMENTS, normalize  # noqa: E402
+from normalize import DOCUMENTS, is_repo, loses_letters, normalize  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SUBJECTS = os.path.join(HERE, '..', 'skills', 'classify-downloads', 'subjects.json')
@@ -81,6 +81,19 @@ def subject(name, table):
     return (tied[0] if len(tied) == 1 else None), tied
 
 
+def real_repos(table, dev):
+    """Table with the real folder names, ignoring case, and the subjects with no repo in dev."""
+    folders = [d for d in os.listdir(dev) if is_repo(os.path.join(dev, d))]
+    real, missing = {}, []
+    for repo, keys in table.items():
+        same = [d for d in folders if d.casefold() == repo.casefold()]
+        if repo not in same and len(same) != 1:  # none, or 'PSP' and 'Psp': not guessed
+            missing.append(repo)
+            same = [repo]
+        real[repo if repo in same else same[0]] = keys
+    return real, missing
+
+
 def unit_folders(repo, number):
     """First-level folders of the repo whose name covers that unit."""
     return sorted(d for d in os.listdir(repo)
@@ -103,7 +116,7 @@ def documents(source, table):
             for root, dirs, files in os.walk(path):
                 dirs.sort()
                 sub = os.path.relpath(root, path)
-                sub = '' if sub == '.' else '/'.join(normalize(p) for p in sub.split(os.sep))
+                sub = '' if sub == '.' else '/'.join(p if loses_letters(p) else normalize(p) for p in sub.split(os.sep))
                 found += [(os.path.join(root, a), sub, hint) for a in sorted(files)]
     return [d for d in found if os.path.splitext(d[0])[1].lower() in DOCUMENTS | IMAGES | ARCHIVES], ignored
 
@@ -123,7 +136,7 @@ def classify(path, sub, hint, dev, table):
         return e
     e['repo'] = repo
     repo_path = os.path.join(dev, repo)
-    if not os.path.isdir(os.path.join(repo_path, '.git')):
+    if not is_repo(repo_path):
         e['reason'] = f'{repo_path} does not exist or is not a git repo: check subjects.json'
         return e
 
@@ -143,6 +156,9 @@ def classify(path, sub, hint, dev, table):
     if len(units) > 1:
         e['candidates'], e['reason'] = units, 'several folders for that unit'
         return e
+    if loses_letters(base):
+        e['reason'] = 'its name has letters with no Latin form: choose a name'
+        return e
     folder = os.path.join(repo_path, units[0])
     for notes in NOTES_FOLDERS:
         if os.path.isdir(os.path.join(folder, notes)):
@@ -153,20 +169,22 @@ def classify(path, sub, hint, dev, table):
     return e
 
 
-def already_stored(dev, sizes):
-    """hash -> path of the repo documents that weigh the same as some download.
+def already_stored(dev, sizes, downloads):
+    """hash -> path of the repo documents that weigh the same as some download, without the downloads.
 
     Filtering by size first avoids hashing all of C:/dev: two files of different
     size are never equal, so only the candidates are hashed.
     """
     index = {}
     for repo in sorted(os.listdir(dev)):
-        if not os.path.isdir(os.path.join(dev, repo, '.git')):
+        if not is_repo(os.path.join(dev, repo)):
             continue
         for root, dirs, files in os.walk(os.path.join(dev, repo)):
             dirs[:] = [d for d in dirs if d.lower() not in PRUNE]
             for a in files:
                 path = os.path.join(root, a)
+                if os.path.normcase(path) in downloads:  # --source is inside a repo
+                    continue
                 if os.path.splitext(a)[1].lower() in DOCUMENTS | IMAGES and os.path.getsize(path) in sizes:
                     index.setdefault(hash_of(path), path)
     return index
@@ -175,7 +193,8 @@ def already_stored(dev, sizes):
 def mark_already_stored(entries, dev):
     """A download identical to a document in any repo is a duplicate, whatever its name."""
     sizes = {os.path.getsize(e['source']) for e in entries}
-    index = already_stored(dev, sizes) if sizes else {}
+    downloads = {os.path.normcase(e['source']) for e in entries}
+    index = already_stored(dev, sizes, downloads) if sizes else {}
     for e in entries:
         copy = index.get(hash_of(e['source'])) if os.path.getsize(e['source']) in sizes else None
         if copy:
@@ -247,7 +266,7 @@ def inside_a_repo(target, dev):
     rel = os.path.relpath(os.path.abspath(target), os.path.abspath(dev))
     parts = rel.replace('\\', '/').split('/')
     return (not rel.startswith('..') and len(parts) >= 2
-            and os.path.isdir(os.path.join(dev, parts[0], '.git')))
+            and is_repo(os.path.join(dev, parts[0])))
 
 
 def remove_empty(folder, source):
@@ -351,8 +370,9 @@ def trash(plan, source):
             copy = moved_to[copy]
         # Checked again now: either of them may have changed between the dry run and now
         if not (copy and os.path.isfile(copy) and os.path.isfile(e['source'])
+                and not os.path.samefile(copy, e['source'])  # the only copy, reached by two paths
                 and hash_of(copy) == hash_of(e['source'])):
-            print(f'SKIPPED {name}: no longer identical to the stored copy, or one is missing')
+            print(f'SKIPPED {name}: no longer identical to the stored copy, or there is only one copy')
         elif (error := to_recycle_bin(e['source'])) is None:
             remove_empty(os.path.dirname(e['source']), source)
             print(f'To the Recycle Bin: {name} (kept: {copy})')
@@ -368,7 +388,7 @@ def cover(pdf, folder):
     if not m:
         sys.exit(f'{pdf}: has no JPEG images; ask the user what it is')
     os.makedirs(folder, exist_ok=True)  # the scratchpad subfolder may not exist yet
-    out = os.path.join(folder, normalize(os.path.splitext(os.path.basename(pdf))[0], '.jpg'))
+    out = os.path.join(folder, (normalize(os.path.splitext(os.path.basename(pdf))[0]) or 'cover') + '.jpg')
     with open(out, 'wb') as fh:
         fh.write(data[m.end():data.find(b'endstream', m.end())])
     print(out)
@@ -398,17 +418,22 @@ if __name__ == '__main__':
     ap.add_argument('--subjects', default=SUBJECTS)
     a = ap.parse_args()
     a.source, a.dev = os.path.abspath(a.source), os.path.abspath(a.dev)  # the plan stores absolute paths
+    for folder in [] if a.cover else [a.source] if a.trash else [a.source, a.dev]:
+        if not os.path.isdir(folder):
+            sys.exit(f'{folder}: no such folder. Nothing has been moved.')
     if a.cover:
         cover(*a.cover)
     elif a.trash:
         trash(a.trash, a.source)
     elif a.plan:
         with open(a.subjects, encoding='utf-8') as fh:
-            table = json.load(fh)
+            table, missing = real_repos(json.load(fh), a.dev)
         entries, ignored = make_plan(a.source, a.dev, table)
         with open(a.plan, 'w', encoding='utf-8') as fh:
             json.dump(entries, fh, ensure_ascii=False, indent=1)
         show(entries, ignored, a.source)
+        if missing:
+            print(f'[missing] {", ".join(missing)}: in subjects.json, but with no repo of that name in {a.dev}')
         print(f'\n{len(entries)} documents. Plan in {a.plan}. Nothing has been moved.')
     else:
         execute(a.execute, a.dev, a.source)
