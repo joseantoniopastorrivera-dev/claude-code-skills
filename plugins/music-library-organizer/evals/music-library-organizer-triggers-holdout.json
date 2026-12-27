@@ -1,0 +1,12 @@
+[
+  {"query": "scan /home/me/Music for corrupt or empty audio files", "should_trigger": true},
+  {"query": "¿cuánto espacio recuperaría en mi disco si no tuviera temas duplicados en la colección de música?", "should_trigger": true},
+  {"query": "kun je nagaan of ik dezelfde track in flac en mp3 heb? alles staat in E:\\DJ", "should_trigger": true},
+  {"query": "I inherited my dad's jazz collection, 12,000 files on a USB drive, is it in good shape or full of repeats?", "should_trigger": true},
+  {"query": "me sale esto al abrir la carpeta de una lista:\n\n149 - Mira Tal - Fever.flac        31,2 MB\n150 - Mira Tal - Fever (1).flac    31,2 MB\n151 - Ilo Vant - Low Tide.flac      0 KB\n\n¿me miras si en el resto de D:\\Musica pasa lo mismo?", "should_trigger": true},
+  {"query": "me sale esto al abrir la carpeta de una lista:\n\n149 - Mira Tal - Fever.flac        31,2 MB\n150 - Orbe - Hollow.flac           29,9 MB\n151 - Ilo Vant - Low Tide.flac     27,5 MB\n\npásamelo a una tabla de Markdown con artista, título y tamaño", "should_trigger": false},
+  {"query": "mi vídeo de las vacaciones se corta a la mitad, ¿se puede reparar el mp4?", "should_trigger": false},
+  {"query": "zoek dubbele rijen in klanten.csv en laat zien hoeveel het er zijn", "should_trigger": false},
+  {"query": "what is the best free DJ software for a beginner on Windows?", "should_trigger": false},
+  {"query": "trim the first 10 seconds of intro.wav and add a fade in", "should_trigger": false}
+]

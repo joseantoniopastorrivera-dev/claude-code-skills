@@ -36,6 +36,26 @@ jobs:
           for manifest in plugins/*/.claude-plugin/plugin.json; do
             claude plugin validate "${manifest%/.claude-plugin/plugin.json}"
           done
+      # Validating reads the files; only installing shows that a user gets the plugin.
+      - name: Install every plugin from this marketplace
+        run: |
+          export CLAUDE_CONFIG_DIR="$RUNNER_TEMP/claude-config"
+          manifest=.claude-plugin/marketplace.json
+          marketplace=$(node -p "require('./$manifest').name")
+          claude plugin marketplace add ./
+          failed=0
+          for plugin in $(node -p "require('./$manifest').plugins.map(p => p.name).join(' ')"); do
+            claude plugin install "$plugin@$marketplace" ||
+              { failed=1; echo "::error::$plugin was not installed"; }
+          done
+          # A plugin whose hooks or servers do not load still installs: the list tells.
+          claude plugin list --json > installed.json
+          node -e '
+            const bad = require("./installed.json").filter(p => (p.errors || []).length);
+            for (const p of bad) console.log(`::error::${p.id}: ${p.errors.join("; ")}`);
+            process.exit(bad.length ? 1 : 0);
+          ' || failed=1
+          exit $failed
 
   tests:
     name: ${{ matrix.os }}

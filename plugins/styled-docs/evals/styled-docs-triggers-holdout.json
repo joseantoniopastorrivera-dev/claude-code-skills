@@ -1,0 +1,12 @@
+[
+  {"query": "make me a PDF of this:\n\nNormalisation, class 4\n\n1NF: atomic values, no repeating groups.\n2NF: 1NF and no partial dependency on a composite key.\n3NF: 2NF and no transitive dependency.\n\nExample: Orders(order_id, customer_id, customer_city) breaks 3NF because\ncustomer_city depends on customer_id.", "should_trigger": true},
+  {"query": "quiero imprimir el resumen de la UT2 que está en resumen.md, sácalo en PDF con las páginas numeradas y el índice", "should_trigger": true},
+  {"query": "pasa informe-practica.md a DOCX, con los apartados 1, 1.1 y mi nombre en el pie", "should_trigger": true},
+  {"query": "export my study guide to PDF and Word, the source is guide.md", "should_trigger": true},
+  {"query": "la profe pide el trabajo sobre economía circular en PDF, con índice y bibliografía; el texto está en esta carpeta", "should_trigger": true},
+  {"query": "explain this to me here with one more example, no files:\n\nNormalisation, class 4\n\n1NF: atomic values, no repeating groups.\n2NF: 1NF and no partial dependency on a composite key.\n3NF: 2NF and no transitive dependency.\n\nExample: Orders(order_id, customer_id, customer_city) breaks 3NF because\ncustomer_city depends on customer_id.", "should_trigger": false},
+  {"query": "¿cuántas páginas tiene apuntes.pdf y de qué trata el capítulo 2?", "should_trigger": false},
+  {"query": "añade un comentario en el segundo párrafo de informe.docx y guarda el mismo archivo", "should_trigger": false},
+  {"query": "gira 90 grados las páginas 3 a 5 de escaneo.pdf", "should_trigger": false},
+  {"query": "pasa las notas de clase de notas.csv a una hoja de Excel con la media", "should_trigger": false}
+]

@@ -1,0 +1,22 @@
+[
+  {"query": "renombra los pdf de data-access a minúsculas con guiones, que están todos con mayúsculas y espacios", "should_trigger": true},
+  {"query": "los nombres de las carpetas de mysql-databases tienen tildes y espacios, límpialos sin perder el historial de git", "should_trigger": true},
+  {"query": "normaliza los nombres de los documentos de todos mis repos de clase", "should_trigger": true},
+  {"query": "the file names in my markup-languages repo are a mess (spaces, accents, capitals), clean them up", "should_trigger": true},
+  {"query": "en el repo de sistemas informáticos hay carpetas tipo '1ª Evaluación' y 'UT3 - Redes', déjalas todas con el mismo formato", "should_trigger": true},
+  {"query": "quiero que los apuntes del repo de inglés se llamen todos igual: unit-1-…, unit-2-…, sin espacios ni paréntesis", "should_trigger": true},
+  {"query": "pon orden en los nombres de ficheros de development-environments y arregla las rutas del README que los mencionan", "should_trigger": true},
+  {"query": "rename every Word and PDF file in this repo to kebab-case and keep the git history", "should_trigger": true},
+  {"query": "se me rompen los enlaces en Linux porque mis carpetas mezclan mayúsculas y minúsculas, pásalas todas a minúscula", "should_trigger": true},
+  {"query": "esto sale de git ls-files en mi repo de bases de datos:\n\nUT1 Introducción/Tema 1.PDF\nUT1 Introducción/Práctica 1 (corregida).docx\nUT2 Diseño E-R/Tema 2 Modelo.pdf\nUT2 Diseño E-R/apuntes_clase.odt\n\nquítales las mayúsculas, los espacios y las tildes", "should_trigger": true},
+  {"query": "ordena las descargas y guarda los apuntes en la unidad que toque", "should_trigger": false},
+  {"query": "my GitHub repos have Spanish names, rename the repos in English and fix their descriptions", "should_trigger": false},
+  {"query": "normaliza la base de datos de la biblioteca hasta tercera forma normal", "should_trigger": false},
+  {"query": "cambia el nombre de la rama feature-login a login en data-access", "should_trigger": false},
+  {"query": "renombra la clase Operacion a Calculo en todo el proyecto Java y arregla los imports", "should_trigger": false},
+  {"query": "pon los nombres de las columnas de la tabla ALUMNOS en minúsculas y con guion bajo", "should_trigger": false},
+  {"query": "normaliza los nombres de los alumnos de este CSV, que unos llevan tilde y otros no", "should_trigger": false},
+  {"query": "¿qué convención de nombres es mejor para los ficheros de un repo, kebab-case o snake_case?", "should_trigger": false},
+  {"query": "ordena mi biblioteca de música, que hay mp3 repetidos y con nombres raros", "should_trigger": false},
+  {"query": "esto sale de git ls-files en mi repo de bases de datos:\n\nUT1 Introducción/Tema 1.PDF\nUT1 Introducción/Práctica 1 (corregida).docx\nUT2 Diseño E-R/Tema 2 Modelo.pdf\nUT2 Diseño E-R/apuntes_clase.odt\n\nhazme con ello un índice para el README", "should_trigger": false}
+]

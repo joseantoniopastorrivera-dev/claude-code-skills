@@ -18,8 +18,8 @@ Plan B, if OpenOffice is missing or fails: `~/.claude/skills/gstack/make-pdf/dis
 | --- | --- | --- |
 | Index links lead nowhere | AOO imports DOCX bookmarks as Bookmark, Bookmark1... | `aoo_convert.py` renames them back in document order |
 | Index page numbers show 0 or ?? | AOO imports a PAGEREF field as plain text | The DOCX holds the token `[[pg:<bookmark>]]`; `aoo_convert.py` swaps it for a page reference field (`ReferenceFieldPart` PAGE = 0, not 1, which is CHAPTER) |
-| DOCX index without numbers | Word does not update fields on open | `build.py` writes the numbers OpenOffice computed into the DOCX; with no OpenOffice run it sets `updateFields` so Word asks to refresh |
-| Emojis hang above the line, or appear twice | AOO adds a page-anchored copy of each inline picture and aligns the inline one to the top | `aoo_convert.py` removes the copies and centres inline pictures |
+| DOCX index without numbers | Word does not update fields on open | `build.py` writes the numbers OpenOffice computed into the DOCX, also when only the DOCX is wanted; without OpenOffice it sets `updateFields` so Word asks to refresh |
+| Emojis hang above the line, or appear twice | AOO adds a page-anchored copy of each inline picture and aligns the inline one to the top | `aoo_convert.py` removes the copies and sets the inline emojis level with the capitals |
 | "2. 2. Title" | Word's `Heading n` styles join AOO's numbered outline | Headings use the custom styles `SD Heading n`; numbers are written as text |
 | Box-drawing lines with gaps | Line spacing larger than the font's cell | Code paragraphs use exact spacing of 1.17 × size |
 | Conversion hangs | Another OpenOffice open with the same profile, or a missing input file | `aoo_convert.py` uses a private profile and a free port, checks the input and kills its own process on the way out |

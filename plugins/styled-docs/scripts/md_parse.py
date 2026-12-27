@@ -26,7 +26,7 @@ class Block:
     text: str = ""
     level: int = 0
     attrs: dict = field(default_factory=dict)
-    items: list = field(default_factory=list)      # list: [(depth, ordered, text)]; table: rows
+    items: list = field(default_factory=list)      # list: [(depth, ordered, text, number)]; table: rows
     children: list = field(default_factory=list)   # quote: nested blocks
     lang: str = ""
 
@@ -87,10 +87,17 @@ def parse(text: str) -> Document:
     lines = text.split("\n")
     footnotes = {}
     body = []
-    # Footnote definitions can sit anywhere; lift them out first (with indented continuation lines).
+    # Footnote definitions can sit anywhere but in a code block; lift them out first (with
+    # indented continuation lines).
     i = 0
+    fence = ""
     while i < len(lines):
-        m = FOOTNOTE_DEF.match(lines[i])
+        mark = FENCE.match(lines[i].strip())
+        if fence:
+            fence = "" if lines[i].strip().startswith(fence) else fence
+        elif mark:
+            fence = mark.group(1)
+        m = None if fence else FOOTNOTE_DEF.match(lines[i])
         if m:
             parts = [m.group(2)]
             i += 1
@@ -167,13 +174,18 @@ def parse_blocks(lines: list) -> list:
         if LIST_ITEM.match(line):
             items = []
             base = len(LIST_ITEM.match(line).group(1))
+            kind = LIST_ITEM.match(line).group(2)[-1]          # -, *, +, . or )
             while i < n:
                 lm = LIST_ITEM.match(lines[i])
                 if lm:
                     depth = 1 if len(lm.group(1)) - base >= 2 else 0
-                    items.append([depth, lm.group(2)[0].isdigit(), lm.group(3).strip()])
+                    kind = kind if depth else lm.group(2)[-1]
+                    number = int(lm.group(2)[:-1]) if lm.group(2)[0].isdigit() else 0
+                    items.append([depth, lm.group(2)[0].isdigit(), lm.group(3).strip(), number])
                     i += 1
-                elif lines[i].strip() and lines[i].startswith("  ") and items:
+                elif not lines[i].strip() and list_goes_on(lines, i, base, kind):
+                    i += 1
+                elif lines[i].strip() and lines[i].startswith("  ") and not FENCE.match(lines[i].strip()):
                     items[-1][2] += " " + lines[i].strip()      # wrapped item text
                     i += 1
                 else:
@@ -196,6 +208,13 @@ def starts_block(lines: list, i: int) -> bool:
                 or ("|" in line and i + 1 < len(lines) and is_table_sep(lines[i + 1])))
 
 
+def list_goes_on(lines: list, i: int, base: int, kind: str) -> bool:
+    """Whether the first line of text after the blank line i is another item of the same list."""
+    line = next((ln for ln in lines[i:] if ln.strip()), "")
+    m = LIST_ITEM.match(line)
+    return bool(m and not RULE.match(line) and (len(m.group(1)) - base >= 2 or m.group(2)[-1] == kind))
+
+
 def is_table_sep(line: str) -> bool:
     """|---|:-:| row under a table header (needs a pipe, so a plain --- rule is not one)."""
     return "|" in line and bool(TABLE_SEP.match(line))
@@ -214,6 +233,7 @@ class Run:
 
 
 INLINE = re.compile(
+    r"\\(?P<escaped>[\\`*_{}\[\]()#+\-.!|>])|"
     r"(?P<code>`+)(?P<codetext>.+?)(?P=code)"
     r"|\[\^(?P<note>[^\]]+)\]"
     r"|\[(?P<ltext>[^\]]+)\]\((?P<url>[^)\s]+)(?:\s+\"[^\"]*\")?\)"
@@ -224,7 +244,6 @@ INLINE = re.compile(
     r"|\*(?P<itext>[^*\s](?:[^*]*[^*\s])?)\*"
     r"|(?<![\w])_(?P<i2text>[^_\s](?:[^_]*[^_\s])?)_(?![\w])"
 )
-ESCAPE = re.compile(r"\\([\\`*_{}\[\]()#+\-.!|>])")
 
 
 def parse_inline(text: str, bold=False, italic=False, link="") -> list:
@@ -233,8 +252,10 @@ def parse_inline(text: str, bold=False, italic=False, link="") -> list:
     pos = 0
     for m in INLINE.finditer(text):
         if m.start() > pos:
-            runs.append(Run(unescape(text[pos:m.start()]), bold, italic, link=link))
-        if m.group("code"):
+            runs.append(Run(text[pos:m.start()], bold, italic, link=link))
+        if m.group("escaped"):
+            runs.append(Run(m.group("escaped"), bold, italic, link=link))
+        elif m.group("code"):
             runs.append(Run(m.group("codetext").strip(" ") or m.group("codetext"), bold, italic, code=True, link=link))
         elif m.group("note"):
             runs.append(Run("", note=m.group("note")))
@@ -250,12 +271,8 @@ def parse_inline(text: str, bold=False, italic=False, link="") -> list:
             runs += parse_inline(m.group("itext") or m.group("i2text"), bold, True, link)
         pos = m.end()
     if pos < len(text):
-        runs.append(Run(unescape(text[pos:]), bold, italic, link=link))
+        runs.append(Run(text[pos:], bold, italic, link=link))
     return [r for r in runs if r.text or r.note]
-
-
-def unescape(text: str) -> str:
-    return ESCAPE.sub(r"\1", text)
 
 
 def plain_text(text: str) -> str:

@@ -40,7 +40,9 @@ MD
 }
 report flashcards 0.3.0
 report quiz 0.1.0
-sed -i 's/course: Versión 0.1.0/course: Versión 0.2.0/' docs/informes/study-kit/quiz/quiz.md
+# The archived report has a typo; the new one has a new body and the old version on its cover.
+echo "The PDF is built with Libre Office 7." >> docs/informes/study-kit/quiz/historicos/quiz-v0-1-0.md
+echo "The user chooses the number of questions." >> docs/informes/study-kit/quiz/quiz.md
 git init -q
 git -c user.name=eval -c user.email=eval@example.invalid add .
 git -c user.name=eval -c user.email=eval@example.invalid commit -q -m "feat(study-kit): add flashcards and quiz"

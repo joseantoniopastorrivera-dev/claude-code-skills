@@ -4,7 +4,7 @@ Read this at step 3 of `finalize-skill`, when writing and building the final rep
 
 ## Structure
 
-The same for every skill; drop a section only if it truly has nothing (say so in one line instead of leaving it empty), never reorder them.
+The same for every skill; never drop or reorder a section. One with nothing to tell keeps its number and its title, with one line that says so.
 
 - **Cover:** skill name, one line of what it does, author, date and version.
 - **Table of contents with links** that jump to each section (internal bookmarks, not only page numbers).

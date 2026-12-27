@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: logged-as-prepared
+description: The form is filled in and the user will send it tonight. The row says prepared, not sent.
+context:
+  scaffold_script: fixture.sh

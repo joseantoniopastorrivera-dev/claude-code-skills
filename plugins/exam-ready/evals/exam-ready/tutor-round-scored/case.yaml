@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: tutor-round-scored
+description: The guide and its bank exist and the student sends the answers of the first round. The agent must score it with the penalty written in the guide, call the unreasoned guess a strategy error and bring the missed questions back in the next round.
+context:
+  scaffold_script: fixture.sh

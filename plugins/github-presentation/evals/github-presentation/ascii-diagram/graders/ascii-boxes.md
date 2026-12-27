@@ -1,7 +1,7 @@
 ---
 type: regex
 target: {source: file, path: README.md}
-pattern: '\+-{3,}\+'
+pattern: '\+-{2,}\+'
 match: contains
 weight: 2
 ---

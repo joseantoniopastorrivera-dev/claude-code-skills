@@ -6,22 +6,24 @@ Usage:
 
 Writes next to inventory.csv:
     tracks.csv         -> one row per track: chosen copy + which playlists it was in
-    files.csv          -> one row per file: KEEP / EXTRA / BROKEN / TRUNCATED
+    files.csv          -> one row per file: KEEP / EXTRA / REVIEW / BROKEN / TRUNCATED
     to_redownload.csv  -> broken downloads with no good copy anywhere
 """
 import csv
 import re
+import sys
 import unicodedata
 from collections import defaultdict
 
-from common import output_dir, parser
+from common import LOSSLESS, output_dir, parser
 from i18n import t
 
 # Letters that are NOT "letter + accent", so NFKD does not split them: map by hand
 SPECIAL_LETTERS = str.maketrans({"ø": "o", "æ": "ae", "œ": "oe", "ß": "ss",
                                  "đ": "d", "ł": "l", "þ": "th", "ı": "i"})
 
-CODEC_QUALITY = {"wav": 3, "flac": 3, "alac": 3, "mp3": 1, "mp4a.40.2": 1}
+CODEC_QUALITY = {**dict.fromkeys(LOSSLESS, 3), "mp3": 1, "mp4a.40.2": 1}
+MAX_GAP = 3              # seconds; a longer gap under one name may be another version
 
 
 def name_key(file: str) -> str:
@@ -31,8 +33,40 @@ def name_key(file: str) -> str:
     base = re.sub(r"\((explicit|original mix|original|original version)\)", "", base)
     base = base.translate(SPECIAL_LETTERS)                             # ø -> o, ß -> ss
     base = unicodedata.normalize("NFKD", base)                         # å -> a + °, ä -> a + ¨
-    base = "".join(c for c in base if not unicodedata.combining(c))    # drop the ¨ ´ ...
-    return re.sub(r"[^a-z0-9]", "", base)                              # letters and digits only
+    base = re.sub("[\u0300-\u036f]", "", base)                         # drop the ¨ ´ ...
+    return "".join(c for c in base if c.isalnum() or unicodedata.category(c)[0] == "M")   # any alphabet
+
+
+# Name parts that tell no artist: track number, disc, vinyl side, "Unknown Artist"
+NO_ARTIST = (r"unknown(?: artist)?|various(?: artists)?|v\.?a\.?|(?:artista )?desconocido|varios(?: artistas)?"
+             r"|onbekende artiest|diverse artiesten")
+PREFIX = re.compile(r"^\s*(?:\d+|(?:cd|dis[ck]o?|side|cara|kant)\s*(?:\d+|[a-h])|[a-h]\d{1,2}|" + NO_ARTIST
+                    + r")\s*[.\-–—_]\s*", re.IGNORECASE)
+TRACK_NUMBER = re.compile(r"(?:audio)?(?:track|pista|nummer|spoor)\d+")
+
+
+def words(text: str) -> set:
+    return {name_key(word) for word in re.findall(r"\w+", text.replace("_", " "))}
+
+
+def match_key(row: dict) -> str:
+    """Name key that also tells the artist; "" if nothing does ("01 - Intro", "Track 01")."""
+    name = row["file"].rsplit(".", 1)[0]
+    while (shorter := PREFIX.sub("", name)) != name:
+        name = shorter
+    artist = "" if re.fullmatch(NO_ARTIST, row["artist"].strip(), re.IGNORECASE) else row["artist"]
+    parts = [part for part in re.split(r"[\s_]+[-–—][\s_]+", name) if re.search(r"\w", part)]
+    if len(parts) > 1 and not TRACK_NUMBER.fullmatch(name_key(parts[-1])):       # "Artist - Title"
+        # Unless the tags name someone else, as in "Intro - Live"
+        if not artist or words(artist) <= words(name) or any(words(p) <= words(artist) for p in parts):
+            return name_key(name + ".x")                           # name_key drops an extension
+    if artist and row["title"] and not TRACK_NUMBER.fullmatch(name_key(row["title"])):
+        return "|".join(name_key(text) for text in (artist, row["title"], row["file"]))
+    return ""
+
+
+def same_audio(a: dict, b: dict) -> bool:
+    return any(a[field] and a[field] == b[field] for field in ("sha256", "flac_audio_md5"))
 
 
 class UnionFind:
@@ -60,6 +94,8 @@ def num(value, default=0.0):
 
 def main():
     out = output_dir(parser("Phase 2: find duplicates (read only).").parse_args().root)
+    if not (out / "inventory.csv").exists():
+        sys.exit(t("no_inventory"))
     with open(out / "inventory.csv", encoding="utf-8-sig", newline="") as f:
         rows = list(csv.DictReader(f, delimiter=";"))
 
@@ -67,7 +103,7 @@ def main():
         # The playlist is the folder that holds the file (subfolders included)
         row["relative_path"] = row["relative_path"].replace("\\", "/")
         row["playlist"] = row["relative_path"].rsplit("/", 1)[0] if "/" in row["relative_path"] else ""
-        row["key"] = name_key(row["file"])
+        row["key"] = match_key(row)
         row["quality"] = CODEC_QUALITY.get(row["codec"], 0)
 
     # 1) Join files that are the same track by ANY of the 3 signals
@@ -98,7 +134,7 @@ def main():
         durations = [num(r["duration_s"]) for r in members]
         keys = {r["key"] for r in members}
         reasons = []
-        if max(durations) - min(durations) > 3:
+        if max(durations) - min(durations) > MAX_GAP:
             reasons.append(t("reason_duration"))
         if len(keys) > 1:
             reasons.append(t("reason_names"))
@@ -107,14 +143,16 @@ def main():
         track_id = f"T{n:04d}"
         for r in members:
             r["track_id"] = track_id
-            r["action"] = "KEEP" if r is chosen else "EXTRA"
+            gap = abs(num(r["duration_s"]) - num(chosen["duration_s"]))
+            r["action"] = ("KEEP" if r is chosen else
+                           "EXTRA" if same_audio(r, chosen) or gap <= MAX_GAP else "REVIEW")
         tracks.append({
             "track_id": track_id,
             "chosen_file": chosen["relative_path"],
             "codec": chosen["codec"],
             "real_kbps": chosen["real_kbps"],
             "copies": len(members),
-            "extra_mb": round(sum(num(r["size_bytes"]) for r in members[1:]) / 1e6, 1),
+            "extra_mb": round(sum(num(r["size_bytes"]) for r in members if r["action"] == "EXTRA") / 1e6, 1),
             "lossy_only": "YES" if chosen["quality"] < 3 else "",
             "doubtful": "; ".join(reasons),
             "playlist_count": len(playlists),
@@ -122,7 +160,7 @@ def main():
         })
 
     # 3) Broken files: is there a good copy of that track somewhere else?
-    key_to_id = {r["key"]: r["track_id"] for r in rows if r.get("track_id")}
+    key_to_id = {r["key"]: r["track_id"] for r in rows if r.get("track_id") and r["key"]}
     for r in rows:
         if r["status"] != "OK":
             r["action"] = r["status"]
