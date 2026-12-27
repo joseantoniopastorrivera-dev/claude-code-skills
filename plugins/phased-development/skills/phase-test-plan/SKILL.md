@@ -22,6 +22,17 @@ If the person who tests or the PDF author is missing or `not set`, ask the user 
 - The test command: the number of tests for the preparation section.
 - If the project versions its data schema, the expected version is read **from the code**, never from the real data.
 
+### If the phase is already merged
+
+`git log main..<branch>` prints nothing once the phase is merged, and fails with `unknown revision` once its branch is deleted. Neither means there is nothing to test:
+
+1. List the merges: `git log --merges --first-parent --oneline main`. A phase may have more than one.
+2. List the commits of each candidate: `git log --oneline <merge>^1..<merge>^2`. Choose by those commits, which must match the roadmap items of phase N; the merge message may not name the phase.
+3. No merge matches (squash or fast-forward): take the phase's commits from `git log --oneline main`. A squash leaves a single commit: `git show <commit>` tells what it adds and fixes.
+4. Still unclear: ask the user which commits belong to the phase. Never write a plan with no cases.
+
+The plan is then tested on `main`: `{BRANCH}` is `main`, and the decision in section 8 reads "☐ Accept phase N ☐ Fix failures and repeat", because there is nothing left to merge.
+
 ## 2. Write the Markdown
 
 Copy the template and fill in every `{…}`. A tester or author the user has not named becomes a blank line to fill in by hand (`____`), and you tell the user. Delete the instruction lines in braces.
@@ -53,5 +64,5 @@ To review it, **do not open the PDF in the built-in browser** (it triggers a dow
 
 ## 4. Close
 
-- Commit the `.md` and then the `.pdf`, in the commit format from `CLAUDE.md`.
+- Commit the `.md` and then the `.pdf`, in the commit format from `CLAUDE.md`. If the phase is already merged and the project does not commit on `main`, use a new branch.
 - Hand the PDF to the user and remind them of the preparation in section 3 of the plan.
