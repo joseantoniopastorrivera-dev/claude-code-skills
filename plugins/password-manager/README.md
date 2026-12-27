@@ -36,7 +36,7 @@ This skill comes from a real case: a program displayed its own master password o
 
 ```text
    ┌──────────────┐  generates, stores   ┌──────────────────┐
-   │  Claude Code │ ───────────────────▶ │ Vault (encrypted)│
+   │  Claude Code │ ───────────────────▶ │ Encrypted manager│
    │  (the skill) │  never sees value    │   🔒 safe        │
    └──────┬───────┘                      └────────┬─────────┘
           │                                       │
@@ -44,7 +44,7 @@ This skill comes from a real case: a program displayed its own master password o
           ▼                                       ▼
    ┌──────────────┐                      ┌──────────────────┐
    │  You unlock  │                      │ 📋 clipboard     │
-   │  the vault 🔑│                      │  (clears itself) │
+   │ the manager🔑│                      │  (clears itself) │
    └──────────────┘                      └──────────────────┘
 ```
 
