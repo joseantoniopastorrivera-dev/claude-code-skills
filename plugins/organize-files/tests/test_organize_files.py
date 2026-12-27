@@ -5,8 +5,13 @@ touches the real Downloads, C:/dev or the Recycle Bin.
 """
 import json
 import os
+import platform
+import shutil
+import struct
 import subprocess
 import sys
+import zipfile
+import zlib
 
 import pytest
 
@@ -477,3 +482,46 @@ def test_two_folders_that_differ_only_in_case_are_not_guessed(monkeypatch):
     monkeypatch.setattr(classify.os, 'listdir', lambda dev: ['PSP', 'Psp', 'DI', 'di'])
     monkeypatch.setattr(classify, 'is_repo', lambda path: True)
     assert classify.real_repos({'psp': ['a'], 'di': ['b']}, 'dev') == ({'psp': ['a'], 'di': ['b']}, ['psp'])
+
+
+# ---------- archive commands of classify-downloads/SKILL.md ----------
+
+def rar_header(kind, flags, body):
+    data = struct.pack('<BHH', kind, flags, 7 + len(body)) + body
+    return struct.pack('<H', zlib.crc32(data) & 0xffff) + data
+
+
+def write_rar(path, name, content):
+    """A one-file RAR 4 archive without compression: no free program writes .rar."""
+    sizes = struct.pack('<IIBIIBBHI', len(content), len(content), 2, zlib.crc32(content), 0x5a210000, 20, 0x30,
+                        len(name), 0x20)
+    path.write_bytes(b'Rar!\x1a\x07\x00' + rar_header(0x73, 0, bytes(6))
+                     + rar_header(0x74, 0x8000, sizes + name) + content + rar_header(0x7b, 0x4000, b''))
+
+
+RAR_TOOL = {'Windows': 'C:/Windows/System32/tar.exe', 'Darwin': 'tar'}.get(platform.system(), 'bsdtar')
+
+
+@pytest.mark.parametrize('kind', ['zip', 'rar'])
+def test_archives_are_listed_and_extracted_with_the_commands_of_the_skill(tmp_path, kind):
+    archive, bad, folder = tmp_path / f'a b.{kind}', tmp_path / f'bad.{kind}', tmp_path / 'ut3 sge'
+    folder.mkdir()
+    if kind == 'zip':
+        for path, name in ((archive, 'Enunciado Año.pdf'), (bad, '../../out.txt')):
+            with zipfile.ZipFile(path, 'w') as z:
+                z.writestr(name, 'x')
+        command = [sys.executable, '-I', '-X', 'utf8', '-m', 'zipfile']
+        listing, extract = [*command, '-l'], [*command, '-e', str(archive), str(folder)]
+    else:
+        if not shutil.which(RAR_TOOL):
+            pytest.skip(f'{RAR_TOOL} is not installed')
+        write_rar(archive, b'Enunciado.pdf', b'x')
+        write_rar(bad, b'..\\..\\out.txt', b'x')
+        listing, extract = [RAR_TOOL, '-tf'], [RAR_TOOL, '-xf', str(archive), '-C', str(folder)]
+
+    def names(path):
+        return subprocess.run([*listing, str(path)], check=True, capture_output=True).stdout.decode('utf-8')
+    assert 'Enunciado' in names(archive)
+    assert '..' in names(bad)  # the listing shows the entry that leaves the folder
+    subprocess.run(extract, check=True, capture_output=True)
+    assert [p.read_text() for p in folder.iterdir()] == ['x']
