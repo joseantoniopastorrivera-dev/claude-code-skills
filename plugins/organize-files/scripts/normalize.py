@@ -18,10 +18,10 @@ import unicodedata
 
 DOCUMENTS = {'.pdf', '.doc', '.docx', '.odt', '.ods', '.odp', '.ppt', '.pptx',
              '.xls', '.xlsx', '.rtf', '.epub'}
-# Folders whose exact name matters to a tool: neither they nor their contents are touched
-UNTOUCHABLE = {'src', 'assets', 'packages', 'projectsettings', '.vscode', '.idea', '.github',
-               'node_modules', 'target', 'bin', 'obj', 'docs', 'site', '.claude', '.venv',
-               'venv', '__pycache__', '.claude-plugin'}
+# Folders whose exact name matters to a tool: neither they nor their contents are touched.
+# Those that start with a dot (.github, .mvn, .husky…) are never touched either.
+UNTOUCHABLE = {'src', 'assets', 'packages', 'projectsettings', 'node_modules', 'target', 'bin',
+               'obj', 'docs', 'site', 'venv', '__pycache__'}
 
 
 def normalize(name, extension=''):
@@ -70,7 +70,7 @@ def plan(repo):
     packages = package_folders(repo, files)
 
     def untouchable(path):
-        return any(p.lower() in UNTOUCHABLE for p in path.split('/'))
+        return any(p.startswith('.') or p.lower() in UNTOUCHABLE for p in path.split('/'))
 
     r_files = {}
     for f in files:

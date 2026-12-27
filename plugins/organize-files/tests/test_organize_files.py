@@ -100,6 +100,12 @@ def test_references_only_change_paths_inside_backticks(tmp_path):
     assert (repo / 'README.md').read_text(encoding='utf-8') == 'See `ut1-apuntes/x` and UT1 Apuntes here.\n'
 
 
+def test_hidden_folders_and_their_contents_are_never_renamed(tmp_path):
+    repo = git_repo(tmp_path / 'r', {f'{d}/Mi Guia.pdf': 'x' for d in
+                                     ('.mvn', '.husky', '.devcontainer', '.gitlab', '.github', 'sub/.config')})
+    assert normalize.plan(str(repo))[:2] == ({}, {})
+
+
 # ---------- classify.py ----------
 
 @pytest.fixture
