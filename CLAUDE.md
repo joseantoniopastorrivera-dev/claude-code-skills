@@ -40,7 +40,7 @@ Reglas comunes a todos mis repos (copia de mi `C:\dev\CLAUDE.md`, para que tambi
   - hoja de ruta con casillas;
   - preguntas frecuentes;
   - autor.
-- Mientras estén en construcción, esos plugins no se añaden a `marketplace.json`, pero sí a la sección «🚧 En construcción» del README principal.
+- Mientras estén en construcción, esos plugins no se añaden a `marketplace.json`, pero sí a la sección «In development» del README principal.
 
 ## Cerrar una skill
 
