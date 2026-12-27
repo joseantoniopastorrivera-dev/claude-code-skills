@@ -66,3 +66,14 @@ To review it, **do not open the PDF in the built-in browser** (it triggers a dow
 
 - Commit the `.md` and then the `.pdf`, in the commit format from `CLAUDE.md`. If the phase is already merged and the project does not commit on `main`, use a new branch.
 - Hand the PDF to the user and remind them of the preparation in section 3 of the plan.
+- Tell them that, after the session, you can turn the failures into issues of the repository (section 5).
+
+## 5. After the session: failures to issues
+
+Only when the user asks for it or accepts the offer. The plan is filled in on paper, so the failures come from the user or from the "Issues" table of the `.md`: ask which tests failed and what happened, and never invent a detail.
+
+1. **Where they would go.** Run `gh repo view --json nameWithOwner,visibility,hasIssuesEnabled`. If `gh` is missing or not signed in, there is no remote or issues are disabled, do steps 2 and 3, give the user the texts to paste and stop there: do not install anything, sign in or create a remote.
+2. **Draft one issue per failure:** a title that says what goes wrong and a body with the test number, branch or version, action, expected result, what happened and severity. Write it from the notes, never paste them: leave out the names of the tester and of anyone else, real data (all of round 2 uses it), personal paths and screenshots. Do so in a private repository too, because it may become public.
+3. **Show it and ask.** Give the repository, whether it is public or private, and the full title and body of every issue, and wait for a yes. A request made before seeing the texts ("file them as issues") is not that yes. If a text changes, show it again.
+4. **Create only what was approved.** Look for duplicates first (`gh issue list -R <owner/repo> --state all --search "<words of the title>"`) and tell the user if there is one. Write each body to a file in the scratchpad and run `gh issue create -R <owner/repo> --title "<title>" --body-file <file>`. Add no labels unless the user asks: one that does not exist makes the command fail.
+5. Give the user the link to each issue.
