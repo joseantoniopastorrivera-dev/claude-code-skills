@@ -44,8 +44,10 @@ def status(repo):
     ('  Año  2026__Ñandú ', '', 'ano-2026-nandu'),
     ('UT1.2 Gestión C#', '.pdf', 'ut1-2-gestion-csharp.pdf'),
     ('c# basico', '', 'csharp-basico'),
-    ('#Corrección', '', 'sharpcorreccion'),  # not C#: the C starts a word
+    ('#Corrección', '', 'correccion'),  # not C#: the C starts a word
     ('ABC#', '', 'abcsharp'),
+    ('Intro a F#', '.pdf', 'intro-a-fsharp.pdf'),
+    ('Tema #3', '.pdf', 'tema-3.pdf'),
 ])
 def test_normalize_rule(name, ext, expected):
     assert normalize.normalize(name, ext) == expected
@@ -308,3 +310,10 @@ def test_trash_prints_why_a_file_could_not_go_to_the_bin(world, tmp_path, monkey
     monkeypatch.setattr(classify, 'to_recycle_bin', lambda path: 'in use by another process')
     classify.trash(str(plan_file), str(downloads))
     assert 'ERROR dup.pdf: could not send it to the Recycle Bin (in use by another process)' in capsys.readouterr().out
+
+
+def test_a_numbered_hash_does_not_hide_the_unit(world):
+    dev, downloads = world
+    (downloads / 'Tema #3 PSP.pdf').write_bytes(b'x')
+    plan, _ = plan_of(dev, downloads)
+    assert plan['Tema #3 PSP.pdf']['target'].endswith('tema-3-psp.pdf')

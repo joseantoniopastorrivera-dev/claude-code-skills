@@ -27,7 +27,8 @@ UNTOUCHABLE = {'src', 'assets', 'packages', 'projectsettings', '.vscode', '.idea
 def normalize(name, extension=''):
     """'UT1.2 Gestión C#.pdf' and 'UT1.2 Gestión #C.pdf' -> 'ut1-2-gestion-csharp.pdf'"""
     # C# written either way, as a whole word: '#Corrección' is not C#
-    name = re.sub(r'(?i)\bc#|#c\b', 'csharp', name).replace('#', 'sharp')
+    name = re.sub(r'(?i)\bc#|#c\b', 'csharp', name)
+    name = re.sub(r'(?<=[^\W\d_])#(?!\w)', 'sharp', name)  # 'F#', but not 'Tema #3'
     name = unicodedata.normalize('NFKD', name).encode('ascii', 'ignore').decode().lower()
     return re.sub(r'[^a-z0-9]+', '-', name).strip('-') + extension.lower()
 
