@@ -44,11 +44,23 @@ def git(repo, *args):
                           capture_output=True)
 
 
+def is_repo(path):
+    """In a worktree or a submodule .git is a file, not a folder."""
+    return os.path.exists(os.path.join(path, '.git'))
+
+
 def repos_under(root):
-    if os.path.isdir(os.path.join(root, '.git')):
-        return [root]
-    return sorted(os.path.join(root, d) for d in os.listdir(root)
-                  if os.path.isdir(os.path.join(root, d, '.git')))
+    if not os.path.isdir(root):
+        sys.exit(f'{root}: no such folder. Nothing has been renamed.')
+    repos = [root] if is_repo(root) else sorted(
+        os.path.join(root, d) for d in os.listdir(root) if is_repo(os.path.join(root, d)))
+    if not repos:
+        sys.exit(f'{root}: no git repo here or one level below. Nothing has been renamed.')
+    for repo in repos:  # a .git that git cannot read would look like a repo without files
+        r = git(repo, 'status', '--porcelain')
+        if r.returncode:
+            sys.exit(f'{repo}: {r.stderr.decode("utf-8", "replace").strip()}. Nothing has been renamed.')
+    return repos
 
 
 def package_folders(repo, files):

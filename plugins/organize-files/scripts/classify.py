@@ -42,7 +42,7 @@ import sys
 
 # With python -I the script folder is not on sys.path: add it to import normalize.py
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from normalize import DOCUMENTS, loses_letters, normalize  # noqa: E402
+from normalize import DOCUMENTS, is_repo, loses_letters, normalize  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SUBJECTS = os.path.join(HERE, '..', 'skills', 'classify-downloads', 'subjects.json')
@@ -123,7 +123,7 @@ def classify(path, sub, hint, dev, table):
         return e
     e['repo'] = repo
     repo_path = os.path.join(dev, repo)
-    if not os.path.isdir(os.path.join(repo_path, '.git')):
+    if not is_repo(repo_path):
         e['reason'] = f'{repo_path} does not exist or is not a git repo: check subjects.json'
         return e
 
@@ -164,7 +164,7 @@ def already_stored(dev, sizes):
     """
     index = {}
     for repo in sorted(os.listdir(dev)):
-        if not os.path.isdir(os.path.join(dev, repo, '.git')):
+        if not is_repo(os.path.join(dev, repo)):
             continue
         for root, dirs, files in os.walk(os.path.join(dev, repo)):
             dirs[:] = [d for d in dirs if d.lower() not in PRUNE]
@@ -250,7 +250,7 @@ def inside_a_repo(target, dev):
     rel = os.path.relpath(os.path.abspath(target), os.path.abspath(dev))
     parts = rel.replace('\\', '/').split('/')
     return (not rel.startswith('..') and len(parts) >= 2
-            and os.path.isdir(os.path.join(dev, parts[0], '.git')))
+            and is_repo(os.path.join(dev, parts[0])))
 
 
 def remove_empty(folder, source):

@@ -128,6 +128,29 @@ def test_names_without_latin_letters_are_kept_and_reported(tmp_path):
     assert (repo / '日本' / 'tema-1.pdf').exists() and (repo / '日本語.pdf').exists()
 
 
+def test_a_worktree_is_a_repo(tmp_path):
+    repo = git_repo(tmp_path / 'r', {'Tema 1.pdf': 'x'})
+    tree = tmp_path / 'dev' / 'tree'
+    subprocess.run(['git', '-C', str(repo), 'worktree', 'add', '-q', str(tree)], check=True, capture_output=True)
+    assert normalize.repos_under(str(tree)) == [str(tree)]
+    assert normalize.repos_under(str(tmp_path / 'dev')) == [str(tree)]
+    assert script('normalize.py', tree, '--execute', '--log', tmp_path / 'log.json').returncode == 0
+    assert (tree / 'tema-1.pdf').exists()
+    assert classify.inside_a_repo(str(tree / 'ut1' / 'x.pdf'), str(tmp_path / 'dev'))
+
+
+@pytest.mark.parametrize('action', [[], ['--execute']])
+def test_normalize_stops_without_a_usable_repo(tmp_path, action):
+    (tmp_path / 'plain').mkdir()
+    (tmp_path / 'broken').mkdir()
+    (tmp_path / 'broken' / '.git').write_text('gitdir: /nowhere', encoding='utf-8')  # its repo was deleted
+    out = ['--log', tmp_path / 'log.json', '--output', tmp_path / 'plan.md']
+    for folder, message in (('plain', 'no git repo'), ('missing', 'no such folder'), ('broken', 'broken: ')):
+        r = script('normalize.py', tmp_path / folder, *action, *out)
+        assert r.returncode == 1 and message in r.stderr and 'Nothing has been renamed' in r.stderr, r
+        assert 'Traceback' not in r.stderr
+
+
 # ---------- classify.py ----------
 
 @pytest.fixture
