@@ -1,6 +1,6 @@
 ---
 name: phase-test-plan
-description: Generates the printable test plan (Markdown and PDF) for a phase of the roadmap, to test it with a real user. Use it when the user asks for "the test plan for phase N", "the test PDF", or when a phase is finished.
+description: Writes the printable test plan of a roadmap phase and files its failures as issues. Use for "the test plan for phase N", "the test PDF", "el plan de pruebas de la fase N", a finished phase that a real user will try, or failed tests of the plan to turn into issues of the repository, even if they only ask for a sheet with the cases to check by hand. Leaves a Markdown and a PDF. Not for starting a phase, which is prepare-phase.
 ---
 
 # Test plan for a phase

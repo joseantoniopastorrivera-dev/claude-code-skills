@@ -1,6 +1,6 @@
 ---
 name: prepare-phase
-description: Starts a phase of a project's roadmap (phase 0 setup plus a step-by-step plan). Use it when the user says "prepare phase N", "start phase N" or "next phase".
+description: Starts a phase of a project's roadmap, up to a plan to approve. Use for "prepare phase N", "start phase N", "next phase", "prepara la fase N" or "empieza la siguiente fase". Leaves the phase's branch with passing tests and a step-by-step plan. Use it whenever the user wants to begin a phase, even if they only say that the last one is merged. Not for testing or closing a phase, which is phase-test-plan.
 ---
 
 # Prepare a phase
