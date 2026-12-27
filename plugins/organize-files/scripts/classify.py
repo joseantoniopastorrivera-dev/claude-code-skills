@@ -401,6 +401,9 @@ if __name__ == '__main__':
     ap.add_argument('--subjects', default=SUBJECTS)
     a = ap.parse_args()
     a.source, a.dev = os.path.abspath(a.source), os.path.abspath(a.dev)  # the plan stores absolute paths
+    for folder in [] if a.cover else [a.source] if a.trash else [a.source, a.dev]:
+        if not os.path.isdir(folder):
+            sys.exit(f'{folder}: no such folder. Nothing has been moved.')
     if a.cover:
         cover(*a.cover)
     elif a.trash:

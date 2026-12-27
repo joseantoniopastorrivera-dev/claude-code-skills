@@ -405,3 +405,17 @@ def test_cover_of_a_pdf_without_latin_letters_gets_a_name(tmp_path):
     pdf.write_bytes(b'/Filter /DCTDecode >>\nstream\nJPEG\nendstream')
     classify.cover(str(pdf), str(tmp_path / 'out'))
     assert os.listdir(tmp_path / 'out') == ['cover.jpg']
+
+
+def test_missing_folders_give_a_message_and_only_where_they_matter(world, tmp_path):
+    dev, downloads = world
+    plan, missing = tmp_path / 'plan.json', tmp_path / 'missing'
+    plan.write_text('[]', encoding='utf-8')
+    for args in (['--plan', plan, '--source', downloads, '--dev', missing],
+                 ['--execute', plan, '--source', downloads, '--dev', missing],
+                 ['--plan', plan, '--source', missing, '--dev', dev]):
+        r = script('classify.py', *args)
+        assert r.returncode == 1 and 'no such folder' in r.stderr and 'Traceback' not in r.stderr
+    pdf = tmp_path / 'scan.pdf'
+    pdf.write_bytes(b'/DCTDecode >>\nstream\nJPEG\nendstream')
+    assert script('classify.py', '--cover', pdf, tmp_path, '--dev', missing).returncode == 0
