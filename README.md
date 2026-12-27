@@ -7,18 +7,11 @@
 [Claude Code](https://docs.claude.com/en/docs/claude-code) and Cowork load skills from plugins. Each plugin groups the skills for one topic, and each project enables only the plugins it needs. The skills here are complete and free to use.
 
 ```text
-+------------------+  add   +------------------+
-| this repository  | -----> | Claude Code      |
-| plugins/<plugin> |        | or Cowork        |
-+------------------+        +------------------+
-                                     |
-                                     | install a plugin
-                                     v
-                            +------------------+
-                            | its skills load  |
-                            | when you need    |
-                            | them             |
-                            +------------------+
++------------------+  add   +------------------+ install a plugin +------------------+
+| this repository  | -----> | Claude Code      | ---------------> | its skills load  |
+| plugins/<plugin> |        | or Cowork        |                  | when you need    |
+|                  |        |                  |                  | them             |
++------------------+        +------------------+                  +------------------+
 ```
 
 ---
