@@ -86,12 +86,24 @@ Version 1 of `desarrollo-por-fases` and `ordenar-archivos` was published here un
 
 </details>
 
+<details>
+<summary><b>Tested and dropped</b></summary>
+
+Testing showed that these ideas need no skill.
+
+| Idea | What testing showed | What solved it |
+| --- | --- | --- |
+| `create-ascii-art` | Without a skill, Claude chose a fitting drawing in 12 of 12 runs, but it drew Unicode boxes that break on phones and lines too wide for the screen. | Two rule lines in `CLAUDE.md`: draw in plain ASCII and stay within 34 columns. With them, 9 of 9 drawings used plain ASCII and 8 of 9 fit; the other measured 35 columns. |
+
+</details>
+
 ---
 
 ## How the skills are built
 
 | Principle | What it means |
 | --- | --- |
+| Proven need | Each new idea is tested without a skill first. If a rule line in `CLAUDE.md` solves it, no skill is built. |
 | Generic skills | Skills hold no project data. Paths, commands, testers and extra rules go in each project's `CLAUDE.md`, for example under a "Phase skills" section. |
 | One copy per skill | Every project uses the same skill, so the repository can stay public. |
 | Free to use | Skills are free to install and use; redistribution needs written permission. |
