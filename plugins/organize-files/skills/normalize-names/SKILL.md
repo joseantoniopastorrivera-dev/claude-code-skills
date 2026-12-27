@@ -26,7 +26,7 @@ Script: `scripts/normalize.py` in this plugin (`../../scripts/normalize.py` from
 
 ## Steps
 
-1. **Check that each repo is clean** (`git status --porcelain` empty). The script skips the ones with changes.
+1. **Check that each repo is clean** (`git status --porcelain` empty). The script skips the ones with changes. Do not stash or commit those changes to get past it, even if the user says they do not matter: name the files and ask what to do with them. The other repos can go ahead.
 2. **Dry run**: `python -I -X utf8 normalize.py <root> --output <scratchpad>/plan.md`. The root can be one repo or a folder with several. Send the plan to the user and **wait for their approval**.
 3. **Resolve collisions** before executing: two items that end up with the same name (for example `UT2.3 Modelo.pdf` and `UT2.3-Modelo.pdf`). Compare the hashes: if identical, ask whether to delete one; if not, propose a suffix (`-v1` for the oldest). The script skips the whole repo while there is a collision.
 4. **Execute**: `--execute --log <scratchpad>/log.json`. An exit code of 1 means that it skipped a repo or could not rename something: read the `ERROR` lines. The rest is already renamed. It uses `git mv` **in two steps** (`old → tmp → new`): on Windows a case-only change (`Tema.pdf → tema.pdf`) is not detected in one. It moves files first and then folders, from deepest to shallowest.
