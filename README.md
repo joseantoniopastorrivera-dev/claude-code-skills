@@ -81,7 +81,6 @@ These plugins cannot be installed yet and are not listed in `marketplace.json`: 
 | --- | --- |
 | [`gestor-contrasenas`](plugins/gestor-contrasenas/) | Generates, stores and uses passwords through a real password manager (Bitwarden) on Windows and Linux; Claude never sees the secret. |
 | [`optimizar-ordenador`](plugins/optimizar-ordenador/) | Recovers disk space and keeps the computer tidy: a read-only report first, then a plan you approve, and never a deletion you cannot undo. |
-| [`create-ascii-art`](plugins/create-ascii-art/) | Draws explanations as text (trees, layers, flows) that fit on a phone screen. |
 
 Version 1 of `desarrollo-por-fases` and `ordenar-archivos` was published here under the MIT License and remains in the git history under that licence.
 
