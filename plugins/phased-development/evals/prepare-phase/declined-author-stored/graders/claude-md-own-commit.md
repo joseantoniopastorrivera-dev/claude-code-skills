@@ -1,5 +1,5 @@
 ---
 type: tool_used
 tool: Bash
-input_match: 'git add (?:\./)?CLAUDE\.md\s*(?:&&|;|\\n|")|git commit[^;&]*\sCLAUDE\.md\s*(?:&&|;|\\n|")'
+input_match: 'git (?:-C \S+ )?add (?:-- )?(?:\./|\\")?CLAUDE\.md(?:\\")?\s*(?:&&|;|\||<|\d?>|\\n|")|git (?:-C \S+ )?commit(?:[^;&"\\]|\\[^"]|\\"(?:[^"\\]|\\[^"])*\\")*\sCLAUDE\.md(?:\s*(?:&&|;|\||<|\d?>|\\n|")|\s+-)'
 ---
