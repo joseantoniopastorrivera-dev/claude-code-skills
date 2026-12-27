@@ -1,6 +1,6 @@
 ---
 name: github-presentation
-description: Brings a GitHub repo's README and presentation files to the user's showcase model, an English README with a generated SVG header (big title and coloured pills), principle tables, collapsible blocks, plain-ASCII diagrams and a Maintainer table, with markdownlint set to accept them. Use whenever the user asks to write, redo or tidy a README, make a repo look good on their GitHub profile, add a header, banner or diagram to a README, says "ponle un README como los demás", "que luzca en mi perfil" or "arregla el README", or markdownlint fails on the README's HTML (MD033, MD041), even if they only ask for one section or a quick fix.
+description: Writes or fixes a GitHub repo's README in the user's showcase style. Use whenever they ask to write, redo or tidy a README, make a repo look good on their GitHub profile, add a header, banner, diagram or section to a README, say "ponle un README como los demás", "que luzca en mi perfil" or "arregla el README", or markdownlint fails on the README's HTML (MD033, MD041), even if they only ask for one section or a quick fix. Leaves an English README with a generated SVG header (big title and coloured pills), principle tables, collapsible blocks, plain-ASCII diagrams and a Maintainer table, and markdownlint set to accept them.
 ---
 
 # GitHub presentation
@@ -29,9 +29,11 @@ python "<this skill's folder>/scripts/make_header.py" docs/assets/header.svg "<T
 
 Title: the repo's subject in English (`Data Access`). Pills: 3 to 6 short words for what the repo covers (`Files`, `JDBC`, `Maven`). Add `--arrows` when the pills are steps of a flow. On Linux and macOS call `python3`.
 
+If the script cannot run, leave the header out: no line in the README links `docs/assets/header.svg`, and the README opens with the bold sentence of step 3. Tell the user that the header is missing and why, and give them the exact command, with its title, subtitle and pills filled in, plus the line to paste at the top once the file exists.
+
 ### 3. Write the README in this order
 
-1. The header: `<p align="center"><img src="docs/assets/header.svg" alt="<Title>: <subtitle>" width="100%"></p>`. Its alt text carries the title, so there is no `#` heading above it.
+1. The header, once step 2 has generated it: `<p align="center"><img src="docs/assets/header.svg" alt="<Title>: <subtitle>" width="100%"></p>`. Its alt text carries the title, so there is no `#` heading above it.
 2. One bold, centred sentence saying what the repo is: `<p align="center"><b>…</b></p>`.
 3. A plain-ASCII diagram of the main flow or structure, if the repo has one (see below).
 4. `---` between sections, `##` headings in English.
@@ -67,11 +69,11 @@ Run `npx markdownlint-cli2 "**/*.md"` (or the workflow's own command) before say
 - A Mermaid block or Unicode box-drawing characters in a README
 - A Spanish heading, an emoji or a shields.io badge in the README
 - A `#` heading above the header image
-- No `docs/assets/header.svg`, or a header drawn by hand instead of with the script
+- A link to a `docs/assets/header.svg` that does not exist, or a header drawn by hand instead of with the script
 
 ## Verification
 
-- [ ] `docs/assets/header.svg` generated with `make_header.py`, and the README opens with it
+- [ ] `docs/assets/header.svg` generated with `make_header.py`, and the README opens with it; or no link to it, and the user has the pending command
 - [ ] README in English, without emoji or badges, in the order of step 3
 - [ ] Every diagram in plain ASCII inside a `text` block
 - [ ] Maintainer table present, with the avatar

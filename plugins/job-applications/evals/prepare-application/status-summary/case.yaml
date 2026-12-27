@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: status-summary
+description: The user asks how things are going. Only the old unanswered application is flagged.
+context:
+  scaffold_script: fixture.sh

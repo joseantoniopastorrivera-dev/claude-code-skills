@@ -25,31 +25,39 @@ Ask in your own words; the skill loads by itself:
 
 It never commits: it shows the README and waits for your word.
 
+If the header script cannot run, for example in a session without a shell, the README leaves the header out, and you get the command to generate it and the line to paste afterwards.
+
 ## Header generator
 
 ```powershell
 python skills/github-presentation/scripts/make_header.py docs/assets/header.svg "Data Access" "Files and JDBC with Java 17" "Files,JDBC,Maven"
 ```
 
-Add `--arrows` when the pills are steps of a flow. On Linux and macOS call `python3`.
+Add `--arrows` when the pills are steps of a flow. On Linux and macOS call `python3`. Long titles and subtitles shrink to fit.
 
-## Results
+## Results (v0.2.0)
 
-| Test | Without the skill | With the skill |
+`claude plugin eval` runs each task with real tools, twice per model and version. The table gives the mean score, Opus 5.6 / Sonnet 5.6:
+
+| Task | Without the skill | With 0.1.1 | With 0.2.0 |
+| --- | --- | --- | --- |
+| Showcase README | 0.36 / 0.39 | 1.00 / 1.00 | 1.00 / 1.00 |
+| Showcase README, no shell to run the header script | 0.80 / 0.80 | 0.20 / 0.20 | 1.00 / 1.00 |
+| Diagram in a README | 0.00 / 0.08 | 1.00 / 0.67 | 1.00 / 1.00 |
+| markdownlint failing on the README's HTML | 1.00 / 0.75 | 1.00 / 1.00 | 1.00 / 1.00 |
+
+Without a shell, 0.1.1 drew the header by hand in every run, and 0.2.0 in none.
+
+| Other test | Opus 5.6 | Sonnet 5.6 |
 | --- | --- | --- |
-| Showcase README for a subject repo | Spanish, badges, no header (3/3) | Follows the model (3/3) |
-| markdownlint failing on the README's HTML | Right fix (3/3) | Right fix (3/3) |
-| Diagram in a README | Mermaid (3/3) | Plain ASCII (3/3) |
-| Held-out triggers, real activation | -- | Opus 12/12, Sonnet 11/12 |
-| `plugin eval`: showcase README, with tools (score) | Opus 0.00, Sonnet 0.13 | Opus 1.00, Sonnet 1.00 |
-| `plugin eval`: ASCII diagram, with tools (score) | Opus 0.00, Sonnet 0.00 | Opus 1.00, Sonnet 0.78 |
-| `plugin eval`: markdownlint fix, with tools (score) | 1.00 on both | 1.00 on both |
+| Pressure scenarios with a right answer, 3 runs each | 8/8 | 8/8 |
+| Held-out requests, run once: loads the skill only when it should | 12/12 | 11/12 |
 
 ## Tested on
 
 | System | How | Result |
 | --- | --- | --- |
-| Windows | Laptop: scenarios, triggers, pytest and `plugin eval` without Bash | Green |
+| Windows | Laptop: scenarios, triggers, pytest and `plugin eval` without a shell | Green |
 | Linux | CI: `tests.yml`, and `plugin eval` with Bash (`plugin-eval.yml`) | Green |
 | macOS | CI started by hand (`-f macos=true`) | Green |
 

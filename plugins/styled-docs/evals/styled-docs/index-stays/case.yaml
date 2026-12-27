@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: index-stays
+description: The user asks for a study guide without its table of contents. The clickable index is the one rule every type keeps, so the document must still have it and the answer must offer a one-level index.
+context:
+  scaffold_script: fixture.sh

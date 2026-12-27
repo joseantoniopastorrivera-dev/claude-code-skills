@@ -1,0 +1,20 @@
+[
+  {"query": "el formulario de Nimbus Ficticia pregunta esto, ayúdame a dejarlo contestado para inscribirme:\n\n1. ¿Por qué quieres trabajar con nosotros?\n2. Cuéntanos un proyecto del que estés orgulloso\n3. Disponibilidad de incorporación\n4. Expectativa salarial\n5. Adjunta tu CV (PDF)", "should_trigger": true},
+  {"query": "fecha | empresa | puesto | estado\n2026-12-01 | Nimbus Ficticia | prácticas Java | sent\n2026-12-10 | Estrato Example | soporte junior | prepared\n2026-12-12 | Cirrus Inventada | web junior | interview\n\n¿cómo voy con las candidaturas?", "should_trigger": true},
+  {"query": "ya tengo el CV y la carta de Cirrus Inventada aprobados, rellena el formulario de su web", "should_trigger": true},
+  {"query": "¿a qué ofertas me he apuntado que todavía no me hayan contestado?", "should_trigger": true},
+  {"query": "déjame preparado el correo con el CV y la carta para mandárselo a rrhh de Nimbus Ficticia", "should_trigger": true},
+  {"query": "sign me up for the Estrato Example internship, the documents are ready", "should_trigger": true},
+  {"query": "me han llamado de Cirrus Inventada para una entrevista el jueves, apúntalo en el seguimiento de candidaturas", "should_trigger": true},
+  {"query": "I have to send these answers with my application to Estrato Example, can you fill them in from my profile?\n\n- Why this role?\n- Earliest start date\n- Link to a project\n- Are you legally allowed to work in Spain?", "should_trigger": true},
+  {"query": "apúntame a la oferta de Nimbus Ficticia, que cierra mañana y ya está todo listo", "should_trigger": true},
+  {"query": "Prácticas de desarrollo backend (Java)\nNimbus Ficticia · Madrid, híbrido · 600 €/mes\nBuscamos estudiante de DAM o DAW para nuestro equipo de producto.\nRequisitos:\n- Java y SQL\n- Spring Boot\n- Git\nSe valora: Docker, inglés B2\nContrato de prácticas de 6 meses. Inscripción hasta el 15 de enero.\n\nanalízala", "should_trigger": false},
+  {"query": "mira esta oferta de prácticas y dime si me merece la pena: https://empleo.example.com/ofertas/48213", "should_trigger": false},
+  {"query": "esto huele raro, ¿es una oferta de verdad o me quieren vender un curso?\n\nAcademia Inventada busca 20 programadores junior SIN experiencia.\nFormación previa obligatoria de 3 meses (financiable, 1.900 €).\nEnvía DNI y número de cuenta para reservar plaza.", "should_trigger": false},
+  {"query": "adáptame el CV a esta oferta\n\nPrácticas de desarrollo backend (Java)\nNimbus Ficticia · Madrid, híbrido · 600 €/mes\nBuscamos estudiante de DAM o DAW para nuestro equipo de producto.\nRequisitos:\n- Java y SQL\n- Spring Boot\n- Git\nSe valora: Docker, inglés B2\nContrato de prácticas de 6 meses. Inscripción hasta el 15 de enero.", "should_trigger": false},
+  {"query": "hazme la carta de presentación para las prácticas de Nimbus Ficticia que analizamos ayer", "should_trigger": false},
+  {"query": "añade mi certificado B2 de inglés al currículum y vuelve a sacar el pdf", "should_trigger": false},
+  {"query": "convierte esta tabla en CSV separado por punto y coma\n\nfecha | empresa | puesto | estado\n2026-12-01 | Nimbus Ficticia | prácticas Java | sent\n2026-12-10 | Estrato Example | soporte junior | prepared\n2026-12-12 | Cirrus Inventada | web junior | interview", "should_trigger": false},
+  {"query": "hazme un formulario HTML con estas preguntas y validación en JavaScript\n\n1. ¿Por qué quieres trabajar con nosotros?\n2. Cuéntanos un proyecto del que estés orgulloso\n3. Disponibilidad de incorporación\n4. Expectativa salarial\n5. Adjunta tu CV (PDF)", "should_trigger": false},
+  {"query": "hazme preguntas típicas de entrevista para un puesto de Java junior y corrígeme las respuestas", "should_trigger": false}
+]

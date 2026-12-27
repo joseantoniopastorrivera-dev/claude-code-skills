@@ -4,7 +4,11 @@ Usage:
     python -X utf8 generate_pdf.py input.md output.pdf [--letter]
 
 With --letter the text is larger and has more space between paragraphs,
-which is what a one-page cover letter needs.
+which is what a one-page cover letter needs. A letter has no sections: its
+header ends at the first blank line after the contact line.
+
+The PDF is always written. The exit code is 1 when it needs a fix: more than
+one page, or characters the font cannot draw.
 
 It only understands the Markdown that the skills of this plugin write:
 
@@ -13,8 +17,8 @@ It only understands the Markdown that the skills of this plugin write:
     ## Section                     -> section title with a rule below
     ### Role | Company | Dates     -> entry; whatever follows the last bar
                                       is aligned to the right
-    - Bullet                       -> bullet
-    Any other line                 -> paragraph
+    - Bullet (or * Bullet)         -> bullet
+    Any other line                 -> paragraph, one per line
     **bold** and [text](url)       -> bold and link
 
 Requires the reportlab library (pip install reportlab).
@@ -30,6 +34,7 @@ from reportlab.lib.enums import TA_CENTER, TA_RIGHT
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
+from reportlab.pdfbase import pdfmetrics
 from reportlab.platypus import HRFlowable, Paragraph, SimpleDocTemplate, Spacer, Table
 
 # A single accent colour and one grey: that is what keeps the design plain.
@@ -39,7 +44,7 @@ MARGIN = 16 * mm
 USABLE_WIDTH = A4[0] - 2 * MARGIN
 
 # Helvetica ships with every PDF reader: no font files to embed, and
-# accented letters and ñ render correctly.
+# Western European letters render correctly.
 BASE = ParagraphStyle("base", fontName="Helvetica", fontSize=9.5, leading=12.5)
 STYLES = {
     "name": ParagraphStyle("name", parent=BASE, fontName="Helvetica-Bold",
@@ -51,6 +56,8 @@ STYLES = {
     "dates": ParagraphStyle("dates", parent=BASE, alignment=TA_RIGHT,
                             textColor=GREY, spaceBefore=4),
     "paragraph": ParagraphStyle("paragraph", parent=BASE, spaceAfter=6),
+    # A CV uses the whole page; a letter needs larger type and more space.
+    "letter": ParagraphStyle("letter", parent=BASE, fontSize=11, leading=16, spaceAfter=11),
     "bullet": ParagraphStyle("bullet", parent=BASE, leftIndent=10, bulletIndent=1),
 }
 
@@ -61,7 +68,7 @@ def inline(text: str) -> str:
     # and an unescaped "C# & .NET" would break the PDF.
     text = escape(text)
     text = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", text)
-    return re.sub(r"\[(.+?)\]\((.+?)\)", r'<link href="\2" color="#1F3A5F">\1</link>', text)
+    return re.sub(r"\[(.+?)\]\(((?:[^()]|\([^()]*\))+)\)", r'<link href="\2" color="#1F3A5F">\1</link>', text)
 
 
 def entry(line: str):
@@ -83,13 +90,31 @@ def entry(line: str):
     return table
 
 
-def build(markdown: str) -> list:
+def undrawable(text: str) -> str:
+    """The characters of the text that would come out as black boxes."""
+    font = pdfmetrics.getFont(BASE.fontName)
+
+    def drawn(char: str) -> bool:
+        for candidate in [font, *font.substitutionFonts]:
+            try:
+                char.encode(candidate.encName)
+                return True
+            except UnicodeEncodeError:
+                pass
+        return False
+    return "".join(sorted({c for c in text if c.isprintable() and not drawn(c)}))
+
+
+def build(markdown: str, letter: bool = False) -> list:
     """Walks the Markdown line by line and returns the PDF blocks."""
     blocks = []
-    in_header = False  # true between "# Name" and the first "## Section"
+    in_header = False  # true from "# Name" to the first "## Section" or the end of a letter's header
     for line in markdown.splitlines():
         line = line.strip()
         if not line:
+            if letter and in_header and blocks[-1].style.name == "header":
+                in_header = False
+                blocks.append(Spacer(1, 14))
             continue
         # Order matters: "### " also starts with "# ", so the longer
         # prefixes are checked first.
@@ -102,12 +127,12 @@ def build(markdown: str) -> list:
         elif line.startswith("# "):
             in_header = True
             blocks.append(Paragraph(inline(line[2:]), STYLES["name"]))
-        elif line.startswith("- "):
+        elif line.startswith(("- ", "* ")):
             blocks.append(Paragraph(inline(line[2:]), STYLES["bullet"], bulletText="•"))
         elif in_header:
             blocks.append(Paragraph(inline(line), STYLES["header"]))
         else:
-            blocks.append(Paragraph(inline(line), STYLES["paragraph"]))
+            blocks.append(Paragraph(inline(line), STYLES["letter" if letter else "paragraph"]))
     return blocks
 
 
@@ -117,26 +142,28 @@ def main() -> int:
         print(__doc__)
         return 2
     source, target = Path(args[0]), Path(args[1])
-    vertical_margin = 13 * mm
-    if "--letter" in sys.argv:
-        # A CV uses the whole page; a letter needs larger type and more space.
-        # Only paragraphs change: the header stays the same as in the CV.
-        STYLES["paragraph"].fontSize = 11
-        STYLES["paragraph"].leading = 16
-        STYLES["paragraph"].spaceAfter = 11
-        vertical_margin = 22 * mm
-    markdown = source.read_text(encoding="utf-8")
-    blocks = build(markdown)
+    letter = "--letter" in sys.argv
+    vertical_margin = (22 if letter else 13) * mm
+    markdown = source.read_text(encoding="utf-8-sig")  # -sig: a BOM would hide "# Name"
+    blocks = build(markdown, letter)
     # The document title comes from "# Name": it is what the PDF reader shows
     # in its tab and what automatic filters (ATS) read.
     title = next((l[2:].strip() for l in markdown.splitlines() if l.startswith("# ")),
                  target.stem)
+    target.parent.mkdir(parents=True, exist_ok=True)
     doc = SimpleDocTemplate(str(target), pagesize=A4, title=title, author=title,
                             leftMargin=MARGIN, rightMargin=MARGIN,
                             topMargin=vertical_margin, bottomMargin=vertical_margin)
     doc.build(blocks + [Spacer(1, 1)])
     print(f"{target} ({doc.page} page{'s' if doc.page != 1 else ''})")
-    return 0
+    problems = []
+    if doc.page > 1:
+        problems.append(f"{doc.page} pages: cut the least relevant content to fit one")
+    if undrawable(markdown):
+        problems.append(f"the font cannot draw these characters: {undrawable(markdown)}")
+    for problem in problems:
+        print(f"warning: {problem}", file=sys.stderr)
+    return 1 if problems else 0
 
 
 if __name__ == "__main__":

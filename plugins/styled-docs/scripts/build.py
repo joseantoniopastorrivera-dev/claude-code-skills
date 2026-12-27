@@ -16,6 +16,7 @@ import platform
 import re
 import subprocess
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -52,8 +53,11 @@ def convert(docx: Path, outs: list) -> str:
     env = dict(os.environ)
     env.pop("PYTHONHOME", None)
     env.pop("PYTHONPATH", None)
-    proc = subprocess.run([aoo, str(script), str(docx)] + [str(o) for o in outs],
-                          capture_output=True, text=True, env=env, timeout=300)
+    try:
+        proc = subprocess.run([aoo, str(script), str(docx)] + [str(o) for o in outs],
+                              capture_output=True, text=True, errors="replace", env=env, timeout=300)
+    except OSError as exc:
+        raise RuntimeError(f"OpenOffice did not start: {exc}") from exc
     if proc.returncode != 0 or not all(Path(o).exists() for o in outs):
         raise RuntimeError("OpenOffice conversion failed:\n" + proc.stdout + proc.stderr)
     return proc.stdout
@@ -86,6 +90,16 @@ def patch_docx_pages(docx: Path, pages: dict) -> None:
 
 
 def main(argv=None):
+    """Exit code of the build. A file that cannot be read or written is 2: 1 means broken links."""
+    try:
+        return run(argv)
+    except OSError as exc:
+        hint = " (is it open in another program?)" if isinstance(exc, PermissionError) else ""
+        print(f"error: {exc}{hint}", file=sys.stderr)
+        return 2
+
+
+def run(argv=None):
     ap = argparse.ArgumentParser(description="Markdown -> PDF/DOCX/ODT with per-type rules.")
     ap.add_argument("markdown", nargs="?")
     ap.add_argument("--type", help="document type: " + ", ".join(list_types()))
@@ -107,13 +121,13 @@ def main(argv=None):
     config_file = args.config or (saved_config_path(md_path) if md_path else None)
     parsed = None
     front = {}
-    if md_path:
-        parsed = parse(md_path.read_text(encoding="utf-8"))
-        front = parsed.front_matter
     try:
+        if md_path:
+            parsed = parse(md_path.read_text(encoding="utf-8-sig"))      # Windows editors may add a BOM
+            front = parsed.front_matter
         config = load_config(args.type, config_file, args.set, front)
         config["formats"] = parse_formats(args.formats or config["formats"])
-    except ValueError as exc:
+    except (ValueError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     if args.show_config or not md_path:
@@ -128,44 +142,56 @@ def main(argv=None):
     out_dir = Path(args.out_dir).resolve() if args.out_dir else md_path.parent
     out_dir.mkdir(parents=True, exist_ok=True)
     formats = config["formats"]
-    docx = out_dir / (md_path.stem + ".docx")
-    manifest = write_docx(parsed, config, md_path.parent, docx)
-    for w in manifest["warnings"]:
-        print(f"warning: {w}")
-
-    outs = [out_dir / f"{md_path.stem}.{ext}" for ext in ("odt", "pdf") if ext in formats]
     pages = {}
-    if outs:
+    # Every build makes a PDF, even an unwanted one: it gives the index its page numbers and
+    # is the only format whose links can be checked. Everything is made aside, so a build that
+    # fails, or a format nobody asked for, leaves the files of the folder as they were.
+    with tempfile.TemporaryDirectory() as tmp:
+        docx, odt, pdf = (Path(tmp) / f"{md_path.stem}.{ext}" for ext in ("docx", "odt", "pdf"))
+        manifest = write_docx(parsed, config, md_path.parent, docx)
+        for w in manifest["warnings"]:
+            print(f"warning: {w}")
         try:
-            output = convert(docx, outs)
+            output = convert(docx, [odt, pdf] if "odt" in formats else [pdf])
+            print("\n".join(line for line in output.splitlines()
+                            if not line.startswith("pages: ") and tmp not in line))
+            pages = page_map(output)
         except (RuntimeError, subprocess.TimeoutExpired) as exc:
-            print(f"error: {exc}", file=sys.stderr)
-            return 3
-        print("\n".join(line for line in output.splitlines() if not line.startswith("pages: ")))
-        pages = page_map(output)
-    if "docx" in formats:
+            if formats != ["docx"]:
+                print(f"error: {exc}", file=sys.stderr)
+                return 3
+            print(f"warning: {str(exc).splitlines()[0]}; the DOCX is written, but its links are not checked "
+                  "and Word fills in the page numbers of the index when it opens the file")
+            pdf.unlink(missing_ok=True)          # it may be half written
         patch_docx_pages(docx, pages)
-    else:
-        docx.unlink()
+        made = {f.suffix[1:]: f.read_bytes() for f in (docx, odt, pdf) if f.exists()}
 
     result = 0
-    pdf = out_dir / f"{md_path.stem}.pdf"
-    if "pdf" in formats:
+    if "pdf" in made:
         expected = manifest["internal_links"]
-        report = check_pdf.analyze(pdf.read_bytes())
-        ok = not report["broken"] and report["internal_ok"] >= expected
+        report = check_pdf.analyze(made["pdf"])
+        reached, wanted = report["destinations"], manifest["destinations"]
+        # OpenOffice writes some links twice, so the count alone can hide a lost one.
+        ok = not report["broken"] and report["internal_ok"] >= expected and reached >= wanted
         print(f"link check: {report['internal_ok']} internal links land on a page "
               f"(expected {expected}), {len(report['broken'])} broken, {report['pages']} pages")
         for item in report["broken"][:10]:
             print(f"  broken: {item['reason']}")
+        if reached < wanted:
+            print(f"  only {reached} of the {wanted} sections and notes linked can be reached")
         if not ok:
             print("FAIL: the table of contents or the notes have links without destination")
             result = 1
-    for f in [docx] + outs:
-        if f.exists():
-            print(f"written {f}")
+    for ext in made:
+        if ext in formats:
+            out = out_dir / f"{md_path.stem}.{ext}"
+            out.write_bytes(made[ext])
+            print(f"written {out}")
     return result
 
 
 if __name__ == "__main__":
+    # Windows gives a piped output the ANSI code page, which has no emojis: a warning would crash.
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     sys.exit(main())

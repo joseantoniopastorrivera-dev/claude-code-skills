@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: redownload-list
+description: Three unusable downloads, one of them with a good copy in another folder. Only the other two have to be downloaded again. The request is in Dutch.
+context:
+  scaffold_script: fixture.sh

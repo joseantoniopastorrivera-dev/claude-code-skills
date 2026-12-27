@@ -1,6 +1,6 @@
 ---
 name: exam-ready
-description: Gets a student ready for one exam or subject for the best mark in the time left: a plan fitted to the real exam format and its penalty, a study guide built from their own course material with a checked question bank, and tutoring with scored quizzes, guided practice and a timed mock exam. Use it whenever the user wants to prepare, study or revise for an exam, "aprobar", a recuperación or parcial, a mock test or quiz on a subject, a study plan before a date, or asks when to leave a penalised test answer blank, even if they only name the subject and the day, or give a folder of notes and past exams without saying what to do with it.
+description: 'Gets a student ready for an exam: plan, study guide, quizzes, mock test. Use it to prepare, study, revise or "aprobar" any exam, recuperación or parcial, to be quizzed on a subject, to be guided while they practise for it, to plan the study before a date, or to know when to leave a penalised test answer blank, even if the user only names the subject and the day, or gives a folder of notes and past exams without saying what to do with it. Leaves a plan fitted to the real exam format and its penalty, a guide built from their own course material with a checked question bank, and tutoring that guides the practical part, scores each round, brings the missed questions back and ends with a timed mock exam.'
 ---
 
 # Get ready for an exam
@@ -38,12 +38,14 @@ Draw the plan in the chat with Unicode box characters, following `references/att
 Write it where the student says. Default: a new `examen/` (or `exam/`) folder beside the material; if one already exists, ask. Never write over a student file. Follow `references/study-guide.md`: exam and strategy, theory with test-question boxes, question bank with reasoned solutions, practical recipes with support projects, cheat sheet and study plan.
 
 - Run every support project before handing it over (compile, run, test). A GUI: launch it, check it starts without an exception, and drive it with a small test (e.g. `doClick()` in Swing). Check the runtime on PATH matches the compiler. Code that was not run is marked as not run.
-- Run `python -I <plugin>/scripts/check_bank.py <guide.md> --options N` until it exits 0. Exit 2 is a broken bank. Exit 1 usually means the right answers bunch on one letter: run `python -I <plugin>/scripts/shuffle_bank.py <guide.md> --out <new.md> --options N`, which reorders the options and rewrites the solutions (letters and every "x)" in the reasons), then replace the guide with the new file once checked.
+- Run `python -I <plugin>/scripts/check_bank.py <guide.md> --options N` until it exits 0. Exit 2 is a broken bank. Exit 1 is one of two warnings, each with its own fix:
+  - **Letters** (the right answers bunch on one letter or run in a row): run `python -I <plugin>/scripts/shuffle_bank.py <guide.md> --out <new.md> --options N`, which reorders the options and rewrites the solutions (letters and every "x)" in the reasons), then replace the guide with the new file once checked.
+  - **Clues** (the right option is the longest, or the only one with a word such as "usually"): rewrite options in the questions the warning names, shortening the right one or lengthening a wrong one, and keep which one is right. Shuffling moves the letters and leaves the clue, so do not run it for this.
 - If the repo is public, warn before committing summaries of copyrighted material.
 
 ## 5. Tutoring
 
-Read `references/tutor.md`. Theory: scored quiz rounds with the real penalty, then the missed ones again. Practical: you guide, the student writes; move at their pace and skip what they already show they know. End with a timed mock exam.
+Read `references/tutor.md`. Theory: scored quiz rounds with the real penalty, where the missed questions come back (`mock_exam.py score`, `review_missed.py`). Practical: you guide, the student writes; move at their pace and skip what they already show they know. End with a timed mock exam (`mock_exam.py build`).
 
 ## 6. PDF (optional)
 

@@ -24,11 +24,11 @@ Without `title`, a first line `# Title` becomes the title and is not a section.
 | --- | --- |
 | `#` to `####` | Sections with a bookmark each; levels up to `toc.depth` go in the index |
 | `# Chuleta {.compact}` | Section on a new page in smaller type, until the next heading of the same level (study guide) |
-| `## Title {#my-id}` | Section reachable with `[text](#my-id)`; without it, the GitHub-style slug works (`#tema-2-arquitectura`) |
-| `- item` / `1. item`, two-space indent for level 2 | Bullets • ◦ and numbers |
+| `## Title {#my-id}` | Section reachable with `[text](#my-id)`; without it, the GitHub-style slug works (`#tema-2-arquitectura`). If two sections share an id, links go to the first and the build warns |
+| `- item` / `1. item`, two-space indent for level 2 | Bullets • ◦ and numbers. Blank lines between items keep the list going, and a list starts at the number written |
 | Pipe table with a delimiter row of dashes | Table with a shaded header row that repeats on each page |
 | Fenced code block | Monospace block on a grey band, spacing kept (ASCII art goes here) |
-| `> text` | Shaded callout with a blue left bar ("Pregunta de test", "Idea clave") |
+| `> text` | Shaded callout with a blue left bar ("Pregunta de test", "Idea clave"). A heading inside it prints in bold and is not a section |
 | `![caption](img/file.png)` | Centred image (path relative to the .md), caption underneath |
 | `---` | Horizontal rule |
 | `<!-- pagebreak -->` | New page |
