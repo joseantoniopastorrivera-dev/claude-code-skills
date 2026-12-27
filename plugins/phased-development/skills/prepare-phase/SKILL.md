@@ -38,7 +38,7 @@ If the project has no such section, do not stop here: run phase 0 with the value
 3. Check that no tracked file has uncommitted changes: they would travel to the new branch. If there are any, stop and tell the user; do not commit, stash or discard them. Then `git switch main`, `git pull --ff-only` if there is a remote, and `git switch -c <branch for phase N>`.
 4. If the project defines a backup, make it **without opening or reading the data**: just copy the file. If the source does not exist, carry on and say so.
 5. Install the dependencies. New ones are pinned in the project's dependency file.
-6. Baseline: the tests must pass before anything is touched. Write down how many there are.
+6. Baseline: the tests must pass before anything is touched. Write down how many there are. If any fails, stop: show it with its cause and propose fixing it first, in its own commit. The plan waits for a green baseline, even if the cause is known or the user asks to carry on.
 7. In the roadmap, mark the phase as 🟡 and commit.
 
 ## 2. Step-by-step plan (and stop)
