@@ -29,7 +29,7 @@ Reglas comunes a todos mis repos (copia de mi `C:\dev\CLAUDE.md`, para que tambi
 - **Idioma:** las skills nuevas, solo en inglés (código y `SKILL.md`). `music-library-organizer` se queda con sus tres idiomas.
 - **Licencia:** uso gratuito sin redistribuir, en la raíz y en el `LICENSE` de cada plugin. Lo publicado antes con MIT sigue siendo MIT.
 - Una idea sin desarrollar solo puede tener aquí un **README «en construcción»**: largo, con índice, emoticonos y esquemas en ASCII art, que explique lo que será. Nunca detalles internos sensibles.
-- **Plantilla de esos README**: [plugins/gestor-contrasenas/README.md](plugins/gestor-contrasenas/README.md) y [plugins/optimizar-ordenador/README.md](plugins/optimizar-ordenador/README.md). Estructura:
+- **Plantilla de esos README**: [plugins/password-manager/README.md](plugins/password-manager/README.md) y [plugins/optimize-computer/README.md](plugins/optimize-computer/README.md). Estructura:
   - aviso 🚧 arriba y abajo;
   - índice con anclas;
   - por qué existe (un caso real sin datos personales);

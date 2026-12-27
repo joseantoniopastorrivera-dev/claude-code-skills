@@ -1,4 +1,4 @@
-# gestor-contrasenas
+# password-manager
 
 > **En construcción.** Este plugin todavía no se puede instalar. Este README explica lo que será.
 
@@ -63,7 +63,7 @@ Esta skill nace de un caso real: una contraseña maestra que el propio programa 
            │
            ▼
   ┌─────────────────┐   1. comprueba que el gestor está desbloqueado
-  │ gestor-contras. │   2. genera 24+ caracteres aleatorios
+  │ password-manager│   2. genera 24+ caracteres aleatorios
   │                 │   3. crea la entrada: nombre, URL, usuario, notas
   └────────┬────────┘   4. te dice DÓNDE está, nunca QUÉ es
            │
@@ -89,7 +89,7 @@ Esta skill nace de un caso real: una contraseña maestra que el propio programa 
 
 ```text
             ┌───────────────────────────┐
-            │   gestor-contrasenas      │
+            │   password-manager        │
             └─────────────┬─────────────┘
           ┌───────────────┴───────────────┐
           ▼                               ▼

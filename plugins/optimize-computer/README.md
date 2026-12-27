@@ -1,4 +1,4 @@
-# optimizar-ordenador
+# optimize-computer
 
 > **En construcción.** Este plugin todavía no se puede instalar. Este README explica lo que será.
 
