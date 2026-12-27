@@ -15,11 +15,12 @@ Script: `scripts/normalize.py` in this plugin (`../../scripts/normalize.py` from
 
 - Lowercase; accents removed with NFKD (`ñ→n`, `á→a`, `ª→a`).
 - Any other character (space, dot, `_`, `+`, `#`) becomes `-`, with no repeated hyphens and none at the ends.
-- The extension is kept, in lowercase. `C#` (also written `#C`) becomes `csharp` so the meaning is not lost.
+- The extension is kept, in lowercase. `C#` (also written `#C`) becomes `csharp` so the meaning is not lost, and a `#` that ends any other word becomes `sharp` (`F#` → `fsharp`).
+- A name with letters that have no Latin form (`日本語.pdf`) keeps its name: the plan lists it as `NOT RENAMED`. Ask the user for a name.
 
 ## What is never renamed
 
-- Folders whose exact name a tool relies on, and everything inside them: `src/`, `Assets/` (Unity), `.vscode/`, `.idea/`, `.github/`, `docs/` (MkDocs), `node_modules/`, `.venv/`, `.claude/`, `.claude-plugin/`…
+- Folders whose exact name a tool relies on, and everything inside them: `src/`, `Assets/` (Unity), `docs/` (MkDocs), `node_modules/`… and every folder that starts with a dot (`.github/`, `.vscode/`, `.mvn/`).
 - **Java and Python packages.** In Java the folder must be named exactly like the `package`. If it changes, it does not compile, and on Windows the error does not even show up (it is case-insensitive): it appears later on Linux or in CI. Fixing a package is a different task, because it means changing code.
 - Files that are not documents (code, images…). Their name is usually referenced from the code.
 
@@ -28,8 +29,8 @@ Script: `scripts/normalize.py` in this plugin (`../../scripts/normalize.py` from
 1. **Check that each repo is clean** (`git status --porcelain` empty). The script skips the ones with changes.
 2. **Dry run**: `python -I -X utf8 normalize.py <root> --output <scratchpad>/plan.md`. The root can be one repo or a folder with several. Send the plan to the user and **wait for their approval**.
 3. **Resolve collisions** before executing: two items that end up with the same name (for example `UT2.3 Modelo.pdf` and `UT2.3-Modelo.pdf`). Compare the hashes: if identical, ask whether to delete one; if not, propose a suffix (`-v1` for the oldest). The script skips the whole repo while there is a collision.
-4. **Execute**: `--execute --log <scratchpad>/log.json`. It uses `git mv` **in two steps** (`old → tmp → new`): on Windows a case-only change (`Tema.pdf → tema.pdf`) is not detected in one. It moves files first and then folders, from deepest to shallowest.
-5. **References**: `--references <log>` changes the names only inside `code` in the `.md` files, and only when they form a whole path segment. Then search by hand for the old names in the rest of the text files and discard false positives. That "Gimnasio Hércules" contains `Gimnasio` does not make it a path. What usually stays unchanged:
+4. **Execute**: `--execute --log <scratchpad>/log.json`. An exit code of 1 means that it skipped a repo or could not rename something: read the `ERROR` lines. The rest is already renamed. It uses `git mv` **in two steps** (`old → tmp → new`): on Windows a case-only change (`Tema.pdf → tema.pdf`) is not detected in one. It moves files first and then folders, from deepest to shallowest.
+5. **References**: `--references <log>` changes the names in the `.md` files, in link targets and inside `code`, and only when they form a whole path segment. A `CHECK` line marks a name that may be the renamed file or another one: decide it by reading the text. Then search by hand for the old names in the rest of the text files, also with `%20` instead of spaces, and discard false positives. That "Gimnasio Hércules" contains `Gimnasio` does not make it a path. What usually stays unchanged:
    - folder trees inside code blocks;
    - `cd` and "open folder X" in READMEs and guides;
    - references that were already wrong before the change. Fix them and tell the user.
