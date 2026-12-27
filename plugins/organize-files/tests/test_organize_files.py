@@ -151,6 +151,23 @@ def test_normalize_stops_without_a_usable_repo(tmp_path, action):
         assert 'Traceback' not in r.stderr
 
 
+def test_execute_exits_with_1_when_it_skips_a_repo(tmp_path):
+    git_repo(tmp_path / 'dev' / 'a', {'Tema 1.pdf': 'a', 'tema-1-.pdf': 'b'})
+    good = git_repo(tmp_path / 'dev' / 'b', {'Tema 1.pdf': 'a'})
+    log = tmp_path / 'log.json'
+    r = script('normalize.py', tmp_path / 'dev', '--execute', '--log', log)
+    assert r.returncode == 1 and 'ERROR' in r.stdout
+    assert (good / 'tema-1.pdf').exists()  # the other repos are renamed, and the log says so
+    assert json.loads(log.read_text(encoding='utf-8'))['renamed'] == {str(good): [['Tema 1.pdf', 'tema-1.pdf']]}
+
+
+def test_execute_renames_nothing_if_the_log_cannot_be_saved(tmp_path):
+    repo = git_repo(tmp_path / 'r', {'Tema 1.pdf': 'x'})
+    r = script('normalize.py', repo, '--execute', '--log', tmp_path / 'missing' / 'log.json')
+    assert r.returncode == 1 and 'Traceback' not in r.stderr
+    assert (repo / 'Tema 1.pdf').exists()
+
+
 # ---------- classify.py ----------
 
 @pytest.fixture

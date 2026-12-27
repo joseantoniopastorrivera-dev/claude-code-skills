@@ -151,6 +151,9 @@ def dry_run(root, output):
 
 
 def execute(root, log):
+    """Returns the errors: the repos that were skipped and the items git could not move."""
+    if not os.path.isdir(os.path.dirname(os.path.abspath(log))):  # found out before renaming, not after
+        sys.exit(f'{log}: its folder does not exist. Nothing has been renamed.')
     result, errors = {}, []
     for repo in repos_under(root):
         if git(repo, 'status', '--porcelain').stdout.strip():
@@ -181,6 +184,7 @@ def execute(root, log):
     for e in errors:
         print('ERROR', e)
     print(f'Log in {log}')
+    return errors
 
 
 def references(log):
@@ -219,7 +223,6 @@ if __name__ == '__main__':
     if a.references:
         references(a.references)
     elif a.execute:
-        execute(a.root, a.log)
+        sys.exit(1 if execute(a.root, a.log) else 0)
     else:
         dry_run(a.root, a.output)
-    sys.exit(0)
