@@ -458,3 +458,22 @@ def test_missing_folders_give_a_message_and_only_where_they_matter(world, tmp_pa
     pdf = tmp_path / 'scan.pdf'
     pdf.write_bytes(b'/DCTDecode >>\nstream\nJPEG\nendstream')
     assert script('classify.py', '--cover', pdf, tmp_path, '--dev', missing).returncode == 0
+
+
+def test_subjects_match_the_real_folder_and_the_missing_ones_are_listed(world, tmp_path):
+    dev, downloads = world
+    git_repo(dev / 'Data-Access', {'ut2-jdbc/.keep': ''})
+    (downloads / 'UT2 JDBC.pdf').write_bytes(b'x')
+    subjects, plan = tmp_path / 'subjects.json', tmp_path / 'plan.json'
+    subjects.write_text(json.dumps({'data-access': ['jdbc'], 'psp': ['psp'], 'gone': ['gone']}), encoding='utf-8')
+    r = script('classify.py', '--plan', plan, '--source', downloads, '--dev', dev, '--subjects', subjects)
+    entry = json.loads(plan.read_text(encoding='utf-8'))[0]
+    assert (entry['status'], entry['repo']) == ('safe', 'Data-Access')
+    assert entry['target'] == str(dev / 'Data-Access' / 'ut2-jdbc' / 'ut2-jdbc.pdf')
+    assert '[missing] gone' in r.stdout and 'data-access' not in r.stdout
+
+
+def test_two_folders_that_differ_only_in_case_are_not_guessed(monkeypatch):
+    monkeypatch.setattr(classify.os, 'listdir', lambda dev: ['PSP', 'Psp', 'DI', 'di'])
+    monkeypatch.setattr(classify, 'is_repo', lambda path: True)
+    assert classify.real_repos({'psp': ['a'], 'di': ['b']}, 'dev') == ({'psp': ['a'], 'di': ['b']}, ['psp'])

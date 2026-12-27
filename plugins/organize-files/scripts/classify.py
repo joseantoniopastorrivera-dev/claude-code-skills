@@ -81,6 +81,19 @@ def subject(name, table):
     return (tied[0] if len(tied) == 1 else None), tied
 
 
+def real_repos(table, dev):
+    """Table with the real folder names, ignoring case, and the subjects with no repo in dev."""
+    folders = [d for d in os.listdir(dev) if is_repo(os.path.join(dev, d))]
+    real, missing = {}, []
+    for repo, keys in table.items():
+        same = [d for d in folders if d.casefold() == repo.casefold()]
+        if repo not in same and len(same) != 1:  # none, or 'PSP' and 'Psp': not guessed
+            missing.append(repo)
+            same = [repo]
+        real[repo if repo in same else same[0]] = keys
+    return real, missing
+
+
 def unit_folders(repo, number):
     """First-level folders of the repo whose name covers that unit."""
     return sorted(d for d in os.listdir(repo)
@@ -410,11 +423,13 @@ if __name__ == '__main__':
         trash(a.trash, a.source)
     elif a.plan:
         with open(a.subjects, encoding='utf-8') as fh:
-            table = json.load(fh)
+            table, missing = real_repos(json.load(fh), a.dev)
         entries, ignored = make_plan(a.source, a.dev, table)
         with open(a.plan, 'w', encoding='utf-8') as fh:
             json.dump(entries, fh, ensure_ascii=False, indent=1)
         show(entries, ignored, a.source)
+        if missing:
+            print(f'[missing] {", ".join(missing)}: in subjects.json, but with no repo of that name in {a.dev}')
         print(f'\n{len(entries)} documents. Plan in {a.plan}. Nothing has been moved.')
     else:
         execute(a.execute, a.dev, a.source)
