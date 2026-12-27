@@ -11,10 +11,12 @@ import argparse
 import collections
 import json
 import os
+import posixpath
 import re
 import subprocess
 import sys
 import unicodedata
+from urllib.parse import unquote
 
 DOCUMENTS = {'.pdf', '.doc', '.docx', '.odt', '.ods', '.odp', '.ppt', '.pptx',
              '.xls', '.xlsx', '.rtf', '.epub'}
@@ -187,8 +189,38 @@ def execute(root, log):
     return errors
 
 
+def old_items(repo, renames):
+    """{old path: current path} of every tracked file and folder of a repo already renamed."""
+    back = {posixpath.join(posixpath.dirname(o), n): o for o, n in renames.items()}
+    items = {}
+    for f in git(repo, 'ls-files', '-z').stdout.decode('utf-8').split('\0'):
+        old = now = ''
+        for name in f.split('/') if f else []:
+            old, now = posixpath.join(old, name), posixpath.join(now, name)
+            old = back.get(old, old)  # the log joins the old parent and the new name
+            items[old] = now
+    return items
+
+
+def new_link(link, folder, renames):
+    """Target of a Markdown link with the new names. `folder` is where the .md file was before."""
+    path = re.split(r'[?#]', link)[0]
+    parts = path.split('/')
+    names = [unquote(part) for part in parts]  # links write the spaces as %20
+    for i, name in enumerate(names):
+        so_far = '/'.join(names[:i + 1])
+        old = posixpath.normpath(so_far.lstrip('/') if path.startswith('/') else posixpath.join(folder, so_far))
+        if old in renames and posixpath.basename(old) == name:
+            parts[i] = renames[old]
+    return '/'.join(parts) + link[len(path):]
+
+
 def references(log):
-    """Replaces old names with new ones only inside `code` in the .md files, as a path segment."""
+    """Replaces old names with new ones in the .md files: link targets and paths inside `code`.
+
+    A link says exactly which file it points to. A name inside `code` is replaced if nothing else
+    in the repo is still called that; if something is, only when its path tells them apart.
+    """
     with open(log, encoding='utf-8') as fh:
         data = json.load(fh)
     # Logs written by version 1 use the Spanish key
@@ -196,20 +228,48 @@ def references(log):
     for repo, done in data.items():
         if not done:
             continue
-        mapping = {os.path.basename(o): os.path.basename(n) for o, n in done}
-        pattern = re.compile(r'(?<![^/`"\s])(' + '|'.join(map(re.escape, sorted(mapping, key=len, reverse=True)))
+        renames = {o: posixpath.basename(n) for o, n in done}
+        mapping = {posixpath.basename(o): n for o, n in renames.items()}
+        items = old_items(repo, renames)
+        untouched = {posixpath.basename(o) for o in items if o not in renames}
+        # 'Mi Tema 1.pdf' kept its name: found whole, so that 'Tema 1.pdf' is not replaced inside it
+        names = set(mapping) | {u for u in untouched if any(o in u for o in mapping)}
+        pattern = re.compile(r'(?<![^/`"\s])(' + '|'.join(map(re.escape, sorted(names, key=len, reverse=True)))
                              + r')(?=[/`"\s]|$)')
-        mds = [f for f in git(repo, 'ls-files', '-z', '*.md').stdout.decode('utf-8').split('\0') if f]
-        for f in mds:
+        for old_md, f in items.items():
             path = os.path.join(repo, f)
+            if not f.endswith('.md') or not os.path.isfile(path):
+                continue
+            folder, doubts = posixpath.dirname(old_md), set()
+
+            def new_name(m):
+                name = m.group(1)
+                if name not in mapping:
+                    return name
+                if name not in untouched:
+                    return mapping[name]
+                # Something else has this name: look for the longest path, up to here, that exists
+                before = m.string[:m.start()]
+                for start in [0] + [s.end() for s in re.finditer(r'[`"\s]', before)]:
+                    for base in (folder, ''):
+                        old = posixpath.normpath(posixpath.join(base, before[start:] + name))
+                        if old in items:
+                            return renames.get(old, name)
+                doubts.add(name)
+                return name
+
             with open(path, encoding='utf-8', newline='') as fh:
                 text = fh.read()
-            new = re.sub(r'`[^`\n]+`', lambda m: pattern.sub(lambda x: mapping[x.group(1)], m.group(0)), text)
+            new = re.sub(r'(?<=\]\()(<[^<>\n]+>|(?:[^\s()<>]|\([^\s()]*\))+)',
+                         lambda m: re.sub(r'[^<>]+', lambda x: new_link(x.group(0), folder, renames), m.group(0)), text)
+            new = re.sub(r'`[^`\n]+`', lambda m: pattern.sub(new_name, m.group(0)), new)
             if new != text:
                 with open(path, 'w', encoding='utf-8', newline='') as fh:
                     fh.write(new)
                 print('updated', os.path.join(os.path.basename(repo), f))
-    print('Check by hand the paths that are not inside backticks (trees, READMEs, titles).')
+            for name in sorted(doubts):
+                print(f'CHECK {f}: `{name}` may be the renamed one or another with the same name, left as it was')
+    print('Check by hand the paths outside links and backticks (trees, READMEs, titles, HTML).')
 
 
 if __name__ == '__main__':

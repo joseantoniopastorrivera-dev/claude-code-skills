@@ -128,6 +128,45 @@ def test_names_without_latin_letters_are_kept_and_reported(tmp_path):
     assert (repo / '日本' / 'tema-1.pdf').exists() and (repo / '日本語.pdf').exists()
 
 
+def renamed(tmp_path, files):
+    """Renames a repo with these files, updates its references and returns (repo, output)."""
+    repo, log = git_repo(tmp_path / 'r', files), tmp_path / 'log.json'
+    normalize.execute(str(repo), str(log))
+    r = script('normalize.py', '--references', log)
+    assert r.returncode == 0, r.stderr
+    return repo, r.stdout
+
+
+def test_references_leave_an_untouched_file_with_the_same_name(tmp_path):
+    repo, out = renamed(tmp_path, {
+        'docs/Tema 1.pdf': 'a', 'UT1 Apuntes/Tema 1.pdf': 'b', 'docs/Mi Tema 2.pdf': 'c', 'Tema 2.pdf': 'd',
+        'README.md': 'Web `docs/Tema 1.pdf`, notes `UT1 Apuntes/Tema 1.pdf`, `cat UT1 Apuntes/Tema 1.pdf`,\n'
+                     'either `Tema 1.pdf`, `docs/Mi Tema 2.pdf`, `Tema 2.pdf`\n',
+        'UT1 Apuntes/notas.md': 'Read `Tema 1.pdf` and `../docs/Tema 1.pdf`\n'})
+    assert (repo / 'README.md').read_text(encoding='utf-8') == (
+        'Web `docs/Tema 1.pdf`, notes `ut1-apuntes/tema-1.pdf`, `cat ut1-apuntes/tema-1.pdf`,\n'
+        'either `Tema 1.pdf`, `docs/Mi Tema 2.pdf`, `tema-2.pdf`\n')
+    assert (repo / 'ut1-apuntes' / 'notas.md').read_text(encoding='utf-8') == (
+        'Read `tema-1.pdf` and `../docs/Tema 1.pdf`\n')
+    assert 'CHECK README.md: `Tema 1.pdf`' in out  # it could be either: the user decides
+
+
+def test_references_update_the_target_of_links(tmp_path):
+    repo, _ = renamed(tmp_path, {
+        'UT1 Tablas/Práctica 1 (corregida).pdf': 'a', 'UT1 Tablas/C#.pdf': 'b', 'docs/Tema 1.pdf': 'c',
+        'UT1 Tablas/Tema 1.pdf': 'd', 'Mi Web/Plan.txt': 'e',
+        'README.md': '[a](UT1%20Tablas/Pr%C3%A1ctica%201%20(corregida).pdf#page=2 "UT1 Tablas") '
+                     '[b](<UT1 Tablas/Práctica 1 (corregida).pdf>) [c](docs/Tema%201.pdf) [d](./UT1%20Tablas/C%23.pdf) '
+                     '[e](https://example.com/UT1%20Tablas/C%23.pdf) [f](Mi%20Web/Plan%20B.txt)\n',
+        'UT1 Tablas/notas.md': '![x](Tema%201.pdf) [y](../docs/Tema%201.pdf) [z](../UT1%20Tablas/)\n'})
+    assert (repo / 'README.md').read_text(encoding='utf-8') == (
+        '[a](ut1-tablas/practica-1-corregida.pdf#page=2 "UT1 Tablas") '
+        '[b](<ut1-tablas/practica-1-corregida.pdf>) [c](docs/Tema%201.pdf) [d](./ut1-tablas/csharp.pdf) '
+        '[e](https://example.com/UT1%20Tablas/C%23.pdf) [f](mi-web/Plan%20B.txt)\n')
+    assert (repo / 'ut1-tablas' / 'notas.md').read_text(encoding='utf-8') == (
+        '![x](tema-1.pdf) [y](../docs/Tema%201.pdf) [z](../ut1-tablas/)\n')
+
+
 def test_a_worktree_is_a_repo(tmp_path):
     repo = git_repo(tmp_path / 'r', {'Tema 1.pdf': 'x'})
     tree = tmp_path / 'dev' / 'tree'
