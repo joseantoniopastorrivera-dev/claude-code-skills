@@ -61,7 +61,7 @@ def test_plan_skips_untouchable_folders_and_packages(tmp_path):
         'Lib/MiPaquete/__init__.py': '',
         'Lib/MiPaquete/Notas.txt': 'x',
     })
-    files, folders, collisions = normalize.plan(str(repo))
+    files, folders, collisions, _ = normalize.plan(str(repo))
     assert files == {'UT1 Apuntes/Tema 1.pdf': 'tema-1.pdf'}
     assert folders == {'UT1 Apuntes': 'ut1-apuntes', 'Lib': 'lib'}  # MiPaquete is a Python package
     assert collisions == []
@@ -69,7 +69,7 @@ def test_plan_skips_untouchable_folders_and_packages(tmp_path):
 
 def test_plan_reports_collisions(tmp_path):
     repo = git_repo(tmp_path / 'r', {'Tema 1.pdf': 'a', 'tema-1.pdf': 'b'})
-    _, _, collisions = normalize.plan(str(repo))
+    _, _, collisions, _ = normalize.plan(str(repo))
     assert sorted(collisions[0]) == ['Tema 1.pdf', 'tema-1.pdf']
 
 
@@ -100,10 +100,32 @@ def test_references_only_change_paths_inside_backticks(tmp_path):
     assert (repo / 'README.md').read_text(encoding='utf-8') == 'See `ut1-apuntes/x` and UT1 Apuntes here.\n'
 
 
+def script(name, *args):
+    """Runs a script as the skill does and returns the finished process."""
+    path = os.path.join(os.path.dirname(__file__), '..', 'scripts', name)
+    return subprocess.run([sys.executable, '-I', '-X', 'utf8', path, *map(str, args)],
+                          capture_output=True, text=True, encoding='utf-8')
+
+
 def test_hidden_folders_and_their_contents_are_never_renamed(tmp_path):
     repo = git_repo(tmp_path / 'r', {f'{d}/Mi Guia.pdf': 'x' for d in
                                      ('.mvn', '.husky', '.devcontainer', '.gitlab', '.github', 'sub/.config')})
     assert normalize.plan(str(repo))[:2] == ({}, {})
+
+
+def test_names_without_latin_letters_are_kept_and_reported(tmp_path):
+    repo = git_repo(tmp_path / 'r', {'日本語.pdf': 'a', '日本/Tema 1.pdf': 'b', 'Тема 2.pdf': 'c',
+                                     '¿¿.pdf': 'd', 'Tema 3.pdf': 'e'})
+    files, folders, _, kept = normalize.plan(str(repo))
+    assert files == {'日本/Tema 1.pdf': 'tema-1.pdf', 'Tema 3.pdf': 'tema-3.pdf'}
+    assert folders == {}
+    assert kept == sorted(['日本語.pdf', '日本', 'Тема 2.pdf', '¿¿.pdf'])
+    plan = tmp_path / 'plan.md'
+    assert script('normalize.py', repo, '--output', plan).returncode == 0
+    assert all(name in plan.read_text(encoding='utf-8') for name in kept)
+    r = script('normalize.py', repo, '--execute', '--log', tmp_path / 'log.json')
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert (repo / '日本' / 'tema-1.pdf').exists() and (repo / '日本語.pdf').exists()
 
 
 # ---------- classify.py ----------
@@ -318,8 +340,28 @@ def test_trash_prints_why_a_file_could_not_go_to_the_bin(world, tmp_path, monkey
     assert 'ERROR dup.pdf: could not send it to the Recycle Bin (in use by another process)' in capsys.readouterr().out
 
 
+def test_a_name_without_latin_letters_is_asked_about_and_its_folder_is_kept(world):
+    dev, downloads = world
+    unit = downloads / 'ut3 psp'
+    (unit / '日本').mkdir(parents=True)
+    (unit / '日本語.pdf').write_bytes(b'a')
+    (unit / '日本' / 'Tema 1.pdf').write_bytes(b'b')
+    plan, _ = plan_of(dev, downloads)
+    e = plan['ut3 psp/日本語.pdf']
+    assert (e['status'], e['target'], e['repo'], e['unit']) == ('unsure', None, 'psp', 3)
+    assert 'Latin' in e['reason']
+    assert plan['ut3 psp/日本/Tema 1.pdf']['target'].endswith(os.path.join('apuntes', '日本', 'tema-1.pdf'))
+
+
 def test_a_numbered_hash_does_not_hide_the_unit(world):
     dev, downloads = world
     (downloads / 'Tema #3 PSP.pdf').write_bytes(b'x')
     plan, _ = plan_of(dev, downloads)
     assert plan['Tema #3 PSP.pdf']['target'].endswith('tema-3-psp.pdf')
+
+
+def test_cover_of_a_pdf_without_latin_letters_gets_a_name(tmp_path):
+    pdf = tmp_path / '日本語.pdf'
+    pdf.write_bytes(b'/Filter /DCTDecode >>\nstream\nJPEG\nendstream')
+    classify.cover(str(pdf), str(tmp_path / 'out'))
+    assert os.listdir(tmp_path / 'out') == ['cover.jpg']

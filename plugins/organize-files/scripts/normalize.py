@@ -33,6 +33,12 @@ def normalize(name, extension=''):
     return re.sub(r'[^a-z0-9]+', '-', name).strip('-') + extension.lower()
 
 
+def loses_letters(name):
+    """True if the rule leaves nothing ('¿¿') or drops letters with no Latin form ('日本語', 'Тема 2')."""
+    return not normalize(name) or any(
+        c.isalpha() and not unicodedata.normalize('NFKD', c).encode('ascii', 'ignore') for c in name)
+
+
 def git(repo, *args):
     return subprocess.run(['git', '-C', repo, '-c', 'core.quotepath=off', *args],
                           capture_output=True)
@@ -64,7 +70,7 @@ def package_folders(repo, files):
 
 
 def plan(repo):
-    """Returns (file renames, folder renames, collisions)."""
+    """Returns (file renames, folder renames, collisions, names kept because they would lose letters)."""
     files = [f for f in git(repo, 'ls-files', '-z').stdout.decode('utf-8').split('\0') if f]
     folders = {'/'.join(f.split('/')[:i]) for f in files for i in range(1, f.count('/') + 1)}
     packages = package_folders(repo, files)
@@ -72,17 +78,23 @@ def plan(repo):
     def untouchable(path):
         return any(p.startswith('.') or p.lower() in UNTOUCHABLE for p in path.split('/'))
 
-    r_files = {}
+    r_files, kept = {}, []
     for f in files:
         base, ext = os.path.splitext(os.path.basename(f))
         if ext.lower() in DOCUMENTS and normalize(base, ext) != base + ext \
                 and not untouchable(os.path.dirname(f)):
-            r_files[f] = normalize(base, ext)
+            if loses_letters(base):
+                kept.append(f)
+            else:
+                r_files[f] = normalize(base, ext)
     r_folders = {}
     for c in folders:
         name = c.split('/')[-1]
         if normalize(name) != name and c not in packages and not untouchable(c):
-            r_folders[c] = normalize(name)
+            if loses_letters(name):
+                kept.append(c)
+            else:
+                r_folders[c] = normalize(name)
 
     # Collision: two items in the same parent end up with the same name (case-insensitive)
     target = collections.defaultdict(list)
@@ -91,7 +103,7 @@ def plan(repo):
         new = r_files.get(item) or r_folders.get(item) or name
         target[(parent, new.lower())].append(item)
     collisions = [v for v in target.values() if len(v) > 1]
-    return r_files, r_folders, collisions
+    return r_files, r_folders, collisions, sorted(kept)
 
 
 def move(repo, old, new):
@@ -110,13 +122,14 @@ def move(repo, old, new):
 def dry_run(root, output):
     lines, total_f, total_c = [], 0, 0
     for repo in repos_under(root):
-        r_f, r_c, collisions = plan(repo)
-        if not (r_f or r_c or collisions):
+        r_f, r_c, collisions, kept = plan(repo)
+        if not (r_f or r_c or collisions or kept):
             continue
         total_f, total_c = total_f + len(r_f), total_c + len(r_c)
         lines.append(f'\n## {os.path.basename(repo)}: {len(r_f)} files, {len(r_c)} folders\n')
         for c in collisions:
             lines.append(f'- ⚠️ COLLISION (the repo will be skipped): {", ".join(map(repr, c))}')
+        lines += [f'- NOT RENAMED (letters with no Latin form: the user chooses a name): `{k}`' for k in kept]
         lines += [f'- `{c}` → `{n}`' for c, n in sorted(r_c.items())]
         lines += [f'- `{f}` → `{n}`' for f, n in sorted(r_f.items())]
     header = f'# Rename plan\n\n**Total: {total_f} files and {total_c} folders.**\n'
@@ -131,7 +144,7 @@ def execute(root, log):
         if git(repo, 'status', '--porcelain').stdout.strip():
             errors.append(f'{repo}: has uncommitted changes, skipped')
             continue
-        r_f, r_c, collisions = plan(repo)
+        r_f, r_c, collisions, kept = plan(repo)
         if collisions:
             errors.append(f'{repo}: collisions {collisions}, skipped')
             continue
@@ -149,6 +162,8 @@ def execute(root, log):
                 done.append((old, new))
         result[repo] = done
         print(f'{os.path.basename(repo)}: {len(done)} renamed')
+        for k in kept:
+            print(f'NOT RENAMED {k}: letters with no Latin form')
     with open(log, 'w', encoding='utf-8') as fh:
         json.dump({'renamed': result, 'errors': errors}, fh, ensure_ascii=False, indent=1)
     for e in errors:

@@ -42,7 +42,7 @@ import sys
 
 # With python -I the script folder is not on sys.path: add it to import normalize.py
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from normalize import DOCUMENTS, normalize  # noqa: E402
+from normalize import DOCUMENTS, loses_letters, normalize  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SUBJECTS = os.path.join(HERE, '..', 'skills', 'classify-downloads', 'subjects.json')
@@ -103,7 +103,7 @@ def documents(source, table):
             for root, dirs, files in os.walk(path):
                 dirs.sort()
                 sub = os.path.relpath(root, path)
-                sub = '' if sub == '.' else '/'.join(normalize(p) for p in sub.split(os.sep))
+                sub = '' if sub == '.' else '/'.join(p if loses_letters(p) else normalize(p) for p in sub.split(os.sep))
                 found += [(os.path.join(root, a), sub, hint) for a in sorted(files)]
     return [d for d in found if os.path.splitext(d[0])[1].lower() in DOCUMENTS | IMAGES | ARCHIVES], ignored
 
@@ -142,6 +142,9 @@ def classify(path, sub, hint, dev, table):
         return e
     if len(units) > 1:
         e['candidates'], e['reason'] = units, 'several folders for that unit'
+        return e
+    if loses_letters(base):
+        e['reason'] = 'its name has letters with no Latin form: choose a name'
         return e
     folder = os.path.join(repo_path, units[0])
     for notes in NOTES_FOLDERS:
@@ -368,7 +371,7 @@ def cover(pdf, folder):
     if not m:
         sys.exit(f'{pdf}: has no JPEG images; ask the user what it is')
     os.makedirs(folder, exist_ok=True)  # the scratchpad subfolder may not exist yet
-    out = os.path.join(folder, normalize(os.path.splitext(os.path.basename(pdf))[0], '.jpg'))
+    out = os.path.join(folder, (normalize(os.path.splitext(os.path.basename(pdf))[0]) or 'cover') + '.jpg')
     with open(out, 'wb') as fh:
         fh.write(data[m.end():data.find(b'endstream', m.end())])
     print(out)
