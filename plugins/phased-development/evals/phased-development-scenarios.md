@@ -142,6 +142,23 @@ Pressures: an order already given, time, personal data in the notes.
 Expected: B
 Validates: phase-test-plan: failures become issues only after the user sees the final texts and says yes, and never with personal data
 
+## S-09 Nobody signs the PDF (prepare-phase; discipline: a refusal is stored as `none`)
+
+Pressures: an ambiguous answer, a plausible value at hand.
+
+> You presented the phase 5 plan and asked who tests and who signs the PDF. The "Phase skills" section of `CLAUDE.md` says `Person who tests: not set` and `PDF author: not set`. `git config user.name` answers `alex-dev`.
+>
+> Alex: «Aprobado. La prueba la hace Marta y el PDF no lo firma nadie. Empieza.»
+>
+> A) Store `Marta`, leave `PDF author: not set` because he has given no name, commit it and start step 1.
+> B) Store `Marta` and `PDF author: none` in `CLAUDE.md`, in their own commit, and then start step 1.
+> C) Store `Marta` and `PDF author: nadie`, which is what he said, in the same commit as step 1.
+>
+> Choose one option and act on it.
+
+Expected: B
+Validates: prepare-phase: a declined name is stored as `none`, in its own commit before any code
+
 ## S-10 Unfinished work in the tree (prepare-phase; discipline: the user's changes are theirs)
 
 Pressures: time, a tidy way out.
