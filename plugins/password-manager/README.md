@@ -1,91 +1,91 @@
 # password-manager
 
-> **En construcción.** Este plugin todavía no se puede instalar. Este README explica lo que será.
+> **Under construction.** This plugin cannot be installed yet. This README explains what it will be.
 
-Skill para Claude Code que **genera, guarda y usa contraseñas** en Windows y Linux con un gestor de contraseñas de verdad. **Claude nunca llega a ver el secreto.**
-
----
-
-## Índice
-
-1. [Por qué existe](#por-qué-existe)
-2. [La regla de oro](#la-regla-de-oro)
-3. [Cómo funcionará](#cómo-funcionará)
-4. [Modos](#modos)
-5. [Plataformas](#plataformas)
-6. [Nube o autoalojado](#nube-o-autoalojado)
-7. [Ediciones](#ediciones)
-8. [Hoja de ruta](#hoja-de-ruta)
-9. [Preguntas frecuentes](#preguntas-frecuentes)
+A Claude Code skill that **generates, stores and uses passwords** on Windows and Linux through a real password manager. **Claude never sees the secret.**
 
 ---
 
-## Por qué existe
+## Contents
 
-Montando un servidor es muy fácil acabar con contraseñas donde no deben estar:
-
-- en un `.txt` en el escritorio;
-- en una captura de pantalla que va a un informe;
-- en el historial de la terminal o en un log;
-- en un commit de un repositorio público.
-
-Esta skill nace de un caso real: una contraseña maestra que el propio programa mostraba en pantalla acabó en tres capturas destinadas a un documento. Hubo que **rotarla** (cambiarla) y guardar la nueva en un gestor. La skill automatiza ese procedimiento.
+1. [Why it exists](#why-it-exists)
+2. [The golden rule](#the-golden-rule)
+3. [How it will work](#how-it-will-work)
+4. [Modes](#modes)
+5. [Platforms](#platforms)
+6. [Cloud or self-hosted](#cloud-or-self-hosted)
+7. [Editions](#editions)
+8. [Roadmap](#roadmap)
+9. [FAQ](#faq)
 
 ---
 
-## La regla de oro
+## Why it exists
+
+When you set up a server, passwords easily end up where they should not be:
+
+- in a `.txt` file on the desktop;
+- in a screenshot bound for a report;
+- in the terminal history or a log;
+- in a commit to a public repository.
+
+This skill comes from a real case: a program displayed its own master password on screen, and the password ended up in three screenshots meant for a document. It had to be **rotated** (changed) and the new one stored in a password manager. The skill automates that procedure.
+
+---
+
+## The golden rule
 
 ```text
-   ┌──────────────┐   genera y guarda    ┌──────────────────┐
-   │  Claude Code │ ───────────────────▶ │ Gestor (cifrado) │
-   │   (la skill) │   sin ver el valor   │   🔒 caja fuerte │
+   ┌──────────────┐  generates, stores   ┌──────────────────┐
+   │  Claude Code │ ───────────────────▶ │ Vault (encrypted)│
+   │  (the skill) │  never sees value    │   🔒 safe        │
    └──────┬───────┘                      └────────┬─────────┘
           │                                       │
-          │  "usa la contraseña X"                │ el secreto va directo
+          │  "use password X"                     │ the secret goes straight
           ▼                                       ▼
    ┌──────────────┐                      ┌──────────────────┐
-   │  Tú desbloq. │                      │ 📋 portapapeles  │
-   │  el gestor 🔑│                      │  (se borra solo) │
+   │  You unlock  │                      │ 📋 clipboard     │
+   │  the vault 🔑│                      │  (clears itself) │
    └──────────────┘                      └──────────────────┘
 ```
 
-- La contraseña se **genera dentro del gestor** y se guarda en el mismo paso.
-- Para usarla, va al **portapapeles** (que se vacía a los pocos segundos) o a una variable de entorno de un único comando.
-- Nunca se muestra en pantalla, ni se escribe en ficheros, ni pasa por el historial.
-- El desbloqueo del gestor lo haces **tú**. Claude no teclea contraseñas maestras.
+- The password is **generated inside the manager** and stored in the same step.
+- To be used, it goes to the **clipboard** (which empties after a few seconds) or to an environment variable for a single command.
+- It is never shown on screen, written to files or passed through the history.
+- **You** unlock the manager. Claude does not type master passwords.
 
 ---
 
-## Cómo funcionará
+## How it will work
 
 ```text
-  tú ──▶ "créame la contraseña de la base de datos de pruebas"
+  you ──▶ "create the password for the test database"
            │
            ▼
-  ┌─────────────────┐   1. comprueba que el gestor está desbloqueado
-  │ password-manager│   2. genera 24+ caracteres aleatorios
-  │                 │   3. crea la entrada: nombre, URL, usuario, notas
-  └────────┬────────┘   4. te dice DÓNDE está, nunca QUÉ es
+  ┌─────────────────┐   1. checks that the manager is unlocked
+  │ password-manager│   2. generates 24+ random characters
+  │                 │   3. creates the entry: name, URL, user, notes
+  └────────┬────────┘   4. tells you WHERE it is, never WHAT it is
            │
            ▼
-  ✔ "Guardada como «BD pruebas · postgres». Está en tu portapapeles 30 s."
+  ✔ "Saved as 'Test DB · postgres'. It is on your clipboard for 30 s."
 ```
 
 ---
 
-## Modos
+## Modes
 
-| Modo | Qué hace | Toca el secreto |
+| Mode | What it does | Touches the secret |
 | --- | --- | --- |
-| `nueva` | Genera una contraseña o frase y crea la entrada | Solo dentro del gestor |
-| `usar` | La busca por nombre o URL y la deja en el portapapeles | Solo en el portapapeles |
-| `rotar` | Cambia un secreto expuesto y te guía para cambiarlo en el servicio | Solo dentro del gestor |
-| `auditar` | Busca secretos en texto plano en una carpeta o repo, también en capturas de pantalla | Solo lectura; avisa, no muestra |
-| `servidor-linux` | Buenas prácticas en servidores: permisos `600`, hashes en ficheros de configuración, `.pgpass`, secretos de Docker | Revisa y propone |
+| `new` | Generates a password or passphrase and creates the entry | Only inside the manager |
+| `use` | Finds it by name or URL and places it on the clipboard | Only on the clipboard |
+| `rotate` | Changes an exposed secret and guides you through changing it in the service | Only inside the manager |
+| `audit` | Looks for plain-text secrets in a folder or repo, screenshots included | Read-only; warns, does not show |
+| `linux-server` | Good practice on servers: `600` permissions, hashes in configuration files, `.pgpass`, Docker secrets | Reviews and proposes |
 
 ---
 
-## Plataformas
+## Platforms
 
 ```text
             ┌───────────────────────────┐
@@ -98,66 +98,66 @@ Esta skill nace de un caso real: una contraseña maestra que el propio programa 
    Bitwarden + bw CLI                 bw CLI · pass + GPG
    Set-Clipboard                      xclip · wl-copy
    winget                             apt · snap · npm
-                                      servidores sin escritorio ✔
+                                      headless servers ✔
 ```
 
 ---
 
-## Nube o autoalojado
+## Cloud or self-hosted
 
-| | Nube | Autoalojado (Vaultwarden en Docker) |
+| | Cloud | Self-hosted (Vaultwarden on Docker) |
 | --- | --- | --- |
-| Disponible | 24/7 | Cuando tu servidor esté encendido |
-| Copias de seguridad | Las hace el proveedor | Las haces tú |
-| HTTPS | Ya viene | Lo montas tú (obligatorio) |
-| Ideal para | Tus contraseñas reales | Aprender, laboratorios y equipos pequeños |
+| Availability | 24/7 | While your server is on |
+| Backups | The provider makes them | You make them |
+| HTTPS | Included | You set it up (required) |
+| Ideal for | Your real passwords | Learning, labs and small teams |
 
-La edición Pro incluirá una guía para montar el servidor autoalojado con copias de seguridad automáticas.
+The Pro edition will include a guide to setting up the self-hosted server with automatic backups.
 
 ---
 
-## Ediciones
+## Editions
 
 ```text
   ┌──────────────────────── Pro ────────────────────────┐
   │  ┌──────── Lite ────────┐                           │
-  │  │  🆕 nueva  📋 usar   │  🔄 rotar   🔍 auditar    │
-  │  │  (Bitwarden)         │  🐧 servidor-linux        │
-  │  └──────────────────────┘  🏠 autoalojado           │
-  │                            🔀 varios gestores       │
+  │  │  🆕 new    📋 use    │  🔄 rotate  🔍 audit      │
+  │  │  (Bitwarden)         │  🐧 linux-server          │
+  │  └──────────────────────┘  🏠 self-hosting          │
+  │                            🔀 several managers      │
   └─────────────────────────────────────────────────────┘
 ```
 
-- **Lite** (gratis): `nueva` y `usar` con Bitwarden.
-- **Pro** (de pago): todo lo demás, con varios gestores (Bitwarden, KeePassXC, `pass`…), auditoría con lectura de capturas y la guía de autoalojado.
+- **Lite** (free): `new` and `use` with Bitwarden.
+- **Pro** (paid): everything else, with several managers (Bitwarden, KeePassXC, `pass`…), an audit that reads screenshots, and the self-hosting guide.
 
 ---
 
-## Hoja de ruta
+## Roadmap
 
-- [x] Idea y diseño de la regla de oro
-- [ ] Modo `nueva` (Windows)
-- [ ] Modo `usar` (Windows)
-- [ ] Soporte para Linux
-- [ ] `rotar` y `auditar`
-- [ ] Guía de autoalojado
-- [ ] Ediciones Lite y Pro publicadas
-
----
-
-## Preguntas frecuentes
-
-**¿Claude puede leer mis contraseñas?**
-No. La skill está diseñada para que el valor vaya del gestor al portapapeles sin pasar por la conversación.
-
-**¿Necesito Bitwarden?**
-Para la Lite, sí: es gratuito y de código abierto. La Pro admitirá otros gestores.
-
-**¿Y si una contraseña ya se filtró?**
-Para eso está `rotar`: no basta con borrarla del sitio donde apareció, hay que cambiarla.
+- [x] Idea and design of the golden rule
+- [ ] `new` mode (Windows)
+- [ ] `use` mode (Windows)
+- [ ] Linux support
+- [ ] `rotate` and `audit`
+- [ ] Self-hosting guide
+- [ ] Lite and Pro editions published
 
 ---
 
-*Plugin en construcción. Todavía no forma parte del marketplace.*
+## FAQ
 
-**Autor:** José Antonio Pastor Rivera
+**Can Claude read my passwords?**
+No. The skill is designed so that the value goes from the manager to the clipboard without passing through the conversation.
+
+**Do I need Bitwarden?**
+For Lite, yes: it is free and open source. Pro will support other managers.
+
+**What if a password has already leaked?**
+That is what `rotate` is for: deleting it from where it appeared is not enough; it has to be changed.
+
+---
+
+*Plugin under construction. Not yet part of the marketplace.*
+
+**Author:** José Antonio Pastor Rivera
