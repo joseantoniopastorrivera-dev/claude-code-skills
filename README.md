@@ -82,8 +82,6 @@ These plugins cannot be installed yet and are not listed in `marketplace.json`: 
 | [`password-manager`](plugins/password-manager/) | Generates, stores and uses passwords through a real password manager (Bitwarden) on Windows and Linux; Claude never sees the secret. |
 | [`optimize-computer`](plugins/optimize-computer/) | Recovers disk space and keeps the computer tidy: a read-only report first, then a plan you approve, and never a deletion you cannot undo. |
 
-Version 1 of `desarrollo-por-fases` and `ordenar-archivos` was published here under the MIT License and remains in the git history under that licence.
-
 </details>
 
 <details>
