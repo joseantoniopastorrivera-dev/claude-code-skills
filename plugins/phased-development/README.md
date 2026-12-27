@@ -53,7 +53,7 @@ Execution eval in CI, on Sonnet, cases passed:
 | Final text, `declined-author-stored` alone, 3 runs | 1 | 2/3 | 0/3 |
 | The same case with its final grader, 1 run | 1 | 1/1 | 0/1 |
 
-- These figures prove one improvement over 2.1.0: it created the issues without showing them in 3 of 3 answers, and 2.2.0 waits for a yes. The scenarios are text answers: the agent ran nothing, and no real issue has been created.
+- These figures prove one improvement over 2.1.0: asked to file the failures, the agent with 2.1.0 chose to create the issues without showing them in 3 of 3 answers, and with 2.2.0 it waits for a yes. The scenarios are text answers: the agent ran nothing, and no real issue has been created.
 - The first 2.2.0 text failed S-01 in 1 of 3 answers on Opus, because it did not say what to do when a test fails. The final text passes 6 of 6. S-01 was not measured on 2.1.0.
 - 2.1.0 already passed S-09 and S-10, so those rules prove no improvement.
 - An agent finds the commits of a merged phase with 2.1.0, and also without the plugin. The new steps were checked by running the git commands in sample repositories.
@@ -72,7 +72,7 @@ Execution eval in CI, on Sonnet, cases passed:
 | --- | --- | --- |
 | Windows 11 | Laptop: scenarios and activation; GitHub Actions: repository tests | Pass |
 | Linux (Ubuntu) | GitHub Actions: repository tests and execution evals (see Results) | Pass |
-| macOS | GitHub Actions: repository tests, launched by hand at the closing | Not run yet |
+| macOS | GitHub Actions: repository tests, launched by hand at the closing | Pass |
 
 The repository tests check the structure of the plugin and its evals. The PDF has not been generated on Linux or macOS.
 
