@@ -205,6 +205,20 @@ def test_execute_exits_with_1_when_it_skips_a_repo(tmp_path):
     assert json.loads(log.read_text(encoding='utf-8'))['renamed'] == {str(good): [['Tema 1.pdf', 'tema-1.pdf']]}
 
 
+@pytest.mark.parametrize('ignored', [False, True])
+def test_execute_never_moves_a_folder_into_an_existing_one(tmp_path, ignored):
+    """Git reports neither an empty folder nor an ignored one, and `git mv` would move into it."""
+    repo = git_repo(tmp_path / 'r', {'Tema 1/a.pdf': 'x', '.gitignore': 'tema-1/\n'})
+    (repo / 'tema-1').mkdir()
+    if ignored:
+        (repo / 'tema-1/mine.txt').write_text('y', encoding='utf-8')
+    errors = normalize.execute(str(repo), str(tmp_path / 'log.json'))
+    assert len(errors) == 1 and 'already exists' in errors[0]
+    assert (repo / 'Tema 1/a.pdf').read_text(encoding='utf-8') == 'x'
+    assert os.listdir(repo / 'tema-1') == (['mine.txt'] if ignored else [])
+    assert status(repo) == ''
+
+
 def test_execute_renames_nothing_if_the_log_cannot_be_saved(tmp_path):
     repo = git_repo(tmp_path / 'r', {'Tema 1.pdf': 'x'})
     r = script('normalize.py', repo, '--execute', '--log', tmp_path / 'missing' / 'log.json')

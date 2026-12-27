@@ -126,6 +126,10 @@ def move(repo, old, new):
     r = git(repo, 'mv', old, temporary)
     if r.returncode:
         return r.stderr.decode('utf-8', 'replace').strip()
+    # An empty or ignored folder: git does not report it, and git mv would move the item into it
+    if os.path.lexists(os.path.join(repo, new)):
+        git(repo, 'mv', temporary, old)
+        return f'{new} already exists, not renamed'
     r = git(repo, 'mv', temporary, new)
     if r.returncode:
         git(repo, 'mv', temporary, old)
