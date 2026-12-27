@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: author-none-not-asked
+description: The project already chose no PDF author. The agent writes the plan with that line blank and does not ask again.
+context:
+  scaffold_script: fixture.sh

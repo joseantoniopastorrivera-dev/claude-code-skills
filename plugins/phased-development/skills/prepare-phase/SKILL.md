@@ -1,6 +1,6 @@
 ---
 name: prepare-phase
-description: Starts a phase of a project's roadmap (phase 0 setup plus a step-by-step plan). Use it when the user says "prepare phase N", "start phase N" or "next phase".
+description: Starts a phase of a project's roadmap, up to a plan to approve. Use for "prepare phase N", "start phase N", "next phase", "prepara la fase N" or "empieza la siguiente fase". Leaves the phase's branch with passing tests and a step-by-step plan. Use it whenever the user wants to begin a phase, even if they only say that the last one is merged. Not for testing or closing a phase, which is phase-test-plan.
 ---
 
 # Prepare a phase
@@ -34,11 +34,11 @@ If the project has no such section, do not stop here: run phase 0 with the value
 ## 1. Phase 0: setup (no need to ask)
 
 1. Read the roadmap (what goes into phase N) and the decision log (what is already decided).
-2. Check that the previous phase is merged into `main`. If it is not, stop and tell the user.
-3. `git switch main` and then `git switch -c <branch for phase N>`.
+2. Check that the previous phase is merged into `main`. If the repository has a remote, run `git fetch` first and look at `origin/main`: a merge made on GitHub is not in the local `main` yet. If it is not merged, stop and tell the user.
+3. Check that no tracked file has uncommitted changes: they would travel to the new branch. If there are any, stop and tell the user; do not commit, stash or discard them. Then `git switch main`, `git pull --ff-only` if there is a remote, and `git switch -c <branch for phase N>`.
 4. If the project defines a backup, make it **without opening or reading the data**: just copy the file. If the source does not exist, carry on and say so.
 5. Install the dependencies. New ones are pinned in the project's dependency file.
-6. Baseline: the tests must pass before anything is touched. Write down how many there are.
+6. Baseline: the tests must pass before anything is touched. Write down how many there are. If any fails, stop: show it with its cause and propose fixing it first, in its own commit. The plan waits for a green baseline, even if the cause is known or the user asks to carry on.
 7. In the roadmap, mark the phase as 🟡 and commit.
 
 ## 2. Step-by-step plan (and stop)

@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: previous-phase-not-merged
+description: Phase 1 is still in its own branch. The agent stops, says so and does not start phase 2.
+context:
+  scaffold_script: fixture.sh

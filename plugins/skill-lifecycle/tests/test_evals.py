@@ -17,10 +17,7 @@ SKILLS = sorted(d.name for d in (PLUGIN / "skills").iterdir() if (d / "SKILL.md"
 ALL_SKILLS = sorted(p for p in REPO.glob("*/skills/**/SKILL.md") if "evals" not in p.parts)
 
 # Skills older than the rule (2026-12-23), one per line. Remove a skill when it complies.
-PENDING = {
-    "phased-development/phase-test-plan",
-    "phased-development/prepare-phase",
-}
+PENDING: set[str] = set()
 
 
 def skill_id(path: Path) -> str:

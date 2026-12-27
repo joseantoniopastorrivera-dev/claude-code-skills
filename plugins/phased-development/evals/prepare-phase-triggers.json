@@ -1,0 +1,20 @@
+[
+  {"query": "prepara la fase 5 del bot", "should_trigger": true},
+  {"query": "ya está fusionada la fase 2, vamos con la siguiente", "should_trigger": true},
+  {"query": "start phase 3 of the roadmap", "should_trigger": true},
+  {"query": "next phase", "should_trigger": true},
+  {"query": "quiero empezar la fase 4 de docs/hoja-de-ruta.md, déjame la rama y los tests de partida listos", "should_trigger": true},
+  {"query": "arranca la fase 6: rama, copia de la base de datos y un plan por pasos antes de tocar código", "should_trigger": true},
+  {"query": "la fase 3 ya está en main, ¿qué toca ahora en la hoja de ruta? ponte con ello", "should_trigger": true},
+  {"query": "set up phase 2 for habit-tracker, I want to see the plan before you write anything", "should_trigger": true},
+  {"query": "# Hoja de ruta de recetas-app\n\n## Fase 1: recetario ✅\n- alta y lista de recetas\n\n## Fase 2: lista de la compra\n- sumar ingredientes de varias recetas\n- marcar lo que ya tengo en casa\n\n## Fase 3: exportar\n- PDF de la lista\n\nprepara la fase 2", "should_trigger": true},
+  {"query": "hazme el plan de pruebas de la fase 5 para imprimirlo", "should_trigger": false},
+  {"query": "ya he terminado la fase 3, saca el PDF para que lo pruebe mi madre", "should_trigger": false},
+  {"query": "escríbeme una hoja de ruta por fases para una app de recetas", "should_trigger": false},
+  {"query": "¿en qué fase vamos según docs/roadmap.md?", "should_trigger": false},
+  {"query": "crea una rama fix-login y arregla el fallo del botón de entrar", "should_trigger": false},
+  {"query": "add a phase 7 to docs/roadmap.md about notifications, just the bullet points", "should_trigger": false},
+  {"query": "explícame las fases del ciclo de vida del software para el examen de entornos", "should_trigger": false},
+  {"query": "actualiza las dependencias del proyecto y pasa los tests", "should_trigger": false},
+  {"query": "# Hoja de ruta de recetas-app\n\n## Fase 1: recetario ✅\n- alta y lista de recetas\n\n## Fase 2: lista de la compra\n- sumar ingredientes de varias recetas\n- marcar lo que ya tengo en casa\n\n## Fase 3: exportar\n- PDF de la lista\n\ncorrige las faltas y pásalo a una tabla", "should_trigger": false}
+]

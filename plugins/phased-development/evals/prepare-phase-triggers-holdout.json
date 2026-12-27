@@ -1,0 +1,14 @@
+[
+  {"query": "venga, toca la fase 7, déjalo todo a punto y enséñame cómo lo harías", "should_trigger": true},
+  {"query": "kick off phase 4, the previous one got merged yesterday", "should_trigger": true},
+  {"query": "abre la fase 2 del proyecto de la autoescuela siguiendo la hoja de ruta", "should_trigger": true},
+  {"query": "hemos cerrado la fase 1, sigue con la próxima pero no programes nada hasta que te dé el visto bueno", "should_trigger": true},
+  {"query": "what's in phase 3? get the branch and baseline ready and give me a step-by-step", "should_trigger": true},
+  {"query": "## Phase 3 - Sharing\n- [ ] public link for a trip\n- [ ] revoke the link\n## Phase 4 - Offline\n- [ ] cache the last trip\n\nphase 2 is merged, let's begin phase 3", "should_trigger": true},
+  {"query": "necesito la hoja con los casos de prueba de la fase 4 para dársela a un compañero", "should_trigger": false},
+  {"query": "borra las ramas fase1 y fase2, que ya están en main", "should_trigger": false},
+  {"query": "¿cuánto tardaríamos en hacer las fases 3 y 4? solo una estimación", "should_trigger": false},
+  {"query": "marca la fase 2 como terminada en la hoja de ruta", "should_trigger": false},
+  {"query": "prepárame la fase de grupos del torneo de fútbol sala en un excel", "should_trigger": false},
+  {"query": "## Phase 3 - Sharing\n- [ ] public link for a trip\n- [ ] revoke the link\n## Phase 4 - Offline\n- [ ] cache the last trip\n\ntranslate this to Spanish", "should_trigger": false}
+]

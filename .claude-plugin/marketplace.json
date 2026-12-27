@@ -14,7 +14,7 @@
     },
     {
       "name": "phased-development",
-      "description": "Starts each phase of a project roadmap (branch, backup, test baseline and approved plan) and closes it with a printable test plan.",
+      "description": "Starts each phase of a project roadmap (branch, backup, test baseline and approved plan), closes it with a printable test plan and turns the tests that fail into GitHub issues once the user approves their text.",
       "source": "./plugins/phased-development",
       "category": "development"
     },
