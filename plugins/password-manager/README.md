@@ -14,9 +14,8 @@ A Claude Code skill that **generates, stores and uses passwords** on Windows and
 4. [Modes](#modes)
 5. [Platforms](#platforms)
 6. [Cloud or self-hosted](#cloud-or-self-hosted)
-7. [Editions](#editions)
-8. [Roadmap](#roadmap)
-9. [FAQ](#faq)
+7. [Roadmap](#roadmap)
+8. [FAQ](#faq)
 
 ---
 
@@ -37,7 +36,7 @@ This skill comes from a real case: a program displayed its own master password o
 
 ```text
    ┌──────────────┐  generates, stores   ┌──────────────────┐
-   │  Claude Code │ ───────────────────▶ │ Vault (encrypted)│
+   │  Claude Code │ ───────────────────▶ │ Encrypted manager│
    │  (the skill) │  never sees value    │   🔒 safe        │
    └──────┬───────┘                      └────────┬─────────┘
           │                                       │
@@ -45,7 +44,7 @@ This skill comes from a real case: a program displayed its own master password o
           ▼                                       ▼
    ┌──────────────┐                      ┌──────────────────┐
    │  You unlock  │                      │ 📋 clipboard     │
-   │  the vault 🔑│                      │  (clears itself) │
+   │ the manager🔑│                      │  (clears itself) │
    └──────────────┘                      └──────────────────┘
 ```
 
@@ -112,24 +111,7 @@ This skill comes from a real case: a program displayed its own master password o
 | HTTPS | Included | You set it up (required) |
 | Ideal for | Your real passwords | Learning, labs and small teams |
 
-The Pro edition will include a guide to setting up the self-hosted server with automatic backups.
-
----
-
-## Editions
-
-```text
-  ┌──────────────────────── Pro ────────────────────────┐
-  │  ┌──────── Lite ────────┐                           │
-  │  │  🆕 new    📋 use    │  🔄 rotate  🔍 audit      │
-  │  │  (Bitwarden)         │  🐧 linux-server          │
-  │  └──────────────────────┘  🏠 self-hosting          │
-  │                            🔀 several managers      │
-  └─────────────────────────────────────────────────────┘
-```
-
-- **Lite** (free): `new` and `use` with Bitwarden.
-- **Pro** (paid): everything else, with several managers (Bitwarden, KeePassXC, `pass`…), an audit that reads screenshots, and the self-hosting guide.
+The plugin will include a guide to setting up the self-hosted server with automatic backups.
 
 ---
 
@@ -141,7 +123,8 @@ The Pro edition will include a guide to setting up the self-hosted server with a
 - [ ] Linux support
 - [ ] `rotate` and `audit`
 - [ ] Self-hosting guide
-- [ ] Lite and Pro editions published
+- [ ] Support for more managers (KeePassXC, `pass`…)
+- [ ] Published in the marketplace
 
 ---
 
@@ -151,7 +134,7 @@ The Pro edition will include a guide to setting up the self-hosted server with a
 No. The skill is designed so that the value goes from the manager to the clipboard without passing through the conversation.
 
 **Do I need Bitwarden?**
-For Lite, yes: it is free and open source. Pro will support other managers.
+At first, yes: it is free and open source. Support for other managers will come later.
 
 **What if a password has already leaked?**
 That is what `rotate` is for: deleting it from where it appeared is not enough; it has to be changed.

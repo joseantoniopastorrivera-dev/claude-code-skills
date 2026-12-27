@@ -24,7 +24,7 @@ Reglas comunes a todos mis repos (copia de mi `C:\dev\CLAUDE.md`, para que tambi
 ## Normas de este repo
 
 - **Este repo es la fuente de verdad de las skills publicadas** (decidido el 23/12/2026): se desarrollan y se corrigen aquí, en `plugins/<plugin>/`. En el repo **privado** `claude-code-skills-private` quedan las ideas (`ideas/`), los informes, los logs de forja y la edición Pro de `music-library-organizer`.
-- **Se publica la versión completa y gratuita.** La única edición Pro es `music-library-organizer-pro`, que no se sube aquí. Vender otras skills queda para más adelante.
+- **Se publica la versión completa y gratuita.** La única edición Pro es `music-library-organizer-pro`, que no se sube aquí. Ninguna otra skill lleva ediciones Lite ni Pro.
 - **Antes de publicar una skill nueva** se quitan los datos personales (nombres, rutas de mi equipo, centro, correos) y lo decido yo de forma explícita.
 - **Idioma:** las skills nuevas, solo en inglés (código y `SKILL.md`). `music-library-organizer` se queda con sus tres idiomas.
 - **Licencia:** uso gratuito sin redistribuir, en la raíz y en el `LICENSE` de cada plugin. Lo publicado antes con MIT sigue siendo MIT.
@@ -37,11 +37,10 @@ Reglas comunes a todos mis repos (copia de mi `C:\dev\CLAUDE.md`, para que tambi
   - tabla de skills o modos;
   - lo que nunca hará;
   - plataformas;
-  - ediciones Lite/Pro en cajas anidadas;
   - hoja de ruta con casillas;
   - preguntas frecuentes;
   - autor.
-- Mientras estén en construcción, esos plugins no se añaden a `marketplace.json`, pero sí a la sección «🚧 En construcción» del README principal.
+- Mientras estén en construcción, esos plugins no se añaden a `marketplace.json`, pero sí a la sección «In development» del README principal.
 
 ## Cerrar una skill
 
