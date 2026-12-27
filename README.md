@@ -103,6 +103,7 @@ Testing showed that these ideas need no skill.
 
 | Principle | What it means |
 | --- | --- |
+| Proven need | Each new idea is tested without a skill first. If a rule line in `CLAUDE.md` solves it, no skill is built. |
 | Generic skills | Skills hold no project data. Paths, commands, testers and extra rules go in each project's `CLAUDE.md`, for example under a "Phase skills" section. |
 | One copy per skill | Every project uses the same skill, so the repository can stay public. |
 | Free to use | Skills are free to install and use; redistribution needs written permission. |
