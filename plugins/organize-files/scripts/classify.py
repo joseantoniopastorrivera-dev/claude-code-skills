@@ -169,8 +169,8 @@ def classify(path, sub, hint, dev, table):
     return e
 
 
-def already_stored(dev, sizes):
-    """hash -> path of the repo documents that weigh the same as some download.
+def already_stored(dev, sizes, downloads):
+    """hash -> path of the repo documents that weigh the same as some download, without the downloads.
 
     Filtering by size first avoids hashing all of C:/dev: two files of different
     size are never equal, so only the candidates are hashed.
@@ -183,6 +183,8 @@ def already_stored(dev, sizes):
             dirs[:] = [d for d in dirs if d.lower() not in PRUNE]
             for a in files:
                 path = os.path.join(root, a)
+                if os.path.normcase(path) in downloads:  # --source is inside a repo
+                    continue
                 if os.path.splitext(a)[1].lower() in DOCUMENTS | IMAGES and os.path.getsize(path) in sizes:
                     index.setdefault(hash_of(path), path)
     return index
@@ -191,7 +193,8 @@ def already_stored(dev, sizes):
 def mark_already_stored(entries, dev):
     """A download identical to a document in any repo is a duplicate, whatever its name."""
     sizes = {os.path.getsize(e['source']) for e in entries}
-    index = already_stored(dev, sizes) if sizes else {}
+    downloads = {os.path.normcase(e['source']) for e in entries}
+    index = already_stored(dev, sizes, downloads) if sizes else {}
     for e in entries:
         copy = index.get(hash_of(e['source'])) if os.path.getsize(e['source']) in sizes else None
         if copy:
@@ -367,8 +370,9 @@ def trash(plan, source):
             copy = moved_to[copy]
         # Checked again now: either of them may have changed between the dry run and now
         if not (copy and os.path.isfile(copy) and os.path.isfile(e['source'])
+                and not os.path.samefile(copy, e['source'])  # the only copy, reached by two paths
                 and hash_of(copy) == hash_of(e['source'])):
-            print(f'SKIPPED {name}: no longer identical to the stored copy, or one is missing')
+            print(f'SKIPPED {name}: no longer identical to the stored copy, or there is only one copy')
         elif (error := to_recycle_bin(e['source'])) is None:
             remove_empty(os.path.dirname(e['source']), source)
             print(f'To the Recycle Bin: {name} (kept: {copy})')

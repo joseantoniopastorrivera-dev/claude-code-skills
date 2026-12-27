@@ -410,6 +410,24 @@ def test_trash_only_sends_still_identical_duplicates(world, tmp_path, monkeypatc
     assert sent == [str(downloads / 'dup.pdf')]
 
 
+def test_a_download_inside_a_repo_is_not_its_own_duplicate(tmp_path, monkeypatch):
+    repo = git_repo(tmp_path / 'dev/psp', {'ut1-hilos/a.txt': '-', 'inbox/UT1 hilos.pdf': 'only copy'})
+    source, dev = str(repo / 'inbox'), str(tmp_path / 'dev')
+    entries, _ = classify.make_plan(source, dev, TABLE)
+    assert [e['status'] for e in entries] == ['safe']
+
+    # A plan that says so anyway (an old one, or a source reached through a link) deletes nothing
+    path = str(repo / 'inbox/UT1 hilos.pdf')
+    plan = tmp_path / 'plan.json'
+    plan.write_text(json.dumps([{'source': path, 'target': None, 'status': 'duplicate', 'duplicate_of': path}]),
+                    encoding='utf-8')
+    sent = []
+    monkeypatch.setattr(classify, 'recycle_command', lambda p: ([], None))
+    monkeypatch.setattr(classify, 'to_recycle_bin', sent.append)
+    classify.trash(str(plan), source)
+    assert sent == []
+
+
 @pytest.mark.parametrize('stderr, expected', [
     ('El proceso no tiene acceso: está en uso\r\nsegunda línea'.encode(), 'El proceso no tiene acceso: está en uso'),
     # a Spanish Windows console in cp850: 'ó' is the byte 0xa2, not valid UTF-8, and must not crash
