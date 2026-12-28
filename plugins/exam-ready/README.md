@@ -224,8 +224,8 @@ The `SKILL.md` and references are checked by behaviour instead: four `claude plu
 
 ### 7. What to look at next
 
-- Is the "colleague" pace right in `references/tutor.md`, or should the fast pace be the default for you?
-- Should a past-exam question that appears in the bank be marked as such, so you know which ones are "real"?
+- Whether the "colleague" pace in `references/tutor.md` is right, or the fast pace should be the default.
+- Whether to mark the past-exam questions in the bank, so the student knows which ones are "real".
 
 ## License
 
