@@ -23,10 +23,10 @@ A Claude Code plugin that helps you **recover space and keep a computer tidy**. 
 
 One day the system disk is down to **67 MB free** and there is no way to tell what filled it. The usual tools show you huge folders, but they do not tell you:
 
-- **what** each thing is;
-- whether it **can be touched** without breaking anything;
-- whether **moving** it is better than deleting it;
-- how to stop it from **happening again**.
+- what each thing is;
+- whether it can be touched without breaking anything;
+- whether moving it is better than deleting it;
+- how to stop it from happening again.
 
 This plugin answers those questions and proposes a plan.
 
